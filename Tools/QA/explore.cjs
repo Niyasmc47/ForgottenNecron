@@ -120,6 +120,28 @@ async function verify() {
         fs.writeFileSync(dir+'/timing.json',JSON.stringify(result,null,2));
         console.log(result[0].renderer,result.map(s=>s.draws.hz));
     }
+    // A boss shove can leave the player just outside the four-metre exit.
+    // Read the white minimap marker after profiling, then steer with normal inputs.
+    const map=await p.screenshot({clip:{x:1185,y:126,width:65,height:34}});
+    const offset=await p.evaluate(async png=>{
+        const image=new Image();
+        image.src='data:image/png;base64,'+png;
+        await image.decode();
+        const ctx=document.createElement('canvas').getContext('2d');
+        ctx.drawImage(image,0,0);
+        const pixels=ctx.getImageData(0,0,65,34).data;
+        let total=0,count=0;
+        for(let i=0;i<pixels.length;i+=4) {
+            if(Math.min(pixels[i],pixels[i+1],pixels[i+2])<=248) continue;
+            total+=Math.floor(i/260)+.5;
+            count++;
+        }
+        return count===49?(total/count-17)/1.48:null;
+    },map.toString('base64'));
+    if(offset!==null) {
+        if(Math.abs(offset)>1) await hold(offset<0?'s':'w',Math.abs(offset)*950/speed);
+        await hold('d',3400);
+    }
     await snap('Result');
     if(film) await player.finish(p,dir);
 }

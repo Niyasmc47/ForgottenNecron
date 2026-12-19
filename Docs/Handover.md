@@ -39,7 +39,7 @@ All weapons are class-bound. Inventory cycles through three pages including lock
 
 ## Development priorities
 
-Phase 5 should introduce route generation with tests for reachability, new biome kits, more varied obstacles and enemy navigation, and distinct endgame encounter mechanics. Review class balance and the economy before expanding the reward tables. Phase 6 covers accessibility, UI refinement and any separately approved competitive features. Phase 7 remains mandatory for original character rigs and wearables, animation contact and foot placement, architectural variety, combat effects, audio review and profiling on all release platforms. The two Phase 2.5 art studies remain available in the project. Final visual direction is undecided.
+Phase 5 should introduce route generation with tests for reachability, new biome kits, more varied obstacles and enemy navigation, and distinct endgame encounter mechanics. Review class balance and the economy before expanding the reward tables. Phase 6 covers accessibility, UI refinement and any separately approved competitive features. Phase 7 remains mandatory for original character rigs and wearables, animation contact and foot placement, architectural variety, combat effects, audio review and profiling on all release platforms. Plan final balance, regression testing and release preparation there as well. The two Phase 2.5 art studies remain available in the project. Final visual direction is undecided.
 
 Keep local builds, captures, profiles and automation details out of Git. Preserve the empty cloud identifiers and keep servers on localhost.
 
@@ -66,3 +66,9 @@ A piece at +0 applies its base effect. Each upgrade costs 20 coins and one ore m
 | Engineer | Faster turret with twin bolts | Healing hits and a mobile drone |
 
 There are twelve run powers. Edge, Tempo, Echo and Well improve damage, attack speed, coverage and skill recovery respectively. The other eight form the four pairs in [Explore](Explore.md). Permanent progression and these temporary benefits are separate. A class can invest three points at a time. Later points have no additional sink yet.
+
+## Progression and limits
+
+Class level caps at 30, regular weapon rank at +8 and skill rank at +5. The XP threshold for level L is 25 × L × (L − 1). Each weapon or skill upgrade costs 24 + 18 × current rank in coins and 1 + current rank in ore. Weapon mastery improves damage every ten kills through 50 kills. A class earns extra life from combined mastery. Six rarities run from Common through Uncommon, Rare, Epic and Legendary to Mythic. Tables for drops, costs, curves, recipes and gear are in the C# catalog and rules files. Changes require a rebuild. There are no randomized stat rolls on duplicate items.
+
+The current encounters support up to two enemies at once. Pursuit uses direct steering with local collision checks. Low posts obstruct movement but allow shots over the top. The Engineer has a turret and an optional mobile drone evolution. There is no separate trap-placement system. Wearables change stats and inventory displays. Several weapon families share models and audio cues. See [the verification report](Explore.md) for migration, profiling, Editor limitations and the Web test scope.

@@ -1,6 +1,6 @@
 # The Bell Vault
 
-> See [Phase 3](Run.md) for current runtime rules and [Phase 2.5](Study.md) for the approved development baseline. The original design and technical notes below are historical.
+> See [Phase 4](Explore.md) for current runtime rules and [Handover](Handover.md) for controls. See [Phase 2.5](Study.md) for the approved development baseline. The original design and technical notes below are historical.
 A ruined circular reliquary cut from slate, with stepped brass rings, fractured ribs and vigilant flame.
 Blue slate #344259, abyss #101526, aged brass #B38A50, bone #FFE8BC, player turquoise #36E7D9, danger vermilion #FF503C.
 Use pale edges against dark recesses. Keep the walking surface quiet. Reserve solid red and cyan marks for action and use shape and motion alongside hue.

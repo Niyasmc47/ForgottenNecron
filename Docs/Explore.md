@@ -53,3 +53,27 @@ The original StandaloneLinux64 target was restored, generated settings changes r
 The session log captured an earlier local variable naming conflict in Folio, corrected before the build, and a failed test caused by campaign state leaking between test roles, fixed by resetting the transient run when replacing the test session. A script recompile during Play Mode also produced repeated null references at Vault.Update when the runtime match was missing after assembly reload. Live script reload during a run remains unsupported. Stop Play Mode before editing scripts and restart it after a reload. Normal starts and the subsequent full test passes did not reproduce the exception.
 
 Switching back to Linux reproduced the GLCore MainRayGenShader buffer-limit error. The installed SRP Core LightmapIndirectIntegration.urtshader and its project package cache copy matched byte for byte. The Editor reported OpenGLCore, 16 compute buffer inputs and zero active lightmaps. Indirect baking on this backend remains unresolved. Bell Vault uses its own lighting. The Web report and the Editor shader diagnostic cover different operations. No package or graphics backend override was applied.
+
+G · 5621799 • Integrated interface, migration, route and camera checks.
+
+## H · Performance and release scope
+
+The runtime creates static mesh chunks for frustum culling, simulates one encounter at a time and reuses two enemy views, 36 projectile slots, one companion and a pool effect. Reduced effects omit distant architecture. The layout remains resident. Configured Web memory starts at 32 MB with geometric growth up to 2048 MB. These are settings. Peak process memory and VRAM have not been measured.
+
+An Editor CPU stress sample used a fixed Prism Walk wave (route seed 123), alternating Bone key and Rivet gun across 1,000 battles, with all four fusions applied simultaneously. This exceeds a normal four-pick run. Each battle used a skill at the start and stationary aimed attacks at 10 ms simulation steps. All 1,000 cleared. A stopwatch measured 242.62 ms for construction, stepping and counting, excluding rendering. Of 179,412 steps, 178,412 had a companion active, 142,912 had a projectile in flight and 137,412 had a poison pool. This is one local synthetic measurement.
+
+### Browser pacing
+
+Desktop Chrome at 1280 × 720 identified ANGLE on the NVIDIA GeForce RTX 2050. The harness counts animation callback intervals containing WebGL draw submissions. Rate equals total counted intervals divided by their combined time. The p95 range covers ten separate segment percentiles. Samples include movement, attacks, skill use, mixed waves and time spent on reward screens. These CPU-side intervals cannot establish GPU completion times or displayed frame rates.
+
+| Class | Intervals | Seconds | Rate (Hz) | Segment p95 (ms) | Worst (ms) | Over 50 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Necromancer | 4,642 | 64.531 | 71.93 | 16.7–18.3 | 47.6 | 0 |
+| Engineer with Conductor | 3,799 | 67.308 | 56.44 | 18.5–19.5 | 20.6 | 0 |
+| Engineer repeat | 4,267 | 67.362 | 63.34 | 16.7–19.4 | 52.6 | 1 |
+
+The Necromancer completed the exit. Its final two segments had unusually short median intervals of 7 ms compared with roughly 17 ms earlier, raising the overall average. The first Engineer run chose Rain, then Spark, activating Conductor. It beat the boss with 42 HP remaining but ended against the upper edge of the exit. We retained this measurement under EngineerConductor. The QA driver now reads the white map dot after the timed segments and recenters with ordinary movement keys if the exit is still visible.
+
+The repeat Engineer run reached Dungeon Cleared with 173 coins, 11 ore and 260 XP. It had one interval above 50 ms during the second fight segment. Neither profile logged browser errors. Timing variability warrants further investigation before setting a frame-rate guarantee.
+
+The six-class PlayMode test drives the actual scene and campaign using simulation steps. Desktop Chrome verified full standard clears for Ranger, Necromancer and Engineer, plus entry to Night Vault. Other classes and the complete Night route have not been checked end to end in Chrome. Windows and Linux players were outside this Web release pass. The final project-pinned MCP console sample showed zero current errors or warnings. The earlier Editor errors remain recorded above.

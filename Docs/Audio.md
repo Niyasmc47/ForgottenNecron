@@ -1,6 +1,6 @@
 # Audio • Bell Vault
 
-> See [Phase 3](Run.md) for current runtime rules and [Phase 2.5](Study.md) for the approved development baseline. The original design and technical notes below are historical.
+> See [Phase 4](Explore.md) for current runtime rules and [Handover](Handover.md) for controls. See [Phase 2.5](Study.md) for the approved development baseline. The original design and technical notes below are historical.
 
 The chime motive is built around D and A. A slightly inharmonic strike answers the sword's short filtered-noise pass. An ascending low call announces a slam. A brighter paired chime announces a lane. The cast-metal counter rings above the impact. Victory ascends, defeat settles below the room drone.
 

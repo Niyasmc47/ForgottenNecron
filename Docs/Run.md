@@ -3,3 +3,7 @@
 A · Approved combat baseline e0ac64650520b5141dada84a74e589bdbf1da4bb. Both environments remain replaceable.
 
 B · Route is a five-node chain after preparation. Each Chamber owns its backdrop, entry, collision posts and enemy wave. A seed mirrors placements. Combat seals the exit. A clear is consumed once and opens an offering before crossing. Failure and the final clear are terminal. The route is independent of rendering. The presentation will bind these rules in F.
+
+B · f75ad8e47e21c209f42edc312bf129283ddb9850 • 20 edit and one play test passed.
+
+C · Calling and Weapon tables define roles and stable style IDs. Kit supplies combat stats. Duel retains input and movement and delegates releases, casts and 36 bounded missile slots to Skirmish. The nearest living foe guides J. A mouse aim overrides it. Posts block walking and allow shots overhead. The hound closes quickly and slams, the seer shoots delayed bolts, the sentinel is an elite Husk. Warning starts are spaced by 510 ms and damage grants 470 ms grace. Assets and menus bind in F.

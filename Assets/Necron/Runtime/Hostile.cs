@@ -1,0 +1,37 @@
+using UnityEngine;
+
+namespace Necron
+{
+    public sealed class Hostile
+    {
+        public readonly Kind Kind;
+        public readonly int Max, Harm;
+        public readonly float Speed;
+        public Vector2 At, Origin, Aim;
+        public int HP;
+        public float Tell, Rest, Daze, Slow, Flash;
+        public Pattern Pattern, Next;
+        public bool Dead=>HP<=0;
+        public Hostile(Spawn spawn,DuelRules rules,bool original)
+        {
+            Kind=spawn.Kind;
+            At=spawn.At;
+            (Max,Harm,Speed)=Kind switch
+            {
+                Kind.Hound=>(64,14,4.45f),
+                Kind.Seer=>(74,17,2.6f),
+                Kind.Sentinel=>(190,24,2.9f),
+                _=>(original?rules.foeHealth:113,original?rules.foeDamage:20,rules.pursuit)
+            };
+            HP=Max;
+        }
+    }
+    public struct Missile
+    {
+        public Vector2 At, Velocity;
+        public float Left, Distance;
+        public int Power, Mask;
+        public bool Enemy, Pierce;
+        public Element Element;
+    }
+}

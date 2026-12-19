@@ -31,7 +31,7 @@ namespace Necron.Tests
                 {
                     Assert.AreEqual(Page.Fight,game.Screen);
                     var d=v.Match;
-                    for(int i=0;i<1200 && game.Screen==Page.Fight;i++)
+                    for(int i=0;i<1200 && !game.Exploring && game.Screen==Page.Fight;i++)
                     {
                         var delta=d.Foe-d.Player;
                         bool warn=d.Windup>0 && d.Windup<.155f && d.InDanger(d.Player);
@@ -43,6 +43,12 @@ namespace Necron.Tests
                     {
                         Assert.AreEqual(Page.Draft,game.Screen);
                         game.Pick(0);
+                    }
+                    for(int j=0;j<500 && game.Screen==Page.Fight && game.Exploring;j++)
+                    {
+                        var p=game.Run.Route.Map.Position;
+                        var dir=Mathf.Abs(p.y)>.26f?Vector2.down*Mathf.Sign(p.y):Vector2.right;
+                        v.Advance(.033f,dir,dir,false,false,false);
                     }
                 }
                 Assert.AreEqual(Page.End,game.Screen);

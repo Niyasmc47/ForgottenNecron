@@ -13,6 +13,7 @@ namespace Necron
         public Page Screen { get; private set; }
         public Expedition Run { get; private set; }
         public int Selected { get; private set; }
+        public bool Exploring=>Run!=null && Run.Route.State is Gate.Open or Gate.Won;
         public bool Skill { get; private set; }
         int expected;
         public string Notice { get; private set; }="";
@@ -47,7 +48,7 @@ namespace Necron
         }
         public void Pause()
         {
-            if(Screen!=Page.Fight || vault.Match.Finished) return;
+            if(Screen!=Page.Fight || vault.Match.Finished && !Exploring) return;
             vault.SetPaused(true);
             Go(Page.Pause);
         }
@@ -63,7 +64,13 @@ namespace Necron
             if(Screen!=Page.Fight || !Run.Settle()) return;
             Save();
             Mix.music.pitch=1;
-            Go(Run.Route.State==Gate.Offering?Page.Draft:Page.End);
+            Go(Run.Route.State==Gate.Offering?Page.Draft:Run.Route.State==Gate.Won?Page.Fight:Page.End);
+        }
+        public void Travel(Vector2 delta)
+        {
+            if(Screen!=Page.Fight || !Exploring) return;
+            if(Run.Travel(delta)) Enter();
+            else if(Run.Route.Map.Outside) Go(Page.End);
         }
 
         void Forge(bool ability)
@@ -119,7 +126,7 @@ namespace Necron
                     if(paid) { Save(); Mix.Play(vault.tones[8]); }
                     Go(Page.Lodge,paid?"Upgrade forged":expected>=(Skill?Ledger.SkillCap:Weapon.Cap)?"Maximum rank":"Not enough coins or ore");
                     break;
-                case Page.Draft: if(Run.Cross(n)) Enter(); break;
+                case Page.Draft: if(Run.Cross(n)) Go(Page.Fight); break;
                 case Page.End: Run=null; Go(Page.Lodge); break;
                 case Page.Pause:
                     if(n==0) { vault.SetPaused(false); Go(Page.Fight); break; }

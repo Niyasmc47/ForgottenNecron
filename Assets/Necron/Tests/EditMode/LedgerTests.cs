@@ -80,7 +80,17 @@ namespace Necron.Tests
                     Assert.AreEqual(Outcome.Cleared,d.State,"room "+room);
                     Assert.IsTrue(run.Settle());
                     Assert.IsFalse(run.Settle());
-                    if(room<4) Assert.IsTrue(run.Cross(0));
+                    if(room<4)
+                    {
+                        Assert.IsTrue(run.Cross(0));
+                        Assert.IsNull(run.Enter(rules));
+                        for(int j=0;j<350 && run.Battle!=null;j++)
+                        {
+                            var p=run.Route.Map.Position;
+                            run.Travel(Mathf.Abs(p.y)>.12f?Vector2.down*Mathf.Sign(p.y)*.2f:Vector2.right*.2f);
+                        }
+                        Assert.IsNull(run.Battle,room+" stuck at "+run.Route.Map.Position);
+                    }
                 }
                 Assert.AreEqual(1,b.wins);
                 Assert.Greater(b.Level,1);

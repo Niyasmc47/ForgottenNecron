@@ -143,6 +143,8 @@ namespace Necron
                 if(shot.Left<=0) continue;
                 var step=shot.Velocity*dt;
                 shot.At+=step;
+                if(Room!=null && Room.Bounds.width>0 && !Depths.Inside(Room.Bounds,shot.At))
+                { shot.Left=0; continue; }
                 shot.Left-=step.magnitude; shot.Distance+=step.magnitude;
                 if(shot.Enemy)
                 {

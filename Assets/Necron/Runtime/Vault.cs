@@ -13,16 +13,27 @@ namespace Necron
             view.backgroundColor=moon ? new Color(.16f,.13f,.31f) : new Color(.12f,.32f,.36f);
             Shader.SetGlobalFloat("_Moon",moon?1:0);
         }
-        void OnDestroy()=>stage?.Dispose();
+        void OnDestroy() { stage?.Dispose(); dungeon?.Dispose(); }
         void OnDisable()
         {
             Shader.SetGlobalFloat("_Moon",0);
+            Shader.SetGlobalFloat("_Journey",0);
             Shader.SetGlobalVector("_Feet",Vector4.one*100);
         }
         public Mesh[] relics;
         public Mesh huskWeapon;
         public AudioClip[] tones;
         EncounterView stage;
+        Masonry dungeon;
+        void DungeonView()
+        {
+            dungeon??=new Masonry(keeper.armor.sharedMaterial);
+            court.SetActive(false);
+            observatory.SetActive(false);
+            view.backgroundColor=new Color(.043f,.059f,.11f);
+            Shader.SetGlobalFloat("_Journey",1);
+            dungeon.Show(Game.Run.Route);
+        }
         public Campaign Game { get; private set; }
         public DuelRules rules;
         public Figure keeper,husk;
@@ -67,7 +78,7 @@ namespace Necron
         {
             Match=duel;
             stage?.Reset(duel);
-            if(duel.Room!=null) Study(duel.Room.Night);
+            if(duel.Room!=null) { Study(duel.Room.Night); DungeonView(); }
             ending=freeze=spark=0;
             focus=focusSpeed=Vector3.zero;
             keeper.ResetPose();
@@ -82,12 +93,12 @@ namespace Necron
             var keys=Keyboard.current;
             var mouse=Mouse.current;
             if(keys==null) return;
-            if(keys.vKey.wasPressedThisFrame) Study(!observatory.activeSelf);
+            if(Match.Room==null && keys.vKey.wasPressedThisFrame) Study(!observatory.activeSelf);
             if(Game!=null && Game.Tick(keys,mouse))
             {
                 return;
             }
-            if(Paused || Match.Finished && ending>=1) return;
+            if(Paused || Match.Finished && ending>=1 && !Game.Exploring) return;
             if(keys.mKey.wasPressedThisFrame) { mix.Mute(); Game?.Save(); }
             if(keys.qKey.wasPressedThisFrame)
             {
@@ -119,6 +130,24 @@ namespace Necron
         public void Advance(float dt,Vector2 move,Vector2 aim,bool strike,bool dodge,bool guard,bool skill=false)
         {
             if(Paused) return;
+            if(Game!=null && Game.Exploring)
+            {
+                var route=Game.Run.Route;
+                dungeon.Show(route);
+                var map=route.Map;
+                var dir=Vector2.ClampMagnitude(move,1);
+                Game.Travel(dir*dt*Match.Loadout.Speed);
+                if(!Game.Exploring || Game.Screen!=Page.Fight) return;
+                var point=World(map.Position);
+                keeper.Animate(point,World(dir),dt,dir!=Vector2.zero,false,false,0,0,velocity:World(dir)*5);
+                Shader.SetGlobalVector("_Feet",new Vector4(point.x,point.z,-100,-100));
+                hud.prompt.text=route.Final?"Walk east to exit  >":"Gate open    /    Walk east  >";
+                hud.hint.text="";
+                hud.mode.text="WASD    Explore";
+                focus=Vector3.SmoothDamp(focus,point+Vector3.up*.54f,ref focusSpeed,.14f,30,dt);
+                view.transform.position=focus-view.transform.forward*24;
+                return;
+            }
             if(freeze>0 && !dodge && !guard && !skill)
             {
                 float held=Mathf.Min(dt,freeze);
@@ -199,9 +228,9 @@ namespace Necron
             stage?.Draw(Match,dt,events);
             hud.Draw(Match,rules,auto,false);
             Shader.SetGlobalVector("_Feet",new Vector4(Match.Player.x,Match.Player.y,Match.Foe.x,Match.Foe.y));
-            Vector3 target=World(Match.Player*.30f+Match.Foe*.14f)+Vector3.up*.54f;
+            Vector3 target=World(Match.Room==null?Match.Player*.30f+Match.Foe*.14f:Match.Player+Vector2.ClampMagnitude((Match.Foe-Match.Player)*.34f,3.5f))+Vector3.up*.54f;
             if(dt>0) focus=Vector3.SmoothDamp(focus,target,ref focusSpeed,.16f,24,dt);
-            else focus=target;
+            else if(Match.Room==null || Game.Run.Route.Index==0) focus=target;
             view.transform.position=focus-view.transform.forward*24;
             view.orthographicSize=Mathf.Max(Match.Mob[0].Boss?7.5f:6.83f,9.5f/view.aspect);
         }

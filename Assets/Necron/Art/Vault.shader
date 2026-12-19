@@ -14,7 +14,7 @@ Shader "Necron/Vault"
             CBUFFER_START(UnityPerMaterial)
             float4 _Tint;
             CBUFFER_END
-            float _Moon;
+            float _Moon, _Journey;
             float4 _Feet;
             struct Input { float4 position : POSITION; float3 normal : NORMAL; float4 color : COLOR; };
             struct Output { float4 position : SV_POSITION; float3 color : COLOR; float3 world : TEXCOORD0; float2 kind:TEXCOORD1; float cover:TEXCOORD2; };
@@ -80,9 +80,9 @@ Shader "Necron/Vault"
             {
                 float2 p=i.world.xz;
                 float h=i.world.y;
-                if (i.kind.x<.1 && h>.34 && dot(p,p)>63 && i.cover<3.6)
+                if (i.kind.x<.1 && h>.34 && (dot(p,p)>63 || _Journey>.5) && i.cover<3.6)
                     clip(i.cover-2.75-hash(floor(i.position.xy))*.78);
-                float r=length(p);
+                float r=lerp(length(p),length(p-_Feet.xy)*.50,_Journey);
                 float3 color=i.color;
                 if(i.kind.x>.9)
                 {

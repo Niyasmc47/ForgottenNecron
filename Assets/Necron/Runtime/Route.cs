@@ -18,6 +18,13 @@ namespace Necron
         public readonly Spawn[] Wave;
         public readonly Vector2[] Pillars;
         public readonly bool Night;
+        public RectInt Bounds;
+        public Chamber Place(RectInt bounds,Vector2 entry)
+        {
+            Vector2 center=bounds.center;
+            var wave=System.Array.ConvertAll(Wave,s=>new Spawn(s.Kind,s.At.x+center.x,s.At.y+center.y));
+            return new Chamber(Name,entry,Night,wave,System.Array.ConvertAll(Pillars,p=>p+center)){Bounds=bounds};
+        }
         public Chamber(string name,Vector2 entry,bool night,Spawn[] wave,params Vector2[] pillars)
         {
             Name=name; Entry=entry; Night=night; Wave=wave; Pillars=pillars;
@@ -31,7 +38,9 @@ namespace Necron
                 if(offset.sqrMagnitude<1.44f)
                     point=p+(offset==Vector2.zero?Vector2.right:offset.normalized)*1.2f;
             }
-            return Vector2.ClampMagnitude(point,radius);
+            if(Bounds.width==0) return Vector2.ClampMagnitude(point,radius);
+            return new Vector2(Mathf.Clamp(point.x,Bounds.xMin+.55f,Bounds.xMax-.55f),
+                Mathf.Clamp(point.y,Bounds.yMin+.55f,Bounds.yMax-.55f));
         }
     }
 
@@ -41,6 +50,8 @@ namespace Necron
         public readonly Blessings Gifts=new();
         public Gift[] Choices { get; private set; }
         readonly Chamber[] rooms;
+        public Chamber[] All=>rooms;
+        public readonly Depths Map=new();
         public int Index { get; private set; }
         public int Clears { get; private set; }
         public Chamber Here => rooms[Index];
@@ -54,11 +65,16 @@ namespace Necron
             float s=Side(), t=Side();
             rooms=new[]{
                 new Chamber("Pilgrim's Gate",new(-2,-2),false,new Spawn[]{new(Kind.Husk,2,2)},new Vector2(-4,3)),
-                new Chamber("Split Orchard",new(0,-4),false,new Spawn[]{new(Kind.Hound,-4*s,1),new(Kind.Hound,4*s,3)},new(-3,-1),new(3,-1)),
-                new Chamber("Prism Walk",new(-3*t,-3),true,new Spawn[]{new(Kind.Seer,4*t,3),new(Kind.Husk,-2*t,3)},new(0,1),new(4*t,-2)),
+                new Chamber("Split Orchard",new(0,-4),false,new Spawn[]{new(Kind.Hound,-4*s,1),new(Kind.Hound,4*s,3)},new(-3,-3),new(3,-3)),
+                new Chamber("Prism Walk",new(-3*t,-3),true,new Spawn[]{new(Kind.Seer,4*t,3),new(Kind.Husk,-2*t,3)},new(0,3),new(4*t,-2)),
                 new Chamber("Oath Bridge",new(0,-4),false,new Spawn[]{new(Kind.Sentinel,0,4),new(Kind.Hound,5*Side(),0)},new(-3,2),new(3,2),new(-3,-2),new(3,-2)),
                 new Chamber("Crown of Hours",new(0,-4),true,new Spawn[]{new(Kind.Regent,0,3)})
             };
+            for(int i=0;i<rooms.Length;i++)
+            {
+                var rect=Map.Rooms[i];
+                rooms[i]=rooms[i].Place(rect,new Vector2(rect.xMin+1,0));
+            }
         }
 
         public bool Resolve(Outcome outcome)

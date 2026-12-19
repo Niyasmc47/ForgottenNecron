@@ -112,7 +112,9 @@ namespace Necron
             var kit=book.Stats(weapon);
             Route.Gifts.Apply(kit);
             kit.RoomNumber=Route.Index+1;
-            return Battle=new Duel(rules,Route.Here,kit,Route.Seed+Route.Index,Carry);
+            var room=Route.Here;
+            if(Route.Index>0) room=new Chamber(room.Name,Route.Map.Position,room.Night,room.Wave,room.Pillars){Bounds=room.Bounds};
+            return Battle=new Duel(rules,room,kit,Route.Seed+Route.Index,Carry);
         }
         public bool Settle()
         {
@@ -140,11 +142,17 @@ namespace Necron
             book.ore+=ore; Ore+=ore;
             book.xp[hero]+=xp; Experience+=xp;
             Carry=Battle.Health;
+            Route.Map.Begin(Battle.Player);
             return true;
         }
         public bool Cross(int choice)
         {
-            if(!Route.Choose(choice) || !Route.Cross()) return false;
+            if(!Route.Choose(choice)) return false;
+            return true;
+        }
+        public bool Travel(Vector2 delta)
+        {
+            if(!Route.Map.Walk(delta,Route)) return false;
             Carry+=28;
             Battle=null;
             return true;

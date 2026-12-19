@@ -25,6 +25,8 @@ namespace Necron
         public AudioClip[] tones;
         EncounterView stage;
         Masonry dungeon;
+        Cartography chart;
+        float found;
         void DungeonView()
         {
             dungeon??=new Masonry(keeper.armor.sharedMaterial);
@@ -56,6 +58,7 @@ namespace Necron
             Study(false);
             if(relics==null || relics.Length!=9) return;
             stage=new EncounterView(this);
+            chart=new Cartography(this);
             Game=new Campaign(this);
             auto=Game.Book.auto;
         }
@@ -94,6 +97,7 @@ namespace Necron
             var mouse=Mouse.current;
             if(keys==null) return;
             if(Match.Room==null && keys.vKey.wasPressedThisFrame) Study(!observatory.activeSelf);
+            if(Game!=null) chart.Draw(Game.Run,Game.Exploring?Game.Run.Route.Map.Position:Match.Player,Game.Screen==Page.Fight);
             if(Game!=null && Game.Tick(keys,mouse))
             {
                 return;
@@ -141,7 +145,9 @@ namespace Necron
                 var point=World(map.Position);
                 keeper.Animate(point,World(dir),dt,dir!=Vector2.zero,false,false,0,0,velocity:World(dir)*5);
                 Shader.SetGlobalVector("_Feet",new Vector4(point.x,point.z,-100,-100));
-                hud.prompt.text=route.Final?"Walk east to exit  >":"Gate open    /    Walk east  >";
+                if(Game.Run.SidePaid) found=2;
+                found-=dt;
+                hud.prompt.text=found>0?"Treasure collected":route.Final?"Walk east to exit  >":"Gate open    /    Walk east  >";
                 hud.hint.text="";
                 hud.mode.text="WASD    Explore";
                 focus=Vector3.SmoothDamp(focus,point+Vector3.up*.54f,ref focusSpeed,.14f,30,dt);
@@ -230,7 +236,7 @@ namespace Necron
             Shader.SetGlobalVector("_Feet",new Vector4(Match.Player.x,Match.Player.y,Match.Foe.x,Match.Foe.y));
             Vector3 target=World(Match.Room==null?Match.Player*.30f+Match.Foe*.14f:Match.Player+Vector2.ClampMagnitude((Match.Foe-Match.Player)*.34f,3.5f))+Vector3.up*.54f;
             if(dt>0) focus=Vector3.SmoothDamp(focus,target,ref focusSpeed,.16f,24,dt);
-            else if(Match.Room==null || Game.Run.Route.Index==0) focus=target;
+            else if(Match.Room==null || Game.Run.Route.Index==0 && !Game.Run.Challenge) focus=target;
             view.transform.position=focus-view.transform.forward*24;
             view.orthographicSize=Mathf.Max(Match.Mob[0].Boss?7.5f:6.83f,9.5f/view.aspect);
         }

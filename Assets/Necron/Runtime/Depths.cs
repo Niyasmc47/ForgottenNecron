@@ -14,6 +14,16 @@ namespace Necron
             new(9,-2,11,4),new(40,-2,11,4),new(69,-2,10,4),
             new(101,-2,7,4),new(132,-2,7,4)
         };
+        public readonly RectInt[] Wings={new(-6,18,12,10),new(22,-30,16,14),new(55,18,10,10)};
+        public readonly RectInt[] Spurs={new(-2,8,4,10),new(28,-16,4,8),new(59,9,2,9)};
+        public readonly bool[] Visited=new bool[3];
+        public string Label(Vector2 p,Route route)
+        {
+            for(int i=0;i<3;i++)
+                if(Inside(Wings[i],p)) return i==0?"Treasure Room":i==1?"Challenge Room":"Secret Vault";
+            for(int i=0;i<5;i++) if(Inside(Rooms[i],p)) return i==4?"Boss Room":route.All[i].Name;
+            return "Passage";
+        }
         public Vector2 Position { get; private set; }
         public bool Outside=>Position.x>137;
         public static bool Inside(RectInt r,Vector2 p,float pad=0)=>
@@ -22,6 +32,8 @@ namespace Necron
         {
             foreach(var r in Rooms) if(Inside(r,p)) return true;
             foreach(var r in Paths) if(Inside(r,p)) return true;
+            foreach(var r in Wings) if(Inside(r,p)) return true;
+            foreach(var r in Spurs) if(Inside(r,p)) return true;
             return false;
         }
         bool Free(Vector2 p)
@@ -30,7 +42,7 @@ namespace Necron
             return Floor(p+new Vector2(d,d)) && Floor(p-new Vector2(d,d))
                 && Floor(p+new Vector2(-d,d)) && Floor(p+new Vector2(-d,d));
         }
-        public void Begin(Vector2 at)=>Position=at;
+        internal void Begin(Vector2 at)=>Position=at;
         public bool Walk(Vector2 delta,Route route)
         {
             if(route.State!=Gate.Open && route.State!=Gate.Won) return false;
@@ -113,11 +125,40 @@ namespace Necron
         public Masonry(Material mat)
         {
             stone=mat;
+            for(int i=0;i<3;i++)
+            {
+                foreach(var t in plan.Spurs[i].allPositionsWithin) Tile(t.x+.5f,t.y+.5f,0x474452);
+                var wing=plan.Wings[i];
+                foreach(var t in wing.allPositionsWithin) Tile(t.x+.5f,t.y+.5f,i==1?0x693938:0x4c635c);
+                var q=wing.center;
+                for(int j=-1;j<=1;j++)
+                {
+                    Box(q.x+j*2,.01f,q.y,.06f,0,7,0xffc35b);
+                    Box(q.x,.01f,q.y+j*2,7,0,.06f,0xbf874b);
+                }
+                if(i!=1)
+                {
+                    Box(q.x,0,q.y,2,.85f,1,0x864831);
+                    for(int k=-1;k<=1;k++) Box(q.x+k*.74f,0,q.y,.18f,.96f,1.04f,0xffc35b);
+                }
+                Flush("Wing "+i);
+            }
             for(int i=0;i<plan.Rooms.Length;i++)
             {
                 var r=plan.Rooms[i];
                 foreach(var t in r.allPositionsWithin)
                     Tile(t.x+.5f,t.y+.5f,i%2==0?0x46515e:0x535156);
+                for(int k=0;k<4;k++)
+                {
+                    int n=20+i*4;
+                    for(int j=0;j<n;j++)
+                    {
+                        float a=j*Mathf.PI*2/n,b=(j+.94f)*Mathf.PI*2/n;
+                        Vector3 Rim(float angle,float radius)=>new(r.center.x+Mathf.Cos(angle)*radius,.025f,Mathf.Sin(angle)*radius);
+                        float radius=2+i*.4f+k*.28f;
+                        Face(Rim(a,radius),Rim(b,radius),Rim(b,radius+.064f),Rim(a,radius+.064f),k==2?0xe3b66a:0x87715a);
+                    }
+                }
                 float x=r.xMax;
                 foreach(int side in new[]{-1,1})
                 {

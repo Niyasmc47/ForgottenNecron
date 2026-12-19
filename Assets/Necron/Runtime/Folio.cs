@@ -80,7 +80,7 @@ namespace Necron
         {
             var w=Weapon.All[i];
             var kit=b.Stats(i)??new Kit(i);
-            return $"{w.Owner}    /    {w.Grade}    /    {w.Element}    /    {kit.Power} power    /    {kit.Period(1):0.00}s    /    {w.Reach:0.#} m    /    {kit.Crit*100:0}% crit";
+            return $"{w.Owner.Name()}    /    {w.Grade}    /    {w.Element}    /    {kit.Power} power    /    {kit.Period(1):0.00}s    /    {w.Reach:0.#} m    /    {kit.Crit*100:0}% crit";
         }
         public void Render(Campaign c)
         {
@@ -97,7 +97,7 @@ namespace Necron
             var job=Calling.All[b.hero];
             string skill=job.Skill+"  +"+b.skills[b.hero];
             string weapon=b.Held<0?"Unarmed":Item(b,b.Held);
-            sub.text=$"{(Role)b.hero}    /    LV {b.Level}       {b.coins} COINS     {b.ore} ORE       {b.wins} CLEARS";
+            sub.text=$"{((Role)b.hero).Name()}    /    LV {b.Level}       {b.coins} COINS     {b.ore} ORE       {b.wins} CLEARS";
             note.text=c.Notice;
             switch(c.Screen)
             {
@@ -105,29 +105,29 @@ namespace Necron
                     title.text="F O R G O T T E N   N E C R O N";
                     sub.text="T H E    B E L L    V A U L T";
                     details.text="Five thresholds. One broken oath.\nSilence the Hour Regent before the last bell.";
-                    Button("Enter the sanctuary",0,-62,390,72);
-                    if(note.text=="") note.text=$"Local chronicle   /   {b.runs} descents   /   {b.wins} victories";
+                    Button("Enter the base",0,-62,390,72);
+                    if(note.text=="") note.text=$"Local chronicle   /   {b.runs} runs   /   {b.wins} victories";
                     break;
                 case Page.Roles:
-                    title.text="Choose your calling";
-                    sub.text="Base health shown   /   Each calling keeps its own experience, equipment and skill rank";
+                    title.text="Choose your class";
+                    sub.text="Base health shown   /   Each class keeps its own experience, equipment and skill rank";
                     details.text="J   Attack      /      F   Signature skill      /      E   Timed ward";
                     for(int i=0;i<3;i++)
                     {
                         var r=Calling.All[i];
-                        Button($"<b>{(Role)i}</b>    {r.HP} HP\n\n<color=#{Gold}>{r.Skill}</color>\n{r.Description}",(i-1)*307,-65,293,185);
+                        Button($"<b>{((Role)i).Name()}</b>    {r.HP} HP\n\n<color=#{Gold}>{r.Skill}</color>\n{r.Description}",(i-1)*307,-65,293,185);
                     }
                     break;
                 case Page.Lodge:
-                    title.text="Sanctuary";
+                    title.text="Base";
                     string xp=b.Level==Ledger.MaxLevel?"MAX":$"{b.xp[b.hero]} / {Ledger.Threshold(b.Level+1)} XP";
                     details.text=$"{weapon}       /       {skill}       /       {xp}\n{job.Description}";
-                    Button("Descend",0,-3,440);
-                    Button("Armory",-206,-80,388); Button("Forge weapon",206,-80,388);
-                    Button("Improve skill",-206,-150,388); Button("Change calling",206,-150,388);
+                    Button("Dungeon Run",0,-3,440);
+                    Button("Inventory",-206,-80,388); Button("Forge weapon",206,-80,388);
+                    Button("Improve skill",-206,-150,388); Button("Change class",206,-150,388);
                     break;
                 case Page.Bag:
-                    title.text="Armory";
+                    title.text="Inventory";
                     var w=Weapon.All[c.Selected];
                     details.text=Info(b,c.Selected)+"\n"+w.Trait+"   Mastery "+b.mastery[c.Selected]+
                         "\nEquipped   "+weapon+(b.Held<0?"":"   /   "+b.Stats(b.Held).Power+" power");
@@ -156,16 +156,16 @@ namespace Necron
                         Gift g=run.Route.Choices[i];
                         Button($"<b>{g}   {run.Route.Gifts.Rank(g)+1} / 2</b>\n\n{Blessings.Text[(int)g]}",(i-1)*303,-73,290,171);
                     }
-                    note.text="All blessings fade on return to the sanctuary";
+                    note.text="All powers fade on return to the base";
                     break;
                 case Page.End:
-                    title.text=run.Route.State==Gate.Won?"The Regent falls":"The bells toll for you";
+                    title.text=run.Route.State==Gate.Won?"Dungeon Cleared":"Run Failed";
                     details.text=$"{run.Route.Clears} / 5 cleared      +{run.Coins} coins     +{run.Ore} ore     +{run.Experience} XP\n{run.Finds}";
-                    Button("Return to sanctuary",0,-70,394);
+                    Button("Return to base",0,-70,394);
                     break;
                 case Page.Pause:
                     title.text="Intermission";
-                    details.text="WASD    Move      J / Click    Strike      Space    Dash      E    Ward\nF    "+job.Skill+"       Q    Auto       V    Backdrop       P    Resume";
+                    details.text="WASD    Move      J / Click    Strike      Space    Dash      E    Ward\nF    "+job.Skill+"       Q    Auto       Map    Top right       P    Resume";
                     Button("Resume",-335,5,206); Button("Retreat",-110,5,206);
                     Button(b.muted?"Unmute":"Mute",110,5,206); Button(b.reduced?"Full FX":"Reduce FX",335,5,206);
                     string powers="";
@@ -174,7 +174,7 @@ namespace Necron
                         int giftRank=run.Route.Gifts.Rank((Gift)i);
                         if(giftRank>0) powers+=$"    {(Gift)i} +{giftRank}";
                     }
-                    if(powers!="" && note.text=="") note.text="Blessings"+powers;
+                    if(powers!="" && note.text=="") note.text="Powers"+powers;
                     string[] names={"Master","Music","Room","FX"};
                     for(int i=0;i<4;i++)
                     {
@@ -185,7 +185,7 @@ namespace Necron
                     break;
                 default:
                     title.text="Leave the vault?";
-                    details.text="Cleared rooms stay banked. Current combat and blessings are lost.";
+                    details.text="Cleared rooms stay banked. Current combat and powers are lost.";
                     Button("Retreat",-160,-63); Button("Stay",160,-63);
                     break;
             }

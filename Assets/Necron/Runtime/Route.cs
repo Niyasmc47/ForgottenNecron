@@ -77,6 +77,7 @@ namespace Necron
             }
         }
 
+        internal void FailSide()=>State=Gate.Lost;
         public bool Resolve(Outcome outcome)
         {
             if(State!=Gate.Sealed) return false;

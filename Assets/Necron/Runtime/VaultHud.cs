@@ -43,7 +43,7 @@ namespace Necron
                 {
                     hp=duel.Health;
                     Fill(life,(float)hp/k.Life);
-                    health.text=$"{k.Gear.Owner}     {hp} / {k.Life}";
+                    health.text=$"{k.Gear.Owner.Name()}     {hp} / {k.Life}";
                 }
                 if(foe!=h.HP || prev!=duel.Target)
                 {

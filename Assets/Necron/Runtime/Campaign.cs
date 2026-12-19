@@ -13,7 +13,7 @@ namespace Necron
         public Page Screen { get; private set; }
         public Expedition Run { get; private set; }
         public int Selected { get; private set; }
-        public bool Exploring=>Run!=null && Run.Route.State is Gate.Open or Gate.Won;
+        public bool Exploring=>Run!=null && !Run.Challenge && (Run.Route.State is Gate.Open or Gate.Won);
         public bool Skill { get; private set; }
         int expected;
         public string Notice { get; private set; }="";
@@ -64,13 +64,19 @@ namespace Necron
             if(Screen!=Page.Fight || !Run.Settle()) return;
             Save();
             Mix.music.pitch=1;
-            Go(Run.Route.State==Gate.Offering?Page.Draft:Run.Route.State==Gate.Won?Page.Fight:Page.End);
+            Go(Run.Route.State==Gate.Offering?Page.Draft:Exploring?Page.Fight:Page.End);
         }
         public void Travel(Vector2 delta)
         {
             if(Screen!=Page.Fight || !Exploring) return;
             if(Run.Travel(delta)) Enter();
             else if(Run.Route.Map.Outside) Go(Page.End);
+            else
+            {
+                Run.Visit(vault.rules);
+                if(Run.Challenge) vault.StartRoom(Run.Battle);
+                if(Run.SidePaid) { Mix.Play(vault.tones[8]); Save(); }
+            }
         }
 
         void Forge(bool ability)

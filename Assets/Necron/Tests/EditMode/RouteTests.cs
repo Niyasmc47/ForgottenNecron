@@ -5,6 +5,30 @@ namespace Necron.Tests
 {
     public class RouteTests
     {
+        [Test] public void DoorsBranchesAndBacktracking()
+        {
+            var r=new Route(7);
+            var m=r.Map;
+            Assert.IsFalse(m.Floor(new Vector2(12,3)));
+            Assert.IsTrue(m.Floor(new Vector2(12,0)));
+            Assert.IsFalse(m.Visited[2]);
+            m.Walk(Vector2.right,r);
+            Assert.AreEqual(Vector2.zero,m.Position);
+            r.Resolve(Outcome.Cleared);
+            r.Choose(0);
+            for(int i=0;i<100;i++) m.Walk(Vector2.up*.23f,r);
+            Assert.AreEqual("Treasure Room",m.Label(m.Position,r));
+            for(int i=0;i<100;i++) m.Walk(Vector2.down*.23f,r);
+            for(int i=0;i<100;i++) m.Walk(Vector2.right*.23f,r);
+            Assert.AreEqual(1,r.Index);
+            r.Resolve(Outcome.Cleared);
+            r.Choose(0);
+            for(int i=0;i<90;i++) m.Walk(Vector2.left*.23f,r);
+            Assert.Less(m.Position.magnitude,.5f);
+            Assert.AreEqual(2,r.Clears);
+            Assert.AreEqual("Knight",Role.Vanguard.Name());
+        }
+
         [Test] public void DefeatSealsExit()
         {
             var r=new Route(8);

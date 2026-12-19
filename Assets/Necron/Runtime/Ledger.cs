@@ -92,6 +92,8 @@ namespace Necron
         readonly int hero, weapon;
         public int Coins, Ore, Experience;
         public string Finds="";
+        public bool Challenge { get; private set; }
+        public bool SidePaid { get; private set; }
         public int Carry { get; private set; }
         public Duel Battle { get; private set; }
         // Each row specifies clear rewards separately from kills.
@@ -118,7 +120,17 @@ namespace Necron
         }
         public bool Settle()
         {
-            if(Battle==null || !Battle.Finished || !Route.Resolve(Battle.State)) return false;
+            if(Battle==null || !Battle.Finished) return false;
+            if(Challenge)
+            {
+                Challenge=false;
+                Route.Map.Begin(Battle.Player);
+                Carry=Battle.Health;
+                if(Battle.State==Outcome.Fallen) Route.FailSide();
+                else { Route.Map.Visited[1]=true; Bonus(42,3); }
+                return true;
+            }
+            if(!Route.Resolve(Battle.State)) return false;
             int kills=0;
             foreach(var h in Battle.Mob) if(h.Dead) kills++;
             bool clear=Route.State!=Gate.Lost;
@@ -150,9 +162,39 @@ namespace Necron
             if(!Route.Choose(choice)) return false;
             return true;
         }
+        void Bonus(int gold,int ore)
+        {
+            book.coins+=gold; Coins+=gold;
+            book.ore+=ore; Ore+=ore;
+            SidePaid=true;
+        }
+        public void Visit(DuelRules rules)
+        {
+            if(Challenge || Route.State is not (Gate.Open or Gate.Won)) return;
+            var m=Route.Map;
+            SidePaid=false;
+            for(int i=0;i<3;i++)
+            {
+                if(m.Visited[i] || !Depths.Inside(m.Wings[i],m.Position,.7f)) continue;
+                if(i!=1)
+                {
+                    if(Vector2.Distance(m.Position,m.Wings[i].center)>1.8f) continue;
+                    m.Visited[i]=true;
+                    Bonus(i==0?20:35,i==0?1:3);
+                    continue;
+                }
+                Challenge=true;
+                var wave=new Spawn[]{new(Kind.Seer,34,-27),new(Kind.Sentinel,26,-27)};
+                var side=new Chamber("Challenge Room",m.Position,true,wave){Bounds=m.Wings[i]};
+                var kit=book.Stats(weapon);
+                Route.Gifts.Apply(kit);
+                kit.RoomNumber=Route.Index+1;
+                Battle=new Duel(rules,side,kit,Route.Seed,Carry);
+            }
+        }
         public bool Travel(Vector2 delta)
         {
-            if(!Route.Map.Walk(delta,Route)) return false;
+            if(Challenge || !Route.Map.Walk(delta,Route)) return false;
             Carry+=28;
             Battle=null;
             return true;

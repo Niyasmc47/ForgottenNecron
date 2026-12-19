@@ -73,6 +73,9 @@ namespace Necron
     {
         public Weapon Gear { get; }
         public Calling Job => Calling.All[(int)Gear.Owner];
+        public int Combos;
+        public bool Has(Fusion f)=>(Combos&(1<<(int)f))!=0;
+        public bool Frost, Poison;
         public int Drain, Branch;
         public Element Element;
         public bool Hunter=>Gear.Owner==Role.Necromancer?Branch<2:Branch>=2;

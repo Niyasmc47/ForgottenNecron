@@ -92,6 +92,7 @@ namespace Necron
             }
             power+=(Loadout?.Ember??0)*(h.Slow>0?10:5);
             h.HP=Mathf.Max(0,h.HP-power);
+            Combine(h);
             h.Flash=.09f; Contact=h.At;
             if(frost) h.Slow=2;
             if(Loadout?.Gear.Owner==Role.Engineer) Ability=Mathf.Max(0,Ability-.08f);

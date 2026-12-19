@@ -76,6 +76,21 @@ namespace Necron.Tests
             Assert.AreEqual(Element.Poison,saved.Stats(0).Element);
             Assert.Greater(saved.Stats(0).Haste,1.1f);
         }
+        [Test] public void LootOddsAndFallback()
+        {
+            int[] counts=new int[6];
+            for(int i=0;i<100;i++) counts[(int)Loot.Roll(i,true)]++;
+            CollectionAssert.AreEqual(new[]{0,0,10,45,32,13},counts);
+            var b=new Ledger();
+            for(int i=0;i<100;i++)
+            {
+                int before=b.ore;
+                string item=Loot.Award(b,i,true);
+                Assert.AreEqual(before+(item==""?1:0),b.ore);
+                b=Journal.Recover(Journal.Pack(b),null);
+                Assert.IsNotNull(b);
+            }
+        }
         [Test] public void SaveRecovery()
         {
             var b=new Ledger{revision=4,coins=78,version=1,mastery=null,xp=new int[3],skills=new int[3],equipped=new[]{0,3,5},ranks=new[]{0,-1,-1,0,-1,0}};

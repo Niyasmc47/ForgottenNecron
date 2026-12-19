@@ -161,6 +161,13 @@ namespace Necron
                         break;
                     }
             }
+            if(clear && Route.Index>=1)
+            {
+                int before=book.ore;
+                string item=Loot.Award(book,Route.Seed+Route.Index*321,Route.Final);
+                Ore+=book.ore-before;
+                if(item!="") Finds+=" + "+item;
+            }
             book.mastery[weapon]+=kills;
             book.coins+=gold; Coins+=gold;
             book.ore+=ore; Ore+=ore;
@@ -178,8 +185,10 @@ namespace Necron
         {
             book.coins+=gold; Coins+=gold;
             book.ore+=ore; Ore+=ore;
-            for(int id=4;id<8;id++)
-                if(book.pieces[id]<0) { book.pieces[id]=0; Finds+=" + "+Piece.All[id].Name; break; }
+            int before=book.ore;
+            string item=Loot.Award(book,Route.Seed+Coins,ore>=3);
+            Ore+=book.ore-before;
+            if(item!="") Finds+=" + "+item;
             SidePaid=true;
         }
         public void Visit(DuelRules rules)

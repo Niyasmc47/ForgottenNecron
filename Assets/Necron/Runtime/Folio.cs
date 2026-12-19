@@ -189,7 +189,7 @@ namespace Necron
                     for(int i=0;i<3;i++)
                     {
                         Gift g=run.Route.Choices[i];
-                        Button($"<b>{g}   {run.Route.Gifts.Rank(g)+1} / 2</b>\n\n{Blessings.Text[(int)g]}",(i-1)*303,-73,290,171);
+                        Button($"<b>{g}   {run.Route.Gifts.Rank(g)+1} / {(g is Gift.Ice or Gift.Venom?1:2)}</b>\n\n{Blessings.Text[(int)g]}\n<color=#{Gold}>{run.Route.Gifts.Fusions(g)}</color>",(i-1)*303,-73,290,171);
                     }
                     note.text="All powers fade on return to the base";
                     break;
@@ -209,7 +209,7 @@ namespace Necron
                         int giftRank=run.Route.Gifts.Rank((Gift)i);
                         if(giftRank>0) powers+=$"    {(Gift)i} +{giftRank}";
                     }
-                    if(powers!="" && note.text=="") note.text="Powers"+powers;
+                    if(powers!="" && note.text=="") note.text="Powers"+powers+"   "+run.Route.Gifts.Fusions();
                     string[] names={"Master","Music","Room","FX"};
                     for(int i=0;i<4;i++)
                     {

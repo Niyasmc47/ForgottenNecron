@@ -9,6 +9,24 @@ namespace Necron.Tests
         [SetUp] public void Setup()=>rules=ScriptableObject.CreateInstance<DuelRules>();
         [TearDown] public void Dispose()=>Object.DestroyImmediate(rules);
 
+        [Test] public void EveryFusionIsReachableAndBounded()
+        {
+            for(int i=0;i<Recipe.All.Length;i++)
+            {
+                var rule=Recipe.All[i];
+                var powers=new Blessings();
+                Assert.IsTrue(powers.Add(rule.A) && powers.Add(rule.B));
+                var k=new Kit(5);
+                powers.Apply(k);
+                Assert.IsTrue(k.Has((Fusion)i));
+                Assert.IsNotEmpty(powers.Fusions());
+                var d=new Duel(rules,new Chamber("Pair",Vector2.zero,false,
+                    new Spawn[]{new(Kind.Husk,3,0),new(Kind.Husk,4,1)}),k,1,90);
+                d.Step(.01f,Vector2.zero,Vector2.right,false,false,false,false,true);
+                Assert.Less(d.Mob[0].HP,d.Mob[0].Max);
+                if(i==3) Assert.Greater(d.PoolTime,0);
+            }
+        }
         [Test] public void PowersStackAndReset()
         {
             var r=new Route(12);

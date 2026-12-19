@@ -9,7 +9,7 @@ namespace Necron
         readonly Figure[] actors;
         readonly Transform[][] signals;
         readonly Transform[] posts=new Transform[4], shots=new Transform[36];
-        readonly Transform crown, twin, pulse, companion;
+        readonly Transform crown, twin, pulse, companion, pool;
         readonly Mesh helm, blade, dart;
         readonly float[] falls=new float[2], flashes=new float[2];
         float cast;
@@ -53,6 +53,8 @@ namespace Necron
                 shots[i]=Copy(v.dashTrail);
                 shots[i].GetComponent<MeshFilter>().sharedMesh=dart;
             }
+            pool=Copy(v.danger);
+            pool.localScale=Vector3.one*2.5f;
             pulse=Copy(v.ward);
             companion=Copy(hero.blade);
             Reset(v.Match);
@@ -105,6 +107,8 @@ namespace Necron
 
         public void Draw(Duel d,float dt,Cue events)
         {
+            pool.gameObject.SetActive(d.PoolTime>0 && !d.Finished);
+            if(d.PoolTime>0) pool.position=W(d.Pool)+Vector3.up*.08f;
             companion.gameObject.SetActive(d.Summoned);
             if(d.Summoned)
             {

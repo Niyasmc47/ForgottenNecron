@@ -111,6 +111,7 @@ namespace Necron
             if(!immune && Guard<=0)
                 events|=Sword(dt,move,aim,strike,auto,delta);
             else if(Guard>0) Facing=delta.normalized;
+            Decay(dt);
             events|=Support(dt);
             events|=Fly(dt,immune);
             foreach(var h in Mob)

@@ -1,0 +1,149 @@
+using UnityEngine;
+
+namespace Necron
+{
+    [System.Serializable]
+    public sealed class Ledger
+    {
+        public const int Version=2, MaxLevel=30, SkillCap=5;
+        public int version=Version, revision, coins, ore, wins, runs, hero;
+        public int[] xp=new int[3], skills=new int[3], equipped={0,3,5};
+        // -1 means undiscovered. Unique ownership by catalog ID.
+        public int[] ranks={0,-1,-1,0,-1,0}, mastery=new int[6];
+        public float[] gains={.76f,.36f,.34f,.74f};
+        public bool muted, auto, reduced;
+
+        public static int Threshold(int level)=>25*level*(level-1);
+        public int Level
+        {
+            get
+            {
+                int n=1;
+                while(n<MaxLevel && xp[hero]>=Threshold(n+1)) n++;
+                return n;
+            }
+        }
+        public int Held=>equipped[hero];
+        public bool Equip(int id)
+        {
+            if(id!=-1 && ((uint)id>=ranks.Length || ranks[id]<0 || (int)Weapon.All[id].Owner!=hero)) return false;
+            equipped[hero]=id;
+            return true;
+        }
+
+        public Kit Stats(int id)
+        {
+            if((uint)id>=ranks.Length || (int)Weapon.All[id].Owner!=hero) return null;
+            var k=new Kit(id);
+            int level=Level-1;
+            k.Life+=level*5;
+            k.Armor+=level/4;
+            k.Power=Mathf.RoundToInt(k.Power*(1+level*.035f+Mathf.Max(0,ranks[id])*.13f+Mathf.Min(5,mastery[id]/10)*.04f));
+            k.Spell+=level*2+skills[hero]*10;
+            k.Haste+=level*.009f;
+            k.Crit+=level*.003f;
+            k.Multiplier+=level*.01f;
+            k.Speed+=level*.025f;
+            return k;
+        }
+
+        public int Rank(bool skill)=>skill?skills[hero]:Held<0?-1:ranks[Held];
+        public int Cost(bool skill)=>24+Rank(skill)*18;
+        public int Materials(bool skill)=>1+Rank(skill);
+        public bool Upgrade(bool skill,int expected)
+        {
+            int rank=Rank(skill);
+            if(expected!=rank || rank<0 || rank>=(skill?SkillCap:Weapon.Cap) ||
+                coins<Cost(skill) || ore<Materials(skill)) return false;
+            coins-=Cost(skill);
+            ore-=Materials(skill);
+            if(skill) skills[hero]++;
+            else ranks[Held]++;
+            return true;
+        }
+
+        static bool Range(int[] data,int size,int low,int high=100000000)
+        {
+            if(data==null || data.Length!=size) return false;
+            foreach(int v in data) if(v<low || v>high) return false;
+            return true;
+        }
+        public bool Valid()
+        {
+            if(version!=Version || revision<0 || revision>=int.MaxValue || (uint)hero>=3 ||
+                !Range(new[]{coins,ore,runs,wins},4,0) || wins>runs ||
+                !Range(xp,3,0) || !Range(skills,3,0,SkillCap) || !Range(equipped,3,-1,5) ||
+                !Range(ranks,6,-1,Weapon.Cap) || !Range(mastery,6,0) || gains==null || gains.Length!=4) return false;
+            foreach(float f in gains) if(!(f>=0 && f<=1)) return false;
+            for(int i=0;i<3;i++)
+            {
+                int id=equipped[i];
+                if(ranks[Calling.All[i].First]<0 || id>=0 && (ranks[id]<0 || (int)Weapon.All[id].Owner!=i)) return false;
+            }
+            return true;
+        }
+    }
+
+    public sealed class Expedition
+    {
+        public readonly Route Route;
+        readonly Ledger book;
+        readonly int hero, weapon;
+        public int Coins, Ore, Experience;
+        public string Finds="";
+        public int Carry { get; private set; }
+        public Duel Battle { get; private set; }
+        static readonly int[] Drops={2,4,1};
+        public Expedition(Ledger ledger,int seed)
+        {
+            if(!ledger.Valid() || ledger.Held<0) throw new System.ArgumentException("Equip a weapon before entry");
+            book=ledger; hero=book.hero; weapon=book.Held;
+            Route=new Route(seed);
+            book.runs++;
+            Carry=book.Stats(weapon).Life;
+        }
+        public Duel Enter(DuelRules rules)
+        {
+            if(Route.State!=Gate.Sealed || Battle!=null || book.hero!=hero || book.Held!=weapon) return null;
+            var kit=book.Stats(weapon);
+            Route.Gifts.Apply(kit);
+            return Battle=new Duel(rules,Route.Here,kit,Route.Seed+Route.Index,Carry);
+        }
+        public bool Settle()
+        {
+            if(Battle==null || !Battle.Finished || !Route.Resolve(Battle.State)) return false;
+            int kills=0;
+            foreach(var h in Battle.Mob) if(h.Dead) kills++;
+            bool clear=Route.State!=Gate.Lost;
+            int gold=kills*6+(clear?12:0), ore=clear?1:0, xp=kills*10+(clear?20:0);
+            if(Route.State==Gate.Won)
+            {
+                book.wins++;
+                gold+=65; ore+=5; xp+=80;
+            }
+            if(clear && Route.Index>=1)
+            {
+                int id=Drops[Route.Index==1?0:Route.Index==2?1:2];
+                if(book.ranks[id]<0)
+                {
+                    book.ranks[id]=0;
+                    Finds+="  + "+Weapon.All[id].Name;
+                }
+                else ore++;
+            }
+            book.mastery[weapon]+=kills;
+            book.coins+=gold; Coins+=gold;
+            book.ore+=ore; Ore+=ore;
+            book.xp[hero]+=xp; Experience+=xp;
+            Carry=Battle.Health;
+            return true;
+        }
+        public bool Cross(int choice)
+        {
+            if(!Route.Choose(choice) || !Route.Cross()) return false;
+            Carry+=28;
+            Battle=null;
+            return true;
+        }
+    }
+}

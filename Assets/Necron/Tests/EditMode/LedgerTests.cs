@@ -1,0 +1,77 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Necron.Tests
+{
+    public class LedgerTests
+    {
+        [Test] public void CheckSlotsAndTransactions()
+        {
+            var b=new Ledger();
+            Assert.IsFalse(b.Equip(1) || b.Equip(3) || b.Equip(6));
+            Assert.IsTrue(b.Equip(-1));
+            Assert.IsFalse(b.Upgrade(false,-1));
+            Assert.IsTrue(b.Equip(0));
+            b.coins=48;
+            Assert.IsFalse(b.Upgrade(true,0));
+            Assert.AreEqual(48,b.coins);
+            b.ore=2;
+            Assert.IsTrue(b.Upgrade(false,0));
+            Assert.IsFalse(b.Upgrade(false,0));
+            Assert.IsTrue(b.Upgrade(true,0));
+            Assert.Zero(b.coins+b.ore);
+            b.xp[0]=50;
+            Assert.AreEqual(2,b.Level);
+            Assert.AreEqual(20,b.Stats(0).Power);
+            Assert.AreEqual(47,b.Stats(0).Spell);
+            b.hero=1;
+            Assert.AreEqual(1,b.Level);
+        }
+        [Test] public void SaveRecovery()
+        {
+            var b=new Ledger{revision=4,coins=78,version=1,mastery=null};
+            var old=Journal.Pack(b);
+            Assert.AreEqual(2,Journal.Recover(old,"{").version);
+            b.version=2; b.mastery=new int[6]; b.revision++; b.coins=20;
+            var current=Journal.Pack(b);
+            Assert.AreEqual(20,Journal.Recover(current,old).coins);
+            Assert.IsNull(Journal.Recover("bad",null));
+            b.equipped[1]=1;
+            Assert.AreEqual(78,Journal.Recover(old,Journal.Pack(b)).coins);
+            Assert.AreEqual(78,Journal.Recover(current.Replace("coins","coinsX"),old).coins);
+        }
+        [TestCase(0)][TestCase(1)][TestCase(2)]
+        public void FullRoute(int hero)
+        {
+            var rules=ScriptableObject.CreateInstance<DuelRules>();
+            try
+            {
+                var b=new Ledger{hero=hero};
+                var run=new Expedition(b,87);
+                for(int room=0;room<5;room++)
+                {
+                    var d=run.Enter(rules);
+                    for(int i=0;i<4000 && !d.Finished;i++)
+                    {
+                        var v=d.Foe-d.Player;
+                        var move=v.magnitude>d.Loadout.Gear.Reach*.7f?v.normalized:Vector2.zero;
+                        bool threat=d.Windup>0 && d.Windup<.14f && d.InDanger(d.Player);
+                        d.Step(.01f,move,v,true,threat && d.Pattern!=Pattern.Smash,false,
+                            threat && d.Pattern==Pattern.Smash,i%40==0);
+                    }
+                    Assert.AreEqual(Outcome.Cleared,d.State,"room "+room);
+                    Assert.IsTrue(run.Settle());
+                    Assert.IsFalse(run.Settle());
+                    if(room<4) Assert.IsTrue(run.Cross(0));
+                }
+                Assert.AreEqual(1,b.wins);
+                Assert.Greater(b.Level,1);
+                Assert.IsTrue(b.Upgrade(false,0));
+                Assert.IsTrue(b.Upgrade(true,0));
+                CollectionAssert.DoesNotContain(b.ranks,-1);
+                Assert.AreEqual(1,Journal.Recover("",Journal.Pack(b)).wins);
+            }
+            finally { Object.DestroyImmediate(rules); }
+        }
+    }
+}

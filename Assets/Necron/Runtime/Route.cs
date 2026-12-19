@@ -1,0 +1,80 @@
+using UnityEngine;
+
+namespace Necron
+{
+    public enum Kind { Husk, Hound, Seer, Sentinel, Regent }
+    public enum Gate { Sealed, Offering, Open, Lost, Won }
+    public readonly struct Spawn
+    {
+        public readonly Kind Kind;
+        public readonly Vector2 At;
+        public Spawn(Kind kind,float x,float y) { Kind=kind; At=new Vector2(x,y); }
+    }
+
+    public sealed class Chamber
+    {
+        public readonly string Name;
+        public readonly Vector2 Entry;
+        public readonly Spawn[] Wave;
+        public readonly Vector2[] Pillars;
+        public readonly bool Night;
+        public Chamber(string name,Vector2 entry,bool night,Spawn[] wave,params Vector2[] pillars)
+        {
+            Name=name; Entry=entry; Night=night; Wave=wave; Pillars=pillars;
+        }
+
+        public Vector2 Walk(Vector2 point,float radius)
+        {
+            foreach(var p in Pillars)
+            {
+                Vector2 offset=point-p;
+                if(offset.sqrMagnitude<1.44f)
+                    point=p+(offset==Vector2.zero?Vector2.right:offset.normalized)*1.2f;
+            }
+            return Vector2.ClampMagnitude(point,radius);
+        }
+    }
+
+    public sealed class Route
+    {
+        public readonly int Seed;
+        readonly Chamber[] rooms;
+        public int Index { get; private set; }
+        public int Clears { get; private set; }
+        public Chamber Here => rooms[Index];
+        public Gate State { get; private set; }
+        public bool Final => Index==rooms.Length-1;
+        public Route(int seed)
+        {
+            Seed=seed;
+            var rng=new System.Random(seed);
+            float Side()=>rng.Next(2)==0?-1:1;
+            float s=Side(), t=Side();
+            rooms=new[]{
+                new Chamber("Pilgrim's Gate",new(-2,-2),false,new Spawn[]{new(Kind.Husk,2,2)},new Vector2(-4,3)),
+                new Chamber("Split Orchard",new(0,-4),false,new Spawn[]{new(Kind.Hound,-4*s,1),new(Kind.Hound,4*s,3)},new(-3,-1),new(3,-1)),
+                new Chamber("Prism Walk",new(-3*t,-3),true,new Spawn[]{new(Kind.Seer,4*t,3),new(Kind.Husk,-2*t,3)},new(0,1),new(4*t,-2)),
+                new Chamber("Oath Bridge",new(0,-4),false,new Spawn[]{new(Kind.Sentinel,0,4),new(Kind.Hound,5*Side(),0)},new(-3,2),new(3,2),new(-3,-2),new(3,-2)),
+                new Chamber("Crown of Hours",new(0,-4),true,new Spawn[]{new(Kind.Regent,0,3)})
+            };
+        }
+
+        public bool Resolve(Outcome outcome)
+        {
+            if(State!=Gate.Sealed) return false;
+            if(outcome==Outcome.Fallen) { State=Gate.Lost; return true; }
+            if(outcome!=Outcome.Cleared) return false;
+            Clears++;
+            State=Final?Gate.Won:Gate.Offering;
+            return true;
+        }
+        public void Unlock() { if(State==Gate.Offering) State=Gate.Open; }
+        public bool Cross()
+        {
+            if(State!=Gate.Open || Final) return false;
+            Index++;
+            State=Gate.Sealed;
+            return true;
+        }
+    }
+}

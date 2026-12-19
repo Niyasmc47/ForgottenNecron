@@ -47,9 +47,9 @@ namespace Necron.Tests
         }
         [Test] public void SaveRecovery()
         {
-            var b=new Ledger{revision=4,coins=78,version=1,mastery=null};
+            var b=new Ledger{revision=4,coins=78,version=1,mastery=null,xp=new int[3],skills=new int[3],equipped=new[]{0,3,5},ranks=new[]{0,-1,-1,0,-1,0}};
             var old=Journal.Pack(b);
-            Assert.AreEqual(2,Journal.Recover(old,"{").version);
+            Assert.AreEqual(3,Journal.Recover(old,"{").version);
             b.version=2; b.mastery=new int[6]; b.revision++; b.coins=20;
             var current=Journal.Pack(b);
             Assert.AreEqual(20,Journal.Recover(current,old).coins);
@@ -58,7 +58,7 @@ namespace Necron.Tests
             Assert.AreEqual(78,Journal.Recover(old,Journal.Pack(b)).coins);
             Assert.AreEqual(78,Journal.Recover(current.Replace("coins","coinsX"),old).coins);
         }
-        [TestCase(0)][TestCase(1)][TestCase(2)]
+        [TestCase(0)][TestCase(1)][TestCase(2)][TestCase(3)][TestCase(4)][TestCase(5)]
         public void FullRoute(int hero)
         {
             var rules=ScriptableObject.CreateInstance<DuelRules>();

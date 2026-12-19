@@ -80,6 +80,7 @@ namespace Necron
             if(dash && Cooldown<=0 && Dash<=0)
             {
                 dodge=move!=Vector2.zero ? move.normalized : Facing;
+                if(Loadout?.Gear.Owner==Role.Assassin) ambush=.85f;
                 Dash=rules.dashDuration;
                 Cooldown=rules.dashCooldown;
                 Guard=0;
@@ -101,6 +102,7 @@ namespace Necron
             if(!immune && Guard<=0)
                 events|=Sword(dt,move,aim,strike,auto,delta);
             else if(Guard>0) Facing=delta.normalized;
+            events|=Support(dt);
             events|=Fly(dt,immune);
             foreach(var h in Mob)
                 if(!h.Dead) events|=Think(h,dt,immune);

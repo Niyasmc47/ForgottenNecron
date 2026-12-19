@@ -174,7 +174,7 @@ namespace Necron
                 Cue sound=events;
                 if(k!=null)
                 {
-                    int id=(int)k.Gear.Style;
+                    int id=k.Model;
                     if(k.Ranged) sound&=~Cue.Swing;
                     if(Has(events,Cue.Fire)) mix.Play(tones[id-3]);
                     if(Has(events,Cue.Swing) && id is 1 or 2)
@@ -182,7 +182,7 @@ namespace Necron
                         sound&=~Cue.Swing;
                         mix.Play(mix.swings[Match.Cut-1],id==1?.72f:1.38f);
                     }
-                    if(Has(events,Cue.Cast)) mix.Play(tones[3+(int)k.Gear.Owner]);
+                    if(Has(events,Cue.Cast)) mix.Play(tones[3+(int)k.Gear.Owner%3],(int)k.Gear.Owner>=3?.73f:1);
                     if(Match.Mob[0].Boss && Has(events,Cue.Chime|Cue.Warn)) mix.Play(tones[6]);
                 }
                 mix.Feedback(sound,Match.Cut);

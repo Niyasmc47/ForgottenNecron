@@ -14,6 +14,7 @@ namespace Necron
         public Expedition Run { get; private set; }
         public int Selected { get; private set; }
         public bool Exploring=>Run!=null && !Run.Challenge && (Run.Route.State is Gate.Open or Gate.Won);
+        public int Shelf=>Book.hero<3?0:3;
         public bool Skill { get; private set; }
         int expected;
         public string Notice { get; private set; }="";
@@ -117,7 +118,7 @@ namespace Necron
                     }
                     break;
                 case Page.Bag:
-                    if(n<6) { Selected=n; Go(Page.Bag); }
+                    if(n<6) { Selected=Shelf+n; Go(Page.Bag); }
                     if(n==6)
                     {
                         bool ok=Book.Equip(Selected==Book.Held?-1:Selected);

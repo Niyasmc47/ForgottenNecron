@@ -10,7 +10,26 @@ namespace Necron
         public readonly Missile[] Shots=new Missile[36];
         readonly System.Random rng;
         int target;
-        float grace, spacing;
+        float grace, spacing, ambush, companionTime, companionWait;
+        public Vector2 Ally { get; private set; }
+        public bool Summoned=>companionTime>0 && !Finished;
+        public int Souls { get; private set; }
+        int companionPower;
+        Cue Support(float dt)
+        {
+            ambush-=dt;
+            if(!Summoned) return Cue.None;
+            companionTime-=dt; companionWait-=dt;
+            bool hunter=Loadout.Gear.Owner==Role.Necromancer;
+            if(hunter) Ally=Walk(Vector2.MoveTowards(Ally,Foe,dt*8));
+            if(companionWait>0) return Cue.None;
+            var v=Foe-Ally;
+            if(hunter && v.magnitude>1.65f) return Cue.None;
+            companionWait=hunter?.55f:.65f;
+            if(hunter) { Damage(Focus,companionPower,.1f); return Cue.Hit; }
+            Launch(Ally,v.normalized,companionPower,false,true,Element.Shock);
+            return Cue.Fire;
+        }
         Hostile Focus=>Mob[target];
         public int Target=>target;
         public float Ability { get; private set; }
@@ -52,13 +71,18 @@ namespace Necron
         void Damage(Hostile h,int power,float stun=0,bool frost=false)
         {
             if(h.Dead) return;
-            if(Loadout!=null && rng.NextDouble()<Loadout.Crit)
+            if(Loadout!=null && (ambush>0 || rng.NextDouble()<Loadout.Crit))
                 power=Mathf.RoundToInt(power*Loadout.Multiplier);
             power+=(Loadout?.Ember??0)*(h.Slow>0?10:5);
             h.HP=Mathf.Max(0,h.HP-power);
             h.Flash=.09f; Contact=h.At;
             if(frost) h.Slow=2;
-            if(h.Dead) h.Tell=0;
+            if(Loadout?.Gear.Owner==Role.Engineer) Ability=Mathf.Max(0,Ability-.08f);
+            if(h.Dead)
+            {
+                h.Tell=0;
+                if(Loadout?.Gear.Owner==Role.Necromancer) Souls=Mathf.Min(3,Souls+1);
+            }
             if(h.Tell<=0) h.Daze=Mathf.Max(h.Daze,stun);
         }
 
@@ -106,6 +130,22 @@ namespace Necron
             Health=Mathf.Min(Loadout.Life,Health+Loadout.Well*10);
             Pulse=Player;
             var job=Loadout.Gear.Owner;
+            if(job==Role.Assassin)
+            {
+                Player=Walk(Vector2.MoveTowards(Player,Foe,Mathf.Clamp((Foe-Player).magnitude-1,0,6)));
+                Pulse=Player;
+                grace=.35f;
+                ambush=.42f;
+            }
+            if(job is Role.Necromancer or Role.Engineer)
+            {
+                companionTime=5+Loadout.SkillRank*.4f;
+                companionWait=.2f;
+                Ally=Walk(Player+Vector2.up);
+                companionPower=Loadout.Spell/2+Souls*6;
+                Souls=0;
+                return Cue.Cast;
+            }
             if(job==Role.Ranger)
             {
                 var dir=(Foe-Player).normalized;

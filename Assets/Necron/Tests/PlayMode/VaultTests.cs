@@ -17,7 +17,7 @@ namespace Necron.Tests
                 new LoadSceneParameters(LoadSceneMode.Single));
             var v=Object.FindAnyObjectByType<Vault>();
             var game=v.Game;
-            for(int role=0;role<3;role++)
+            for(int role=0;role<6;role++)
             {
                 game.UseSession(new Ledger());
                 game.Pick(0); game.Pick(role);

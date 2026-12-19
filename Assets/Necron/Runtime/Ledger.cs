@@ -5,11 +5,11 @@ namespace Necron
     [System.Serializable]
     public sealed class Ledger
     {
-        public const int Version=2, MaxLevel=30, SkillCap=5;
+        public const int Version=3, MaxLevel=30, SkillCap=5;
         public int version=Version, revision, coins, ore, wins, runs, hero;
-        public int[] xp=new int[3], skills=new int[3], equipped={0,3,5};
+        public int[] xp=new int[6], skills=new int[6], equipped={0,3,5,6,7,8};
         // -1 means undiscovered. Unique ownership by catalog ID.
-        public int[] ranks={0,-1,-1,0,-1,0}, mastery=new int[6];
+        public int[] ranks={0,-1,-1,0,-1,0,0,0,0}, mastery=new int[9];
         public float[] gains={.76f,.36f,.34f,.74f};
         public bool muted, auto, reduced;
 
@@ -71,12 +71,12 @@ namespace Necron
         }
         public bool Valid()
         {
-            if(version!=Version || revision<0 || revision>=int.MaxValue || (uint)hero>=3 ||
+            if(version!=Version || revision<0 || revision>=int.MaxValue || (uint)hero>=6 ||
                 !Range(new[]{coins,ore,runs,wins},4,0) || wins>runs ||
-                !Range(xp,3,0) || !Range(skills,3,0,SkillCap) || !Range(equipped,3,-1,5) ||
-                !Range(ranks,6,-1,Weapon.Cap) || !Range(mastery,6,0) || gains==null || gains.Length!=4) return false;
+                !Range(xp,6,0) || !Range(skills,6,0,SkillCap) || !Range(equipped,6,-1,8) ||
+                !Range(ranks,9,-1,Weapon.Cap) || !Range(mastery,9,0) || gains==null || gains.Length!=4) return false;
             foreach(float f in gains) if(!(f>=0 && f<=1)) return false;
-            for(int i=0;i<3;i++)
+            for(int i=0;i<6;i++)
             {
                 int id=equipped[i];
                 if(ranks[Calling.All[i].First]<0 || id>=0 && (ranks[id]<0 || (int)Weapon.All[id].Owner!=i)) return false;

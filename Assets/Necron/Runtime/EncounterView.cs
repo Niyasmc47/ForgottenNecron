@@ -9,7 +9,7 @@ namespace Necron
         readonly Figure[] actors;
         readonly Transform[][] signals;
         readonly Transform[] posts=new Transform[4], shots=new Transform[36];
-        readonly Transform crown, twin, pulse;
+        readonly Transform crown, twin, pulse, companion;
         readonly Mesh helm, blade, dart;
         readonly float[] falls=new float[2], flashes=new float[2];
         float cast;
@@ -54,6 +54,7 @@ namespace Necron
                 shots[i].GetComponent<MeshFilter>().sharedMesh=dart;
             }
             pulse=Copy(v.ward);
+            companion=Copy(hero.blade);
             Reset(v.Match);
         }
 
@@ -62,8 +63,13 @@ namespace Necron
         public void Reset(Duel d)
         {
             var k=d.Loadout;
-            int id=(int)(k?.Gear.Style??Style.Sword);
+            int id=k?.Model??0;
+            companion.GetComponent<MeshFilter>().sharedMesh=v.relics[k?.Gear.Owner==Role.Engineer?8:7];
+            companion.gameObject.SetActive(false);
             var f=v.keeper;
+            f.Tone=k?.Gear.Owner switch {
+                Role.Assassin=>new Color(2,.45f,.56f),Role.Engineer=>new Color(2,1.36f,.48f),
+                Role.Necromancer=>new Color(.36f,2,.53f),Role.Arcanist=>new Color(1.5f,.67f,2),_=>Color.white};
             f.Style=(Style)id;
             f.blade.GetComponent<MeshFilter>().sharedMesh=id==0?blade:v.relics[id-1];
             f.helm.GetComponent<MeshFilter>().sharedMesh=id<3?helm:v.relics[id==5?7:6];
@@ -96,6 +102,13 @@ namespace Necron
 
         public void Draw(Duel d,float dt,Cue events)
         {
+            companion.gameObject.SetActive(d.Summoned);
+            if(d.Summoned)
+            {
+                bool flying=d.Loadout.Gear.Owner==Role.Necromancer;
+                companion.position=W(d.Ally)+Vector3.up*(flying?1+Mathf.Sin(Time.time*5)*.17f:0);
+                companion.rotation=Quaternion.LookRotation(W(d.Foe-d.Ally)+Vector3.forward*.001f);
+            }
             if((events&Cue.Cast)!=0) cast=.36f;
             pulse.gameObject.SetActive(cast>0);
             if(cast>0)

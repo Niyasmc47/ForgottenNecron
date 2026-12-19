@@ -29,6 +29,19 @@ namespace Necron
                 if(book.version==1)
                 {
                     if(book.mastery==null || book.mastery.Length==0) book.mastery=new int[6];
+                    book.version=2;
+                }
+                if(book.version==2)
+                {
+                    if((uint)book.hero>=3 || book.xp?.Length!=3 || book.skills?.Length!=3 ||
+                        book.equipped?.Length!=3 || book.ranks?.Length!=6 || book.mastery?.Length!=6) return null;
+                    var fresh=new Ledger();
+                    int[] Extend(int[] old,int[] target) { old.CopyTo(target,0); return target; }
+                    book.xp=Extend(book.xp,fresh.xp);
+                    book.skills=Extend(book.skills,fresh.skills);
+                    book.equipped=Extend(book.equipped,fresh.equipped);
+                    book.ranks=Extend(book.ranks,fresh.ranks);
+                    book.mastery=Extend(book.mastery,fresh.mastery);
                     book.version=Ledger.Version;
                 }
                 return book.Valid()?book:null;

@@ -112,10 +112,10 @@ namespace Necron
                     title.text="Choose your class";
                     sub.text="Base health shown   /   Each class keeps its own experience, equipment and skill rank";
                     details.text="J   Attack      /      F   Signature skill      /      E   Timed ward";
-                    for(int i=0;i<3;i++)
+                    for(int i=0;i<6;i++)
                     {
                         var r=Calling.All[i];
-                        Button($"<b>{((Role)i).Name()}</b>    {r.HP} HP\n\n<color=#{Gold}>{r.Skill}</color>\n{r.Description}",(i-1)*307,-65,293,185);
+                        Button($"<b>{((Role)i).Name()}</b>    {r.HP} HP\n<color=#{Gold}>{r.Skill}</color>\n{r.Description}",(i%3-1)*307,-16-i/3*124,299,116);
                     }
                     break;
                 case Page.Lodge:
@@ -132,7 +132,7 @@ namespace Necron
                     details.text=Info(b,c.Selected)+"\n"+w.Trait+"   Mastery "+b.mastery[c.Selected]+
                         "\nEquipped   "+weapon+(b.Held<0?"":"   /   "+b.Stats(b.Held).Power+" power");
                     for(int i=0;i<6;i++)
-                        Button((i==c.Selected?"> ":"")+Item(b,i),(i%3-1)*302,1-i/3*66,292);
+                        Button((c.Shelf+i==c.Selected?"> ":"")+Item(b,c.Shelf+i),(i%3-1)*302,1-i/3*66,292);
                     Button(c.Selected==b.Held?"Unequip":"Equip",-172,-152,325); Button("Return",172,-152,325);
                     break;
                 case Page.Forge:

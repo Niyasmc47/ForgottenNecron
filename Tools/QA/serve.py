@@ -1,10 +1,14 @@
 """Serve only the local Unity release output, including precompressed files."""
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import os
+import os, argparse
 
-root = Path(__file__).resolve().parents[2] / 'Builds/VaultRelease'
-os.chdir(root)
+def build_root():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--studies',action='store_true',help='Serve the Phase 2.5 review player')
+    build='StudyWeb' if parser.parse_args().studies else 'VaultRelease'
+    return Path(__file__).resolve().parents[2] / 'Builds' / build
+
 
 class Player(SimpleHTTPRequestHandler):
     def guess_type(self, path):
@@ -20,6 +24,7 @@ class Player(SimpleHTTPRequestHandler):
         super().end_headers()
 
 if __name__ == '__main__':
+    os.chdir(build_root())
     with ThreadingHTTPServer(('127.0.0.1', 18474), Player) as server:
         try:
             server.serve_forever()

@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: Duel
   m_EditorClassIdentifier: Necron.Runtime::Necron.DuelRules
   health: 100
-  foeHealth: 120
-  damage: 24
+  foeHealth: 150
+  damage: 17
   foeDamage: 50
   speed: 5.4
   pursuit: 2.65
   radius: 7.48
   reach: 2.55
-  attackPeriod: 0.7
+  attackPeriod: 0.425
   enemyReach: 2.28
   halfArc: 72
   windup: 0.69
@@ -28,8 +28,20 @@ MonoBehaviour:
   dashDuration: 0.18
   dashCooldown: 1.35
   dashDistance: 3.35
-  anticipation: 0.102
-  hitStop: 0.048
+  anticipation: 0.092
+  hitStop: 0.036
+  returnPeriod: 0.49
+  finisherPeriod: 0.81
+  returnLead: 0.123
+  finisherLead: 0.244
+  returnDamage: 21
+  finisherDamage: 34
+  inputBuffer: 0.17
+  chainWindow: 0.42
+  stagger: 0.24
+  acceleration: 85
+  braking: 106
+  reversing: 142
   guardTime: 0.39
   guardCooldown: 2.1
   riposteDamage: 18

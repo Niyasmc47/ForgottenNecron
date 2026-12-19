@@ -17,7 +17,24 @@ namespace Necron
     {
         readonly DuelRules rules;
         Vector2 dodge, velocity, cutDirection;
-        float recovery, contact;
+        float recovery, contact, buffered, chain;
+        Vector2 bufferedAim;
+        public int Cut { get; private set; }
+        public float Stagger { get; private set; }
+        public Vector2 Velocity => velocity;
+        public float CutAge => rules.Period(Cut)-Attack;
+        public void Buffer(Vector2 aim)
+        {
+            buffered=rules.inputBuffer;
+            bufferedAim=aim;
+        }
+
+        void CancelCut()
+        {
+            buffered=chain=contact=0;
+            Cut=0;
+            Attack=Mathf.Min(Attack,.17f);
+        }
         Pattern next;
         public Vector2 Player { get; private set; }
         public Vector2 Foe { get; private set; }
@@ -40,7 +57,7 @@ namespace Necron
         public Duel(DuelRules settings)
         {
             rules=settings;
-            Player=new Vector2(-1.7f,-2);
+            Player=new Vector2(-2.14f,-1.47f);
             Foe=-Player;
             Facing=(Foe-Player).normalized;
             Health=rules.health;
@@ -53,6 +70,9 @@ namespace Necron
             if(State==Outcome.Waiting && !strike && !dash && !guard && move==Vector2.zero) return Cue.None;
             State=Outcome.Fighting;
             move=Vector2.ClampMagnitude(move,1);
+            buffered=Mathf.Max(0,buffered-dt);
+            chain=Mathf.Max(0,chain-dt);
+            Stagger=Mathf.Max(0,Stagger-dt);
             Cooldown=Mathf.Max(0,Cooldown-dt);
             GuardWait=Mathf.Max(0,GuardWait-dt);
             Guard=Mathf.Max(0,Guard-dt);
@@ -64,14 +84,15 @@ namespace Necron
                 dodge=move!=Vector2.zero ? move.normalized : Facing;
                 Dash=rules.dashDuration;
                 Cooldown=rules.dashCooldown;
-                Guard=contact=0;
+                Guard=0;
+                CancelCut();
                 events|=Cue.Dash;
             }
             else if(guard && GuardWait<=0 && Dash<=0)
             {
                 Guard=rules.guardTime;
                 GuardWait=rules.guardCooldown;
-                contact=0;
+                CancelCut();
                 events|=Cue.Guard;
             }
             bool immune=Dash>0;
@@ -101,7 +122,9 @@ namespace Necron
             else
             {
                 float speed=rules.speed*(Guard>0 ? .52f:1);
-                velocity=Vector2.MoveTowards(velocity,move*speed,dt*(move==Vector2.zero?95:74));
+                float rate=move==Vector2.zero ? rules.braking :
+                    Vector2.Dot(velocity,move)<0 ? rules.reversing : rules.acceleration;
+                velocity=Vector2.MoveTowards(velocity,move*speed,dt*rate);
                 Player+=velocity*dt;
             }
             Player=Vector2.ClampMagnitude(Player,rules.radius);
@@ -121,18 +144,30 @@ namespace Necron
                 contact=Mathf.Max(0,contact-dt);
                 if(contact>0) return Cue.None;
                 Facing=cutDirection;
-                if(!close || Vector2.Dot(cutDirection,delta.normalized)<Mathf.Cos(rules.halfArc*Mathf.Deg2Rad))
+                float arc=rules.halfArc*(Cut==3?.60f:Cut==2?.85f:1);
+                if(!close || Vector2.Dot(cutDirection,delta.normalized)<Mathf.Cos(arc*Mathf.Deg2Rad))
                     return Cue.None;
-                FoeHealth=Mathf.Max(0,FoeHealth-rules.damage);
+                FoeHealth=Mathf.Max(0,FoeHealth-rules.Power(Cut));
+                // Committed tells keep their impact frame. Stagger only interrupts free movement.
+                if(Cut==3 && Windup<=0)
+                {
+                    Stagger=rules.stagger;
+                    Foe=Vector2.ClampMagnitude(Foe+cutDirection*.29f,rules.radius);
+                }
                 return Cue.Hit;
             }
-            if(Attack>0 && rules.attackPeriod-Attack<rules.anticipation+.12f) return Cue.None;
-            Facing=strike && aim!=Vector2.zero ? aim.normalized :
+            if(Attack>0 && Cut>0 && CutAge<rules.Lead(Cut)+.115f) return Cue.None;
+            bool request=strike || buffered>0;
+            Vector2 desired=strike ? aim : bufferedAim;
+            Facing=request && desired!=Vector2.zero ? desired.normalized :
                 auto || move==Vector2.zero ? delta.normalized : move.normalized;
-            if(Attack>0 || !(strike || auto && close)) return Cue.None;
+            if(Attack>0 || !(request || auto && close)) return Cue.None;
+            Cut=chain>0 && Cut<3 ? Cut+1 : 1;
+            buffered=0;
             cutDirection=Facing;
-            contact=Mathf.Min(rules.anticipation,rules.attackPeriod);
-            Attack=rules.attackPeriod;
+            contact=rules.Lead(Cut);
+            Attack=rules.Period(Cut);
+            chain=Attack+rules.chainWindow;
             return Cue.Swing;
         }
 
@@ -149,7 +184,7 @@ namespace Necron
         {
             if(Windup<=0)
             {
-                if(recovery>0) return Cue.None;
+                if(recovery>0 || Stagger>0) return Cue.None;
                 float start=next==Pattern.Smash ? rules.enemyReach*.83f : rules.tollLength*.83f;
                 if(delta.magnitude>start)
                 {
@@ -173,6 +208,7 @@ namespace Necron
             {
                 Guard=0;
                 recovery+=.32f;
+                Stagger=rules.stagger;
                 FoeHealth=Mathf.Max(0,FoeHealth-rules.riposteDamage);
                 return result|Cue.Counter;
             }

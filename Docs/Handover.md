@@ -1,6 +1,8 @@
-# Bell Vault • Phase 2 handover
+# Bell Vault • Phase 2.5 development baseline
 
-Open Assets/Necron/Scenes/BellVault.unity and press Play. The original build list still launches SampleScene. Use the explicit release command in [Phase 2 QA](Phase2.md). Serve an existing local release with `python3 Tools/QA/serve.py`, then open http://127.0.0.1:18474/ and choose Enter the vault.
+**Approved for Phase 3.** See [study and test guide](Study.md). Gilded Weir is provisional. V also previews Starfall Choir. Final art direction remains open.
+
+Open Assets/Necron/Scenes/BellVault.unity and press Play. The original build list still launches SampleScene. Use the build override in [the review guide](Study.md). Serve an existing local release with `python3 Tools/QA/serve.py --studies`, then open http://127.0.0.1:18474/ and choose Enter the vault.
 
 | Control | Action |
 |---|---|
@@ -15,7 +17,7 @@ Open Assets/Necron/Scenes/BellVault.unity and press Play. The original build lis
 | Up and Down during pause | Choose master, music, crypt or effects |
 | Left and Right during pause | Change the selected gain |
 
-Watch the expanding line. Guard a late circular slam for 18 counter damage. The next pink lane pierces the ward. Step sideways or dash through the impact. The gold bar shows dash recharge and blue shows guard. Each enemy hit costs 50 HP. Five clean sword hits win. Mute, gain and auto mode persist through retry in this session.
+Watch the expanding line. Guard a late circular slam for 18 counter damage. The next pink lane pierces the ward. Step sideways or dash through the impact. The gold bar shows dash recharge and blue shows guard. Each enemy hit costs 50 HP. A complete three-cut chain deals 72 of 150 HP. Mute, gain and auto mode persist through retry in this session.
 
 ## Project map
 

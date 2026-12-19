@@ -1,5 +1,7 @@
 # Audio • Bell Vault
 
+> Phase 2 baseline. [Phase 2.5 review](Study.md) records the experimental presentation, new timing and audio. Owner selection is pending.
+
 The chime motive is built around D and A. A slightly inharmonic strike answers the sword's short filtered-noise pass. An ascending low call announces a slam. A brighter paired chime announces a lane. The cast-metal counter rings above the impact. Victory ascends, defeat settles below the room drone.
 
 Tools/Foundry/sound.py bakes 18 original mono PCM clips from oscillators, deterministic noise and envelopes. Swing and hit each cycle three variations. Vigil is a 16-second original motif. Crypt is a 12-second filtered ambience. Both loops use 22.05 kHz sources. Other cues use 44.1 kHz. The browser may resample them.

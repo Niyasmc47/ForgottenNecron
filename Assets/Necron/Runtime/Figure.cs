@@ -4,71 +4,114 @@ namespace Necron
 {
     public sealed class Figure : MonoBehaviour
     {
-        public Transform body, blade, left, right, helm, swordArm, offArm, cloth;
+        public Transform body,blade,left,right,helm,swordArm,offArm,cloth;
         public MeshRenderer armor;
         public Transform sweep;
-        float phase, swing, flash, recoil, stride, follow, duration;
+        public Transform[] trails;
+        float phase,smash,flash,recoil,stride,follow;
+        int reaction;
         MaterialPropertyBlock tint;
         static readonly int Tint=Shader.PropertyToID("_Tint");
 
         public void ResetPose()
         {
-            phase=swing=flash=recoil=stride=follow=0;
-            if(sweep) sweep.gameObject.SetActive(false);
+            phase=smash=flash=recoil=stride=follow=0;
+            if(trails!=null) foreach(var trace in trails) trace.gameObject.SetActive(false);
         }
 
+        static float Ramp(float start,float end,float age) =>
+            Mathf.SmoothStep(0,1,Mathf.InverseLerp(start,end,age));
+
         public void Animate(Vector3 position,Vector3 direction,float dt,bool walking,
-            bool slash,bool hit,float anticipation,float fall,float guard=0,float dash=0,float lead=.102f)
+            bool slash,bool hit,float anticipation,float fall,float guard=0,float dash=0,
+            float lead=.092f,int cut=0,float age=0,float stagger=0,Vector3 velocity=default)
         {
             bool hero=sweep!=null;
-            if(slash) { duration=lead+.31f; swing=duration; }
-            if(hit) { flash=.072f; recoil=.24f; }
-            if(guard>0 || dash>0 || fall>0) swing=0;
+            if(slash && !hero) smash=.43f;
+            if(hit) { flash=.078f; recoil=.27f; reaction=1-reaction; }
             transform.position=position;
-            if(direction.sqrMagnitude>.001f)
+            if(direction.sqrMagnitude>.001f && fall==0)
             {
                 var target=Quaternion.LookRotation(direction);
-                transform.rotation=slash || dt==0 ? target :
-                    Quaternion.Slerp(transform.rotation,target,1-Mathf.Exp(-32*dt));
+                transform.rotation=dt==0 ? target :
+                    Quaternion.Slerp(transform.rotation,target,1-Mathf.Exp(-(cut>0 && age<=lead?51:26)*dt));
             }
-            phase+=dt*(walking?15:3.3f);
-            stride=Mathf.MoveTowards(stride,walking?1:0,dt*11);
-            float step=Mathf.Sin(phase)*stride*(1-fall);
-            float lift=Mathf.Abs(step)*.078f+Mathf.Sin(phase)*.022f;
-            float age=duration-swing;
-            float prep=swing>0 ? Mathf.Clamp01(age/Mathf.Max(.001f,lead)) : 0;
-            float cut=swing>0 ? Mathf.SmoothStep(0,1,(age-lead+.043f)/.133f) : 0;
-            float ease=Mathf.SmoothStep(0,1,swing/.19f);
-            float twist=(prep*36-cut*82)*ease;
-            float flinch=Mathf.Sin(recoil/.24f*Mathf.PI);
-            float brace=Mathf.Clamp01(guard*12);
-            float back=Mathf.Sin(fall*Mathf.PI*.5f);
-            body.localPosition=new Vector3(0,lift-dash*.19f-flinch*.084f-fall*.23f,-flinch*.17f);
-            body.localRotation=Quaternion.Euler(5*stride+dash*29-anticipation*23-flinch*16+brace*9,
-                twist+step*6,back*84);
-            helm.localRotation=Quaternion.Euler(-lift*36-anticipation*10,-twist*.82f,flinch*9);
-            left.localPosition=new Vector3(-.19f,Mathf.Max(0,step)*.18f,step*.25f-dash*.24f);
-            right.localPosition=new Vector3(.19f,Mathf.Max(0,-step)*.18f,-step*.25f+dash*.22f);
-            left.localRotation=Quaternion.Euler(-step*18,0,fall*56);
-            right.localRotation=Quaternion.Euler(step*18,0,fall*-48);
-            follow=Mathf.Lerp(follow,twist,1-Mathf.Exp(-11*dt));
-            cloth.localRotation=Quaternion.Euler(6+stride*20+dash*37+Mathf.Sin(phase)*5,follow*.48f,step*9);
-            swordArm.localRotation=Quaternion.Euler(-27+step*26-anticipation*93-prep*41*ease,
-                -cut*29*ease,11+prep*35*ease);
-            offArm.localRotation=Quaternion.Euler(-32-step*23-brace*49,-brace*19,-11-brace*14);
-            var bladeDirection=Quaternion.Euler(0,twist*1.37f,0)*
-                Quaternion.Euler(31+54*ease-anticipation*70+dash*90,0,-21);
-            blade.localRotation=Quaternion.Inverse(swordArm.localRotation)*bladeDirection;
-            if(hero)
+            float speed=hero ? velocity.magnitude/5.4f:walking?1:0;
+            float loc=fall>0?0:1;
+            phase+=dt*(3.12f+speed*(hero?13:8));
+            stride=Mathf.MoveTowards(stride,Mathf.Clamp01(speed)*loc,dt*14);
+            Vector3 travel=hero ? transform.InverseTransformDirection(velocity.normalized) : Vector3.forward;
+            float step=Mathf.Sin(phase)*stride*(1-dash);
+            float lift=Mathf.Abs(step)*.087f+Mathf.Sin(phase)*.027f;
+            float flinch=Mathf.Sin(recoil/.27f*Mathf.PI);
+            float brace=Mathf.Clamp01(guard*16);
+            float heavy=Mathf.Clamp01(stagger*6);
+            float kneel=Ramp(0,.44f,fall);
+            float drop=Ramp(.21f,.94f,fall);
+            float sign=reaction==0?-1:1;
+            if(!hero)
             {
-                bool visible=swing>0 && age>lead-.025f && age<lead+.17f;
-                sweep.gameObject.SetActive(visible);
-                sweep.localRotation=Quaternion.Euler(0,18-36*cut,-9);
+                lead=.075f;
+                age=.43f-smash;
+                cut=smash>0?3:0;
+            }
+            if(fall>0 || guard>0 || dash>0) cut=0;
+            float release=cut==3?.43f:cut==2?.29f:.26f;
+            float ease=cut==0 ? 0 : 1-Ramp(lead+.094f,lead+release,age);
+            float prep=Ramp(0,lead*.61f,age)*ease;
+            float cross=Ramp(lead*.56f,lead+.064f,age)*ease;
+            float swing=prep-2*cross;
+            float twist=cut==3?12*swing:(cut==2?-47:42)*swing;
+            float down=cut==3?cross:0;
+            float wind=cut==3?prep-cross:0;
+            float weight=Ramp(lead*.48f,lead+.038f,age)*ease;
+            float lunge=weight*(cut==3?.32f:.164f);
+            body.localPosition=new Vector3(-.28f*drop,lift-dash*.19f-flinch*.094f-.23f*kneel-.074f*down,
+                lunge-flinch*.165f);
+            body.localRotation=Quaternion.Euler(6*stride+dash*34-anticipation*23-flinch*16+brace*9+
+                down*24-wind*19+heavy*27+14*kneel,twist+step*6+flinch*sign*14,drop*87+flinch*sign*11);
+            helm.localRotation=Quaternion.Euler(-lift*38-anticipation*12-twist*.125f+heavy*22,-twist*.72f,flinch*sign*11);
+            for(int s=-1;s<=1;s+=2)
+            {
+                var boot=s==1?right:left;
+                boot.localPosition=new Vector3(s*(.197f+.071f*kneel),Mathf.Max(0,-s*step)*.177f,
+                    s*(dash*.29f+lunge*.65f-.23f*kneel))-travel*(step*s*.29f);
+                boot.localRotation=Quaternion.Euler(s*step*21,-s*5,-s*drop*67);
+            }
+            follow=Mathf.Lerp(follow,twist,1-Mathf.Exp(-11*dt));
+            cloth.localRotation=Quaternion.Euler(8+stride*21+dash*37+Mathf.Sin(phase)*5,follow*.48f,step*9);
+            float shoulder=cut==3?-107*wind-34*down:-40*prep;
+            swordArm.localRotation=Quaternion.Euler(-28+step*26-anticipation*98+shoulder+heavy*21,
+                -19*cross,11+(cut==2?-29:28)*swing);
+            offArm.localRotation=Quaternion.Euler(-32-step*23-brace*49+twist*.54f,-brace*19,-11-brace*14);
+            // Radial cut, rising reverse, then overhand break. Angles are relative to the facing lock.
+            Quaternion rest=Quaternion.Euler(33-anticipation*74+dash*78,0,hero?-23:-41)*Quaternion.Euler(0,hero?15:49,0);
+            float fraction=prep>.001f?Mathf.Clamp01(cross/prep):0;
+            float yaw=cut==1?Mathf.Lerp(97,-102,fraction):cut==2?Mathf.Lerp(-116,89,fraction):-12;
+            float pitch=cut==1?Mathf.Lerp(72,101,fraction):cut==2?Mathf.Lerp(121,42,fraction):
+                Mathf.Lerp(-48,119,Ramp(lead*.47f,lead+.036f,age));
+            var motion=Quaternion.Euler(0,yaw,0)*Quaternion.Euler(pitch,0,0);
+            var desired=Quaternion.Slerp(rest,motion,prep);
+            blade.localRotation=Quaternion.Inverse(swordArm.localRotation)*
+                Quaternion.Inverse(Quaternion.Euler(0,twist,0))*desired;
+            if(hero && trails!=null)
+            {
+                for(int i=0;i<trails.Length;i++)
+                {
+                    var trace=trails[i];
+                    bool show=cut==i+1 && age>lead-.032f && age<lead+.16f;
+                    trace.gameObject.SetActive(show);
+                    if(!show) continue;
+                    float u=Mathf.InverseLerp(lead-.032f,lead+.16f,age);
+                    trace.localRotation=i==2 ? Quaternion.Euler(0,-9,0)*Quaternion.Euler(0,0,90) :
+                        Quaternion.Euler(0,(i==0?1:-1)*(35-76*u),i==0?10:32);
+                    trace.localScale=Vector3.one*((i==2?2.06f:2.43f)*(.8f+.2f*Mathf.Sin(u*Mathf.PI)));
+                }
             }
             tint??=new MaterialPropertyBlock();
-            tint.SetColor(Tint,flash>0?new Color(2.8f,1.8f,1.5f):Color.white);
+            tint.SetColor(Tint,flash>0?new Color(3.4f,1.95f,1.47f):Color.white);
             armor.SetPropertyBlock(tint);
-            swing=Mathf.Max(0,swing-dt);
+            smash=Mathf.Max(0,smash-dt);
             flash=Mathf.Max(0,flash-dt);
             recoil=Mathf.Max(0,recoil-dt);
         }

@@ -12,7 +12,9 @@ namespace Necron
         [Range(0,1)] public float master=.76f, score=.36f, room=.34f, sfx=.74f;
         public bool Muted { get; private set; }
         bool started;
-        int voice, swing, hit;
+        int voice;
+        public AudioClip menu,groan;
+        public void Menu() => Play(menu);
 
         public void Activate()
         {
@@ -45,14 +47,16 @@ namespace Necron
         {
             foreach(var channel in effects) channel.Stop();
         }
-        public void Feedback(Cue events)
+        public void Feedback(Cue events,int cut)
         {
+            int stage=Mathf.Clamp(cut-1,0,2);
             for(int i=0;i<10;i++)
             {
                 if(((int)events & (1<<i))==0) continue;
-                Play(i==0 ? swings[swing++%swings.Length] :
-                    i==1 ? impacts[hit++%impacts.Length] : clips[i]);
+                Play(i==0 ? swings[stage] :
+                    i==1 ? impacts[stage] : clips[i]);
             }
+            if((events & Cue.Counter)!=0 || stage==2 && (events & Cue.Hit)!=0) Play(groan);
         }
         public void Finish(bool won) => Play(clips[won?10:11]);
         void Play(AudioClip clip)

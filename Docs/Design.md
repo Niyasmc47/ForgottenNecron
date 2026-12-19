@@ -1,5 +1,7 @@
 # ForgottenNecron • working design
 
+> Phase 2 baseline. [Phase 2.5 review](Study.md) records the experimental presentation, new timing and audio. Owner selection is pending.
+
 A bell once kept the dead asleep. Its stolen clapper is moving down through the burial city, leaving every guardian awake. Recover pieces of its voice and decide which vaults to risk ringing open. All names and visual choices are working proposals.
 
 ## The player's decisions

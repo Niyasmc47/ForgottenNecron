@@ -11,3 +11,7 @@
 Before accepting external content record author, canonical URL, version, download date, license text, permitted edits, attribution, game distribution and public source redistribution separately. Keep unverified files out of the repository. Review plugin, font and audio rights again before release. No release title clearance has been performed.
 
 Phase 2 adds the hand-authored Vault Web template and QA scripts, the new mesh set, two skinned mantles, 18 generated cues including the Vigil motif and Crypt loop, and new combat and presentation code. No external art or recordings were added. The source .blend is a Blender scene library exported without workstation UI state. The publisher has not chosen a general license for original project work.
+
+## Phase 2.5 • unpublished studies
+
+28 original meshes in the Blender library and 20 synthesized WAVs, including Groan and Menu. Both studies share the original local generation scripts and the Unity scene authoring step. No external samples or models imported. The [Sonniss GameAudioGDC archive](https://sonniss.com/gameaudiogdc/) was evaluated for production audio. Its game-use terms do not establish permission to distribute the raw library in this public source repository. No files downloaded. The old and new clips are local recordings of this project, using browser canvas and game audio only.

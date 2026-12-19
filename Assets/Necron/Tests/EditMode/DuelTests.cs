@@ -143,5 +143,70 @@ namespace Necron.Tests
             for(int i=0;i<20;i++) Tick();
             Assert.AreEqual(rules.foeHealth,duel.FoeHealth);
         }
+
+        [Test] public void ThreeDistinctContactsThenReset()
+        {
+            rules.foeDamage=1;
+            rules.reach=8;
+            int strikes=0,contacts=0,elapsed=0;
+            for(int i=0;i<200;i++)
+            {
+                int before=duel.FoeHealth;
+                var events=Tick(true);
+                if((events&Cue.Swing)!=0)
+                {
+                    Assert.AreEqual(1+strikes%3,duel.Cut);
+                    strikes++;
+                    elapsed=0;
+                }
+                if((events&Cue.Hit)!=0)
+                {
+                    Assert.That(elapsed*.01f,Is.EqualTo(rules.Lead(duel.Cut)).Within(.011f));
+                    Assert.AreEqual(rules.Power(duel.Cut),before-duel.FoeHealth);
+                    Assert.AreEqual(strikes,++contacts);
+                }
+                elapsed++;
+            }
+            Assert.AreEqual(4,contacts);
+        }
+
+        [Test] public void LateTapQueuesOnlyOneReturn()
+        {
+            Tick(true);
+            for(int i=0;i<35;i++) Tick();
+            duel.Buffer(Vector2.left);
+            for(int i=0;i<10;i++) Tick();
+            Assert.AreEqual(2,duel.Cut);
+            Assert.AreEqual(Vector2.left,duel.Facing);
+            for(int i=0;i<120;i++) Tick();
+            Assert.Zero(duel.Attack);
+            Tick(true);
+            Assert.AreEqual(1,duel.Cut);
+        }
+
+        [Test] public void ExpiredTapAndGuardCancel()
+        {
+            Tick(true);
+            duel.Buffer(Vector2.right);
+            for(int i=0;i<48;i++) Tick();
+            Assert.Zero(duel.Attack);
+            Tick(true);
+            duel.Buffer(Vector2.left);
+            duel.Step(.01f,Vector2.zero,Vector2.up,false,false,false,true);
+            Assert.Zero(duel.Cut);
+            for(int i=0;i<50;i++) Tick();
+            Assert.Zero(duel.Attack);
+        }
+
+        [Test] public void FinisherStaggersFreeEnemy()
+        {
+            rules.reach=8;
+            rules.pursuit=.25f;
+            for(int i=0;i<125;i++) Tick(true);
+            Assert.Greater(duel.Stagger,0);
+            var position=duel.Foe;
+            for(int i=0;i<5;i++) Tick();
+            Assert.AreEqual(position,duel.Foe);
+        }
     }
 }

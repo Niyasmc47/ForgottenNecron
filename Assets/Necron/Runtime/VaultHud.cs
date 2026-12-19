@@ -5,6 +5,7 @@ namespace Necron
 {
     public sealed class VaultHud : MonoBehaviour
     {
+        public GameObject controls;
         public Image life, foeLife, dash, guard;
         public Text health, enemy, mode, prompt, hint, audioSettings;
         int hp = -1, foe = -1;
@@ -48,7 +49,8 @@ namespace Necron
             if (last == duel.State && automatic == auto && !paused) return;
             last = paused ? null : duel.State;
             automatic = auto;
-            mode.text = auto ? "Q   AUTO  ON" : "Q   AUTO  OFF";
+            controls.SetActive(paused || duel.State!=Outcome.Fighting);
+            mode.text = auto && !controls.activeSelf ? "AUTO" : "";
             prompt.text = paused ? "PAUSED     /     ESC TO RESUME" : duel.State switch
             {
                 Outcome.Waiting => "MOVE TO BEGIN",

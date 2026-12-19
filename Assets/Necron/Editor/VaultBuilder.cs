@@ -38,7 +38,9 @@ namespace Necron.Editor
             {
                 int rgb=part.data[i];
                 Color c=Hex(rgb.ToString("X6")).linear;
-                c.a=part.name=="Embers" ? .5f : rgb is 0x38fbe4 or 0xff4735 or 0xff942b or 0xfff29a ? 1:0;
+                c.a=part.name is "Embers" or "Stars" ? .5f :
+                    rgb is 0x38fbe4 or 0xff4735 or 0x57efff or 0xfff29a ? 1 :
+                    part.name.StartsWith("Keeper") || part.name.StartsWith("Husk") || part.name=="Ward" ? .25f : 0;
                 for(int j=i+1;j<i+10;j+=3)
                 {
                     positions[index]=new Vector3(part.data[j],part.data[j+1],part.data[j+2])*.0001f;
@@ -135,9 +137,10 @@ namespace Necron.Editor
                 shield.localRotation=Quaternion.Euler(36,0,0);
             }
             Mantle(f,name);
+            f.body.localScale=Vector3.one*(name=="Keeper"?1.04f:1.1f);
             var shade=PartObject("Disk",f.transform,shadow);
             shade.localPosition=Vector3.up*.068f;
-            shade.localScale=new Vector3(.78f,1,.57f);
+            shade.localScale=new Vector3(.53f,1,.36f);
             f.Animate(spawn,-spawn,0,false,false,false,0,0);
             return f;
         }
@@ -194,27 +197,27 @@ namespace Necron.Editor
             top.anchorMin=top.anchorMax=new Vector2(.5f,1);
             foreach(int sign in new[]{-1,1})
             {
-                Panel(top,"0B1020F2",sign*284,0,342,68);
-                Panel(top,"A98451",sign*284,34,342,2);
+                Panel(top,"0B1020F2",sign*427,0,318,60);
+                Panel(top,"A98451",sign*427,30,318,2);
             }
-            hud.health=Label(top,"Vanguard","EAF8FF",-284,10,17);
-            hud.enemy=Label(top,"Husk","FFE5CD",284,10,17);
-            hud.life=Bar(top,"44E6D8",-284,-11,300,9);
-            hud.foeLife=Bar(top,"FF604B",284,-11,300,9,true);
-            hud.dash=Bar(top,"EAD19B",-284,-21,145,4);
-            hud.dash.transform.parent.GetComponent<RectTransform>().anchoredPosition=new Vector2(-361,-22);
-            hud.guard=Bar(top,"9DCAFF",-205,-22,145,4);
-            hud.hint=Label(top,"","FFE4AC",0,-63,18,400);
+            hud.health=Label(top,"Vanguard","EAF8FF",-427,9,17);
+            hud.enemy=Label(top,"Husk","FFE5CD",427,9,17);
+            hud.life=Bar(top,"44E6D8",-427,-9,284,7);
+            hud.foeLife=Bar(top,"FF604B",427,-9,284,7,true);
+            hud.dash=Bar(top,"EAD19B",-427,-19,137,3);
+            hud.dash.transform.parent.GetComponent<RectTransform>().anchoredPosition=new Vector2(-500,-19);
+            hud.guard=Bar(top,"9DCAFF",-354,-19,137,3);
+            hud.hint=Label(top,"","FFE4AC",0,-5,19,400);
             hud.hint.gameObject.AddComponent<Shadow>();
-            hud.audioSettings=Label(top,"","FFE4AC",0,-65,19,760);
+            hud.audioSettings=Label(top,"","FFE4AC",0,-51,19,760);
             hud.audioSettings.gameObject.SetActive(false);
             var bottom=Rect(canvas.transform,"Commands",0,35,1280,48);
             bottom.anchorMin=bottom.anchorMax=new Vector2(.5f,0);
-            Panel(bottom,"0B1020EE",0,0,948,46);
-            Label(bottom,"WASD   MOVE     LMB / J   CUT     SPACE   DASH     E   GUARD","DFE4F2",-148,0,16,640);
-            hud.mode=Label(bottom,"Mode","5FF2DF",209,0,16,124);
-            Label(bottom,"P   PAUSE    M   SOUND","DBBE83",365,0,14,188);
-            hud.prompt=Label(bottom,"Move","FFE3A5",0,54,22,680);
+            hud.controls=Rect(bottom,"Help",0,0,1040,44).gameObject;
+            Panel(hud.controls.transform,"0B1020EC",0,0,980,40);
+            Label(hud.controls.transform,"WASD   Move      J / Click   Cut      Space   Dash      E   Guard      Q   Auto      P   Pause      V   Study","F6E6C5",0,0,16,964);
+            hud.mode=Label(bottom,"Mode","AAFFF2",0,0,16,340);
+            hud.prompt=Label(bottom,"Move","FFE3A5",0,52,21,680);
             hud.prompt.gameObject.AddComponent<Shadow>().effectDistance=new Vector2(1,-2);
             return hud;
         }
@@ -237,15 +240,28 @@ namespace Necron.Editor
                 vault.rules=ScriptableObject.CreateInstance<DuelRules>();
                 AssetDatabase.CreateAsset(vault.rules,Root+"Duel.asset");
             }
-            PartObject("Dial");
-            PartObject("Ribs");
-            PartObject("Embers");
+            vault.court=new GameObject("Gilded Weir");
+            vault.observatory=new GameObject("Starfall Choir");
+            foreach(string part in new[]{"Dial","Ribs","Orchard","Canopy","Embers"})
+                PartObject(part,vault.court.transform);
+            foreach(string part in new[]{"MoonDial","Arcade","Glass","Geode","Stars"})
+                PartObject(part,vault.observatory.transform);
+            vault.observatory.SetActive(false);
             Material shadow=Paint("Shadow","050818AA");
-            vault.keeper=Actor("Keeper",new Vector3(-1.7f,0,-2),shadow);
-            vault.husk=Actor("Husk",new Vector3(1.7f,0,2),shadow);
+            vault.keeper=Actor("Keeper",new Vector3(-2.14f,0,-1.47f),shadow);
+            vault.husk=Actor("Husk",new Vector3(2.14f,0,1.47f),shadow);
             vault.keeper.sweep=PartObject("Sweep",vault.keeper.transform,Paint("Cut","8CFFF5E8"));
             vault.keeper.sweep.localScale=Vector3.one*vault.rules.reach;
-            vault.keeper.sweep.localPosition=Vector3.up*.94f;
+            vault.keeper.trails=new[]{vault.keeper.sweep,
+                PartObject("Sweep",vault.keeper.transform,Paint("Return","B1D9FFD8")),
+                PartObject("Sweep",vault.keeper.transform,Paint("Break","FFCA59EF"))};
+            foreach(var t in vault.keeper.trails)
+            {
+                t.localPosition=Vector3.up*1.08f;
+                t.gameObject.SetActive(false);
+            }
+            vault.splinters=PartObject("Splinters",null,Paint("Chips","FFF0A1"));
+            vault.splinters.gameObject.SetActive(false);
             vault.dashTrail=PartObject("Lane",null,Paint("Wake","34FFED85"));
             vault.ward=PartObject("Mark",null,Paint("Guard","6FEFFF"));
             vault.lane=PartObject("Lane",null,Paint("Toll","F75B76AA"));
@@ -260,10 +276,10 @@ namespace Necron.Editor
             vault.view=new GameObject("Main Camera").AddComponent<Camera>();
             vault.view.tag="MainCamera";
             vault.view.orthographic=true;
-            vault.view.orthographicSize=8.7f;
+            vault.view.orthographicSize=6.83f;
             vault.view.clearFlags=CameraClearFlags.SolidColor;
-            vault.view.backgroundColor=Hex("101526");
-            vault.view.transform.rotation=Quaternion.Euler(46,0,0);
+            vault.view.backgroundColor=Hex("24555D");
+            vault.view.transform.rotation=Quaternion.Euler(41,0,0);
             vault.view.transform.position=-vault.view.transform.forward*24;
             vault.view.gameObject.AddComponent<AudioListener>();
             AudioClip Clip(string name)
@@ -281,6 +297,8 @@ namespace Necron.Editor
                 return source;
             }
             vault.mix=vault.gameObject.AddComponent<VaultMix>();
+            vault.mix.menu=Clip("Menu");
+            vault.mix.groan=Clip("Groan");
             vault.mix.music=Source("Vigil",true);
             vault.mix.ambience=Source("Crypt",true);
             vault.mix.effects=new AudioSource[6];

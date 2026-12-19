@@ -21,6 +21,14 @@ namespace Necron.Tests
             Assert.IsTrue(vault.view.orthographic);
             Assert.AreEqual(12,vault.mix.clips.Length);
             foreach(var clip in vault.mix.clips) Assert.IsNotNull(clip);
+            Assert.IsNotNull(vault.mix.menu);
+            Assert.IsNotNull(vault.mix.groan);
+            vault.Study(true);
+            Assert.IsFalse(vault.court.activeSelf);
+            Assert.IsTrue(vault.observatory.activeSelf);
+            vault.Study(false);
+            Assert.IsTrue(vault.court.activeSelf);
+            Assert.IsFalse(vault.observatory.activeSelf);
             var match=vault.Match;
             for(int i=0;i<160;i++)
                 match.Step(.01f,Vector2.zero,match.Foe-match.Player,true,false,false);
@@ -48,6 +56,20 @@ namespace Necron.Tests
             Assert.Zero(vault.mix.ambience.volume);
             vault.mix.Mute();
             Assert.Greater(vault.mix.effects[0].volume,0);
+            vault.Restart();
+            var seen=new bool[3];
+            for(int i=0;i<145;i++)
+            {
+                var d=vault.Match;
+                vault.Advance(.01f,Vector2.zero,d.Foe-d.Player,true,false,false);
+                for(int k=0;k<3;k++)
+                {
+                    if(!vault.keeper.trails[k].gameObject.activeSelf) continue;
+                    Assert.AreEqual(k+1,d.Cut);
+                    seen[k]=true;
+                }
+            }
+            CollectionAssert.AreEqual(new[]{true,true,true},seen);
         }
     }
 }

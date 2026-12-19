@@ -1,5 +1,7 @@
 # Architecture and decisions
 
+> Phase 2 baseline. [Phase 2.5 review](Study.md) records the experimental presentation, new timing and audio. Owner selection is pending.
+
 ## Current boundaries
 
 - **Necron.Runtime** holds the duel. DuelRules is the authored balance asset. Duel owns positions, health, cooldowns, combat events and outcomes. Step consumes movement, aim and commands in XZ. It reads Unity math types and settings, with no scene searches or frame clock. Feed explicit time to tests.

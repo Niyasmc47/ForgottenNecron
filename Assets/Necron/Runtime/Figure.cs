@@ -8,6 +8,8 @@ namespace Necron
         public MeshRenderer armor;
         public Transform sweep;
         public Transform[] trails;
+        [System.NonSerialized] public Style Style;
+        [System.NonSerialized] public Color Tone=Color.white;
         float phase,smash,flash,recoil,stride,follow;
         int reaction;
         MaterialPropertyBlock tint;
@@ -94,12 +96,22 @@ namespace Necron
             var desired=Quaternion.Slerp(rest,motion,prep);
             blade.localRotation=Quaternion.Inverse(swordArm.localRotation)*
                 Quaternion.Inverse(Quaternion.Euler(0,twist,0))*desired;
+            bool casting=hero && (int)Style>=3;
+            if(casting)
+            {
+                bool staff=Style==Style.Staff;
+                body.localRotation=Quaternion.Euler(8*stride-12*swing,staff?30*swing:-21*prep,drop*87);
+                swordArm.localRotation=Quaternion.Euler(-59-30*prep+12*cross,0,10);
+                offArm.localRotation=Quaternion.Euler(-46-40*prep,23*prep,0);
+                blade.localRotation=Quaternion.Inverse(swordArm.localRotation)*
+                    Quaternion.Euler(staff?18+45*cross-38*prep:Style==Style.Bolt?-9*swing:0,0,staff?-16:0);
+            }
             if(hero && trails!=null)
             {
                 for(int i=0;i<trails.Length;i++)
                 {
                     var trace=trails[i];
-                    bool show=cut==i+1 && age>lead-.032f && age<lead+.16f;
+                    bool show=!casting && cut==i+1 && age>lead-.032f && age<lead+.16f;
                     trace.gameObject.SetActive(show);
                     if(!show) continue;
                     float u=Mathf.InverseLerp(lead-.032f,lead+.16f,age);
@@ -109,7 +121,7 @@ namespace Necron
                 }
             }
             tint??=new MaterialPropertyBlock();
-            tint.SetColor(Tint,flash>0?new Color(3.4f,1.95f,1.47f):Color.white);
+            tint.SetColor(Tint,flash>0?new Color(3.4f,1.95f,1.47f):Tone);
             armor.SetPropertyBlock(tint);
             smash=Mathf.Max(0,smash-dt);
             flash=Mathf.Max(0,flash-dt);

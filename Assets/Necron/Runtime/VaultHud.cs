@@ -26,8 +26,53 @@ namespace Necron
                 $"   {Mathf.RoundToInt(levels[bus]*100)}%    LEFT / RIGHT";
         }
 
+        int prev=-1,prior=-1,clock=-1;
+        Duel current;
         public void Draw(Duel duel, DuelRules rules, bool auto, bool paused)
         {
+            if(duel.Loadout!=null)
+            {
+                var k=duel.Loadout;
+                var h=duel.Mob[duel.Target];
+                if(current!=duel)
+                {
+                    current=duel; hp=foe=prev=prior=clock=-1;
+                    controls.SetActive(false);
+                }
+                if(hp!=duel.Health)
+                {
+                    hp=duel.Health;
+                    Fill(life,(float)hp/k.Life);
+                    health.text=$"{k.Gear.Owner}     {hp} / {k.Life}";
+                }
+                if(foe!=h.HP || prev!=duel.Target)
+                {
+                    foe=h.HP; prev=duel.Target;
+                    Fill(foeLife,(float)foe/h.Max);
+                    string name=h.Boss?(h.Furious?"REGENT II":"HOUR REGENT"):h.Kind.ToString();
+                    enemy.text=$"{foe} / {h.Max}     {name}";
+                }
+                Fill(dash,1-duel.Cooldown/rules.dashCooldown);
+                Fill(guard,1-duel.GuardWait/rules.guardCooldown);
+                int seconds=Mathf.CeilToInt(duel.Ability);
+                if(clock!=seconds || automatic!=auto)
+                {
+                    clock=seconds; automatic=auto;
+                    mode.text=$"F   {k.Job.Skill}   "+(seconds==0?"READY":seconds+"s")+(auto?"     AUTO":"");
+                }
+                string warning="";
+                foreach(var foeActor in duel.Mob)
+                    if(foeActor.Tell>0) warning=foeActor.Pattern==Pattern.Eclipse?"ECLIPSE   /   MOVE":
+                        foeActor.Pattern==Pattern.Smash?"SLAM   /   E GUARD":"TOLL   /   SIDESTEP";
+                if(hint.text!=warning) hint.text=warning;
+                int state=(int)duel.State;
+                if(prior!=state)
+                {
+                    prior=state;
+                    prompt.text=state==0?duel.Room.Name+"    /    WASD Move    J Strike    P Help":"";
+                }
+                return;
+            }
             if (hp != duel.Health)
             {
                 hp = duel.Health;

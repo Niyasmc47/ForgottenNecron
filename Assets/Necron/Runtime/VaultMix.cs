@@ -24,6 +24,11 @@ namespace Necron
             music.Play();
             ambience.Play();
         }
+        public void Load(Ledger b)
+        {
+            master=b.gains[0]; score=b.gains[1]; room=b.gains[2]; sfx=b.gains[3]; Muted=b.muted;
+            Apply();
+        }
         public void Mute() { Muted=!Muted; Apply(); }
         public void Adjust(int bus,float change)
         {
@@ -59,9 +64,10 @@ namespace Necron
             if((events & Cue.Counter)!=0 || stage==2 && (events & Cue.Hit)!=0) Play(groan);
         }
         public void Finish(bool won) => Play(clips[won?10:11]);
-        void Play(AudioClip clip)
+        public void Play(AudioClip clip,float pitch=1)
         {
             var channel=effects[voice++%effects.Length];
+            channel.pitch=pitch;
             channel.clip=clip;
             channel.Play();
         }

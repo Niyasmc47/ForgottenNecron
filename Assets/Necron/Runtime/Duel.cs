@@ -69,7 +69,7 @@ namespace Necron
             foreach(var h in Mob)
             {
                 h.Daze=Mathf.Max(0,h.Daze-dt);
-                h.Flash-=dt; h.Rest-=dt; h.Slow-=dt;
+                h.Blast-=dt; h.Flash-=dt; h.Rest-=dt; h.Slow-=dt;
             }
             Cooldown=Mathf.Max(0,Cooldown-dt);
             GuardWait=Mathf.Max(0,GuardWait-dt);
@@ -220,6 +220,7 @@ namespace Necron
             }
             h.Tell=Mathf.Max(0,h.Tell-dt);
             if(h.Tell>0) return Cue.None;
+            h.Blast=.126f;
             bool slam=h.Pattern==Pattern.Smash;
             h.Next=slam && h.Kind!=Kind.Hound?Pattern.Toll:Pattern.Smash;
             h.Rest=h.Furious?.48f:caster?1.48f:rules.recovery;

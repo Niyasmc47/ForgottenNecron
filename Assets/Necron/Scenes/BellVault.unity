@@ -2733,6 +2733,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Necron.Runtime::Necron.Vault
   court: {fileID: 766053328}
   observatory: {fileID: 141888587}
+  relics:
+  - {fileID: 4300000, guid: e9b0ebd7129e17ae09cfac0ce4b17852, type: 2}
+  - {fileID: 4300000, guid: 2257e404d38380419a9b558da3f25a21, type: 2}
+  - {fileID: 4300000, guid: 06cf0a4c513417219b13bbfeb713fe87, type: 2}
+  - {fileID: 4300000, guid: 0bcc783c88ee97836a0a12ef1b4d0cb2, type: 2}
+  - {fileID: 4300000, guid: a66d39831f27123628c9248cbdbb0a06, type: 2}
+  - {fileID: 4300000, guid: 5236d723828a0b30c8cc34d915daeda6, type: 2}
+  - {fileID: 4300000, guid: 7d6750f27311d84eda9731cada8b93d8, type: 2}
+  - {fileID: 4300000, guid: f935a7871018a02cd841e0dbadfa7227, type: 2}
+  - {fileID: 4300000, guid: 9b19323643843a8e98f7ffe6370071ff, type: 2}
+  huskWeapon: {fileID: 4300000, guid: f7dc9a9b72163921fb430fba52ec96e4, type: 2}
+  tones:
+  - {fileID: 8300000, guid: 4a3e335f3ffba8cd5a8573e8832107eb, type: 3}
+  - {fileID: 8300000, guid: ff89d89222a3f75989ce7f715b6008d0, type: 3}
+  - {fileID: 8300000, guid: 4b928984393d21676a0c1364bc94473e, type: 3}
+  - {fileID: 8300000, guid: bc02e7d737fdf4049b6c6260a813c64c, type: 3}
+  - {fileID: 8300000, guid: af32b88232ac1c72493b37fc73496d48, type: 3}
+  - {fileID: 8300000, guid: 899082a6501c64a8b9618b246d533c30, type: 3}
+  - {fileID: 8300000, guid: 9a3ce844161ae4a78a76163ed983a2a1, type: 3}
+  - {fileID: 8300000, guid: 5fb1810bdccf819ffb78f85e861b9343, type: 3}
+  - {fileID: 8300000, guid: a9d2f884380ad442ebf127c8ba51ac18, type: 3}
   rules: {fileID: 11400000, guid: e391e2c03713b03c8938e93b46d85672, type: 2}
   keeper: {fileID: 79959637}
   husk: {fileID: 163775954}

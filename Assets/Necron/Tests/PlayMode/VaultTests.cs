@@ -11,6 +11,53 @@ namespace Necron.Tests
     public class VaultTests
     {
         [UnityTest]
+        public IEnumerator SanctuaryThroughVictory()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Necron/Scenes/BellVault.unity",
+                new LoadSceneParameters(LoadSceneMode.Single));
+            var v=Object.FindAnyObjectByType<Vault>();
+            var game=v.Game;
+            for(int role=0;role<3;role++)
+            {
+                game.UseSession(new Ledger());
+                game.Pick(0); game.Pick(role);
+                Assert.AreEqual(Page.Lodge,game.Screen);
+                game.Pick(1); game.Pick(6);
+                Assert.AreEqual(-1,game.Book.Held);
+                game.Pick(6); game.Pick(7);
+                game.Pick(0);
+                game.Pause(); game.Pick(0);
+                for(int room=0;room<5;room++)
+                {
+                    Assert.AreEqual(Page.Fight,game.Screen);
+                    var d=v.Match;
+                    for(int i=0;i<1200 && game.Screen==Page.Fight;i++)
+                    {
+                        var delta=d.Foe-d.Player;
+                        bool warn=d.Windup>0 && d.Windup<.155f && d.InDanger(d.Player);
+                        v.Advance(.033f,delta.magnitude>d.Loadout.Gear.Reach*.67f?delta.normalized:Vector2.zero,
+                            delta,true,warn && d.Pattern!=Pattern.Smash,warn && d.Pattern==Pattern.Smash,i%10==0);
+                    }
+                    Assert.AreEqual(Outcome.Cleared,d.State,$"{role} room {room}");
+                    if(room<4)
+                    {
+                        Assert.AreEqual(Page.Draft,game.Screen);
+                        game.Pick(0);
+                    }
+                }
+                Assert.AreEqual(Page.End,game.Screen);
+                game.Pick(0);
+                game.Pick(2); game.Pick(0);
+                game.Pick(3); game.Pick(0);
+                Assert.AreEqual(1,game.Book.Rank(true));
+                Assert.AreEqual(1,game.Book.Rank(false));
+                game.Pick(0);
+                Assert.AreEqual(0,game.Run.Route.Index);
+                Assert.AreEqual(2,game.Book.runs);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator VaultLoadsAndResponds()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Necron/Scenes/BellVault.unity",
@@ -30,10 +77,11 @@ namespace Necron.Tests
             Assert.IsTrue(vault.court.activeSelf);
             Assert.IsFalse(vault.observatory.activeSelf);
             var match=vault.Match;
-            for(int i=0;i<160;i++)
-                match.Step(.01f,Vector2.zero,match.Foe-match.Player,true,false,false);
+            for(int i=0;i<200 && match.Windup<=0;i++)
+                vault.Advance(.01f,Vector2.zero,match.Foe-match.Player,true,false,false);
             yield return null;
             yield return null;
+            Assert.Greater(match.Windup,0,"Expected the first slam within two seconds including hit-stop");
             Assert.IsTrue(vault.ring.gameObject.activeInHierarchy);
             Assert.Less(vault.hud.foeLife.transform.localScale.x,1);
             Assert.IsTrue(vault.keeper.armor.sharedMaterial.shader.isSupported);

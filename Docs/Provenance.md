@@ -15,3 +15,7 @@ Phase 2 adds the hand-authored Vault Web template and QA scripts, the new mesh s
 ## Phase 2.5 • unpublished studies
 
 28 original meshes in the Blender library and 20 synthesized WAVs, including Groan and Menu. Both studies share the original local generation scripts and the Unity scene authoring step. No external samples or models imported. The [Sonniss GameAudioGDC archive](https://sonniss.com/gameaudiogdc/) was evaluated for production audio. Its game-use terms do not establish permission to distribute the raw library in this public source repository. No files downloaded. The old and new clips are local recordings of this project, using browser canvas and game audio only.
+
+## Crown of Hours
+
+Original additions only. Generate the editable ArtSource/Relics.blend library and ignored Builds/Foundry/relics.json with `flatpak run org.blender.Blender --background --python "$PWD/Tools/Foundry/vault.py" -- --relics`. Tools/Foundry/relics.py defines Maul, Knives, Bow, Bolt, Staff, Corona, Cowl, Veil and Beacon. The original mantle bones and articulated actors carry these attachments. Tools/Foundry/sound.py generates the nine new weapon, ability, boss, transition and purchase WAVs. No downloaded samples or external art.

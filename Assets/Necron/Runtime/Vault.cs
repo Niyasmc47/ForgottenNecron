@@ -18,6 +18,11 @@ namespace Necron
             Shader.SetGlobalFloat("_Moon",0);
             Shader.SetGlobalVector("_Feet",Vector4.one*100);
         }
+        public Mesh[] relics;
+        public Mesh huskWeapon;
+        public AudioClip[] tones;
+        EncounterView stage;
+        public Campaign Game { get; private set; }
         public DuelRules rules;
         public Figure keeper,husk;
         public Transform ring,danger,charge,dashTrail,ward,lane,lineFill,impact;
@@ -27,28 +32,42 @@ namespace Necron
         public Duel Match { get; private set; }
         public bool Paused { get; private set; }
         bool auto;
-        float ending,blast,freeze,spark;
+        float ending,freeze,spark;
         public Transform splinters;
         Vector3 focus,focusSpeed;
-        int bus;
+
         static Vector3 World(Vector2 v) => new Vector3(v.x,0,v.y);
         static bool Has(Cue value,Cue flag) => (value & flag)!=0;
-        void Awake() { Match=new Duel(rules); Study(false); }
+        void Awake()
+        {
+            Match=new Duel(rules);
+            Study(false);
+            if(relics==null || relics.Length!=9) return;
+            stage=new EncounterView(this);
+            Game=new Campaign(this);
+            auto=Game.Book.auto;
+        }
         void OnApplicationFocus(bool focused)
         {
-            if(!focused && Match?.State==Outcome.Fighting) SetPaused(true);
+            if(!focused && Match?.State==Outcome.Fighting && Game?.Screen==Page.Fight) Game.Pause();
         }
 
         public void SetPaused(bool value)
         {
             Paused=value;
-            hud.Mix(mix,bus,value);
+
             hud.Draw(Match,rules,auto,value);
         }
         public void Restart()
         {
-            Match=new Duel(rules);
-            ending=blast=freeze=spark=0;
+            StartRoom(new Duel(rules));
+        }
+        public void StartRoom(Duel duel)
+        {
+            Match=duel;
+            stage?.Reset(duel);
+            if(duel.Room!=null) Study(duel.Room.Night);
+            ending=freeze=spark=0;
             focus=focusSpeed=Vector3.zero;
             keeper.ResetPose();
             husk.ResetPose();
@@ -63,20 +82,17 @@ namespace Necron
             var mouse=Mouse.current;
             if(keys==null) return;
             if(keys.vKey.wasPressedThisFrame) Study(!observatory.activeSelf);
-            if(keys.rKey.wasPressedThisFrame) { Restart(); mix.Menu(); return; }
-            if(keys.escapeKey.wasPressedThisFrame || keys.pKey.wasPressedThisFrame) { SetPaused(!Paused); mix.Menu(); }
-            if(keys.mKey.wasPressedThisFrame) { mix.Mute(); hud.Mix(mix,bus,Paused); }
-            if(Paused)
+            if(Game!=null && Game.Tick(keys,mouse))
             {
-                int old=bus;
-                if(keys.upArrowKey.wasPressedThisFrame) bus=(bus+3)%4;
-                if(keys.downArrowKey.wasPressedThisFrame) bus=(bus+1)%4;
-                float volume=(keys.rightArrowKey.wasPressedThisFrame? .1f:0)-(keys.leftArrowKey.wasPressedThisFrame? .1f:0);
-                if(volume!=0) { mix.Adjust(bus,volume); mix.Menu(); }
-                if(old!=bus || volume!=0) hud.Mix(mix,bus,true);
                 return;
             }
-            if(keys.qKey.wasPressedThisFrame) auto=!auto;
+            if(Paused || Match.Finished && ending>=1) return;
+            if(keys.mKey.wasPressedThisFrame) { mix.Mute(); Game?.Save(); }
+            if(keys.qKey.wasPressedThisFrame)
+            {
+                auto=!auto;
+                if(Game!=null) { Game.Book.auto=auto; Game.Save(); }
+            }
             Vector2 move=new Vector2(
                 (keys.dKey.isPressed || keys.rightArrowKey.isPressed?1:0)-(keys.aKey.isPressed || keys.leftArrowKey.isPressed?1:0),
                 (keys.wKey.isPressed || keys.upArrowKey.isPressed?1:0)-(keys.sKey.isPressed || keys.downArrowKey.isPressed?1:0));
@@ -96,13 +112,13 @@ namespace Necron
             bool strike=click || keys.jKey.isPressed || keys.jKey.wasPressedThisFrame;
             if(strike && (keys.jKey.wasPressedThisFrame || mouse!=null && mouse.leftButton.wasPressedThisFrame)) Match.Buffer(aim);
             if(move!=Vector2.zero || strike || dodge || guard) mix.Activate();
-            Advance(Mathf.Min(Time.deltaTime,.0667f),move,aim,strike,dodge,guard);
+            Advance(Mathf.Min(Time.deltaTime,.0667f),move,aim,strike,dodge,guard,keys.fKey.wasPressedThisFrame);
         }
 
-        public void Advance(float dt,Vector2 move,Vector2 aim,bool strike,bool dodge,bool guard)
+        public void Advance(float dt,Vector2 move,Vector2 aim,bool strike,bool dodge,bool guard,bool skill=false)
         {
             if(Paused) return;
-            if(freeze>0 && !dodge && !guard)
+            if(freeze>0 && !dodge && !guard && !skill)
             {
                 float held=Mathf.Min(dt,freeze);
                 freeze-=held;
@@ -115,22 +131,41 @@ namespace Necron
             Cue events=Cue.None;
             int steps=Mathf.Max(1,Mathf.CeilToInt(dt*90));
             for(int n=0;n<steps;n++)
-                events|=Match.Step(dt/steps,move,aim,strike,dodge && n==0,auto,guard && n==0);
-            if(events!=Cue.None) mix.Feedback(events,Match.Cut);
+                events|=Match.Step(dt/steps,move,aim,strike,dodge && n==0,auto,guard && n==0,skill && n==0);
+            if(events!=Cue.None)
+            {
+                var k=Match.Loadout;
+                Cue sound=events;
+                if(k!=null)
+                {
+                    int id=(int)k.Gear.Style;
+                    if(k.Ranged) sound&=~Cue.Swing;
+                    if(Has(events,Cue.Fire)) mix.Play(tones[id-3]);
+                    if(Has(events,Cue.Swing) && id is 1 or 2)
+                    {
+                        sound&=~Cue.Swing;
+                        mix.Play(mix.swings[Match.Cut-1],id==1?.72f:1.38f);
+                    }
+                    if(Has(events,Cue.Cast)) mix.Play(tones[3+(int)k.Gear.Owner]);
+                    if(Match.Mob[0].Boss && Has(events,Cue.Chime|Cue.Warn)) mix.Play(tones[6]);
+                }
+                mix.Feedback(sound,Match.Cut);
+            }
             if(Has(events,Cue.Hit|Cue.Hurt|Cue.Counter))
             {
                 freeze=rules.hitStop*(Has(events,Cue.Counter|Cue.Hurt)||Match.Cut==3?1.82f:Match.Cut==2?1:.73f);
                 spark=.19f;
-                impact.position=World(Has(events,Cue.Hurt)?Match.Player:Match.Foe)+Vector3.up*.94f;
+                impact.position=World(Has(events,Cue.Hurt)?Match.Player:Match.Contact)+Vector3.up*.94f;
             }
             if(Match.Finished)
             {
                 if(ending==0) mix.Finish(Match.State==Outcome.Cleared);
                 ending=Mathf.Min(1,ending+dt*2.25f);
             }
-            if(Has(events,Cue.Smash|Cue.Toll)) blast=.126f;
+
             if(Has(events,Cue.Dash)) dashTrail.position=World(player)+Vector3.up*.1f;
             Present(dt,events,player!=Match.Player,foe!=Match.Foe);
+            if(ending>=1 && Match.Room!=null) Game.Results();
         }
 
         void Present(float dt,Cue events,bool walking,bool pursuing)
@@ -147,7 +182,7 @@ namespace Necron
             ward.position=World(Match.Player)+Vector3.up*.14f;
             ward.localScale=Vector3.one*(1.05f+.18f*Match.Guard/rules.guardTime);
             impact.gameObject.SetActive(spark>0);
-            splinters.gameObject.SetActive(spark>0);
+            splinters.gameObject.SetActive(spark>0 && Game?.Book.reduced!=true);
             if(spark>0)
             {
                 splinters.position=impact.position;
@@ -158,41 +193,9 @@ namespace Necron
             spark=Mathf.Max(0,spark-dt);
             keeper.Animate(World(Match.Player),World(Match.Facing),dt,walking,
                 Has(events,Cue.Swing),Has(events,Cue.Hurt),0,Match.Health==0?ending:0,
-                Match.Finished?0:Match.Guard,Match.Finished?0:dash,rules.Lead(Match.Cut),Match.Cut,Match.CutAge+ending*.6f,0,World(Match.Velocity));
+                Match.Finished?0:Match.Guard,Match.Finished?0:dash,Match.Lead(Match.Cut),Match.Cut,Match.CutAge+ending*.6f,0,World(Match.Velocity));
 
-            float progress=Match.Windup>0 ? 1-Match.Windup/Match.WarningDuration:0;
-            husk.Animate(World(Match.Foe),World(Match.Windup>0 ? Match.Line:Match.Player-Match.Foe),
-                dt,pursuing,Has(events,Cue.Smash|Cue.Toll),Has(events,Cue.Hit|Cue.Counter),progress,
-                Match.FoeHealth==0?ending:0,lead:0,stagger:Match.Stagger);
-            bool warning=Match.Windup>0 || blast>0;
-            bool circle=Match.Pattern==Pattern.Smash;
-            ring.gameObject.SetActive(warning && circle);
-            danger.gameObject.SetActive(warning && circle);
-            charge.gameObject.SetActive(warning && circle);
-            lane.gameObject.SetActive(warning && !circle);
-            lineFill.gameObject.SetActive(warning && !circle);
-            if(warning)
-            {
-                Vector3 origin=World(Match.Threat)+Vector3.up*.09f;
-                float fill=blast>0 ? 1:progress;
-                if(circle)
-                {
-                    ring.position=origin;
-                    danger.position=origin-Vector3.up*.016f;
-                    charge.position=origin+Vector3.up*.008f;
-                    ring.localScale=danger.localScale=Vector3.one*rules.enemyReach;
-                    charge.localScale=ring.localScale*fill;
-                }
-                else
-                {
-                    lane.position=origin;
-                    lineFill.position=origin+Vector3.up*.012f;
-                    lane.rotation=lineFill.rotation=Quaternion.LookRotation(World(Match.Line));
-                    lane.localScale=new Vector3(rules.tollWidth,1,rules.tollLength);
-                    lineFill.localScale=new Vector3(rules.tollWidth,1,rules.tollLength*fill);
-                }
-            }
-            blast=Mathf.Max(0,blast-dt);
+            stage?.Draw(Match,dt,events);
             hud.Draw(Match,rules,auto,false);
             Shader.SetGlobalVector("_Feet",new Vector4(Match.Player.x,Match.Player.y,Match.Foe.x,Match.Foe.y));
             Vector3 target=World(Match.Player*.30f+Match.Foe*.14f)+Vector3.up*.54f;

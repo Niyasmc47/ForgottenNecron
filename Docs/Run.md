@@ -21,3 +21,9 @@ Expedition settles once per terminal encounter. Each kill gives 6 coins, 10 XP a
 Journal alternates two checksummed PlayerPrefs records and loads the highest valid revision. Schema 1 migrates with zero mastery. If both existing pages fail validation the session stays read-only. Local storage can be cleared or edited, browser writes can lag, and parallel tabs are unsupported. No active dungeon is resumed.
 
 33 edit and one play test passed. The migration test caught Unity deserializing missing mastery as an empty array. Both null and empty are handled. All three roles cleared the route in simulation.
+
+E · 1f4ece4ce6d2aadd0290f08682522dc136b1d767
+
+F · Vault.StartRoom binds the encounter to the existing BellVault scene. Campaign routes menu actions and saves. Folio uses the existing scaled uGUI canvas, a fixed pool of cards and direct Input System hit testing. EncounterView reuses two actors, warning sets, four posts and 36 shot markers. Figure binds the weapon and handles ranged postures. New development meshes and nine synthesized cues use the same project-local workflow. VaultBuilder.Attach binds these additions to a clean scene. Run the relic export before rebuilding the full scene.
+
+The PlayMode test drives menu actions, equipment, five rooms, both upgrades and repeat entry with each class using an in-memory ledger. The original timing test now bounds the first windup to two seconds including hit-stop. Earlier checks assumed a fixed simulation time even when the third cut staggered the Husk.

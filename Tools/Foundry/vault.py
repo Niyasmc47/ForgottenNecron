@@ -120,6 +120,11 @@ def leaf(x,y,z,size,a,c):
     face([(x+s*size*cos(a+b),y+j*size,z+s*size*sin(a+b))
           for s,b,j in [(0,0,0),(.47,.57,.09),(1,0,.13),(.52,-.57,.08)]],c)
 
+import sys
+if "--relics" in sys.argv:
+    exec((root/"Tools/Foundry/relics.py").read_text())
+    sys.exit(0)
+
 def floor(moon):
     rng.seed(711)
     base='1e223a' if moon else '35484c'

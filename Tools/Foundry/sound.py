@@ -154,3 +154,14 @@ for at,midi in [(1,62),(1.75,69),(3,65),(5,64),(6.5,62),(9,57),(10,62),(11.5,65)
     note(at,2.32,f*.5,.235,.034,1.24,vibrato=.011)
     note(at+.351,1.5,f,.069,.032,2.4)
 save()
+
+for name,f in [('Willow',392),('Latch',233),('Cinder',622),('Bastion',98),
+               ('Volley',494),('Frost',880),('Regent',73),('Passage',294),('Mint',740)]:
+    save=bake(name,.92,.47,.27,22050)
+    air(0,.21,.75,.025,.43)
+    note(0,.7,f,.45,.005,7,f*.45)
+    if name in ['Bastion','Regent','Latch']:thump(.036,f*.56,1)
+    if name in ['Frost','Cinder','Passage','Mint']:metal(.09,f*1.5,.46)
+    if name in ['Willow','Volley','Latch']:note(.024,.38,f*2,.23,.006,14,-f)
+    if name in ['Passage','Mint','Volley']:metal(.17,f*2,.26)
+    save()

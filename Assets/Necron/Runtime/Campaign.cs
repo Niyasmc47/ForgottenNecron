@@ -1,0 +1,155 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Necron
+{
+    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit }
+    public sealed class Campaign
+    {
+        readonly Vault vault;
+        Journal journal;
+        readonly Folio ui;
+        public Ledger Book { get; private set; }
+        public Page Screen { get; private set; }
+        public Expedition Run { get; private set; }
+        public int Selected { get; private set; }
+        public bool Skill { get; private set; }
+        int expected;
+        public string Notice { get; private set; }="";
+        VaultMix Mix=>vault.mix;
+
+        public Campaign(Vault v,Ledger session=null)
+        {
+            vault=v;
+            if(session==null) journal=new Journal();
+            Book=session??journal.Open();
+            Mix.Load(Book);
+            ui=new Folio(v);
+            Go(Page.Title);
+        }
+        #if UNITY_EDITOR
+        public void UseSession(Ledger session)
+        {
+            journal=null; Book=session; Go(Page.Title);
+        }
+        #endif
+        public void Save()
+        {
+            Book.gains=new[]{Mix.master,Mix.score,Mix.room,Mix.sfx};
+            Book.muted=Mix.Muted;
+            journal?.Store(Book);
+        }
+        void Go(Page page,string message="")
+        {
+            Screen=page;
+            Notice=journal!=null && journal.Notice!=""?journal.Notice:message;
+            ui.Render(this);
+        }
+        public void Pause()
+        {
+            if(Screen!=Page.Fight || vault.Match.Finished) return;
+            vault.SetPaused(true);
+            Go(Page.Pause);
+        }
+        void Enter()
+        {
+            vault.StartRoom(Run.Enter(vault.rules));
+            Mix.Play(vault.tones[7]);
+            Mix.music.pitch=Run.Route.Final?1.12f:1;
+            Go(Page.Fight);
+        }
+        public void Results()
+        {
+            if(Screen!=Page.Fight || !Run.Settle()) return;
+            Save();
+            Mix.music.pitch=1;
+            Go(Run.Route.State==Gate.Offering?Page.Draft:Page.End);
+        }
+
+        void Forge(bool ability)
+        {
+            Skill=ability;
+            expected=Book.Rank(Skill);
+            Go(Page.Forge);
+        }
+        public void Pick(int n)
+        {
+            if(n<0 || n>=ui.Count) return;
+            Mix.Activate();
+            Mix.Menu();
+            switch(Screen)
+            {
+                case Page.Title: Go(Page.Roles); break;
+                case Page.Roles:
+                    Book.hero=n;
+                    Save();
+                    Go(Page.Lodge);
+                    break;
+                case Page.Lodge:
+                    switch(n)
+                    {
+                        case 0:
+                            if(Book.Held<0) { Go(Page.Lodge,"Equip a weapon in the armory first"); break; }
+                            Run=new Expedition(Book,System.Environment.TickCount);
+                            Save();
+                            Enter();
+                            break;
+                        case 1:
+                            Selected=Book.Held<0?Calling.All[Book.hero].First:Book.Held;
+                            Go(Page.Bag);
+                            break;
+                        case 2: if(Book.Held>=0) Forge(false); else Go(Page.Lodge,"Equip a weapon first"); break;
+                        case 3: Forge(true); break;
+                        case 4: Go(Page.Roles); break;
+                    }
+                    break;
+                case Page.Bag:
+                    if(n<6) { Selected=n; Go(Page.Bag); }
+                    if(n==6)
+                    {
+                        bool ok=Book.Equip(Selected==Book.Held?-1:Selected);
+                        if(ok) Save();
+                        Go(Page.Bag,ok?"Loadout saved":"Requires ownership and a compatible class");
+                    }
+                    if(n==7) Go(Page.Lodge);
+                    break;
+                case Page.Forge:
+                    if(n==1) { Go(Page.Lodge); break; }
+                    bool paid=Book.Upgrade(Skill,expected);
+                    if(paid) { Save(); Mix.Play(vault.tones[8]); }
+                    Go(Page.Lodge,paid?"Upgrade forged":expected>=(Skill?Ledger.SkillCap:Weapon.Cap)?"Maximum rank":"Not enough coins or ore");
+                    break;
+                case Page.Draft: if(Run.Cross(n)) Enter(); break;
+                case Page.End: Run=null; Go(Page.Lodge); break;
+                case Page.Pause:
+                    if(n==0) { vault.SetPaused(false); Go(Page.Fight); break; }
+                    if(n==1) { Go(Page.Quit); break; }
+                    if(n==2) Mix.Mute();
+                    if(n==3) Book.reduced=!Book.reduced;
+                    if(n>=4) Mix.Adjust((n-4)/2,n%2==0?-.1f:.1f);
+                    Save(); Go(Page.Pause);
+                    break;
+                case Page.Quit:
+                    if(n==1) { Go(Page.Pause); break; }
+                    Run=null; Mix.music.pitch=1;
+                    vault.SetPaused(false); Go(Page.Lodge,"Returned with settled rewards");
+                    break;
+            }
+        }
+        public bool Tick(Keyboard keys,Mouse mouse)
+        {
+            if(keys.escapeKey.wasPressedThisFrame || keys.pKey.wasPressedThisFrame)
+            {
+                if(Screen==Page.Fight) Pause();
+                else if(Screen==Page.Pause) Pick(0);
+                else if(Screen==Page.Bag) Pick(7);
+                else if(Screen==Page.Forge || Screen==Page.Quit) Pick(1);
+                return true;
+            }
+            if(Screen==Page.Fight) return false;
+            int action=ui.Input(keys,mouse);
+            if(action>=0) Pick(action);
+            return true;
+        }
+    }
+}

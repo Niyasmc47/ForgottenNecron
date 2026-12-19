@@ -38,7 +38,7 @@ namespace Necron
             int level=Level-1;
             k.Life+=level*5;
             k.Armor+=level/4;
-            k.Power=Mathf.RoundToInt(k.Power*(1+level*.035f+Mathf.Max(0,ranks[id])*.13f+Mathf.Min(5,mastery[id]/10)*.04f));
+            k.Power=k.PowerAt(ranks[id],Level,mastery[id]);
             k.Spell+=level*2+skills[hero]*10;
             k.Haste+=level*.009f;
             k.Crit+=level*.003f;

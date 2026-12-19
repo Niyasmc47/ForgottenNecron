@@ -1,0 +1,142 @@
+using UnityEngine;
+
+namespace Necron
+{
+    // Allocated once for the widest authored wave. Keep the scene's original first actor.
+    sealed class EncounterView
+    {
+        readonly Vault v;
+        readonly Figure[] actors;
+        readonly Transform[][] signals;
+        readonly Transform[] posts=new Transform[4], shots=new Transform[36];
+        readonly Transform crown, twin, pulse;
+        readonly Mesh helm, blade;
+        readonly float[] falls=new float[2], flashes=new float[2];
+        float cast;
+        static Vector3 W(Vector2 p)=>new(p.x,0,p.y);
+        static Transform Copy(Transform source)
+        {
+            var t=Object.Instantiate(source);
+            t.gameObject.SetActive(false);
+            return t;
+        }
+        public EncounterView(Vault vault)
+        {
+            v=vault;
+            actors=new[]{v.husk,Object.Instantiate(v.husk)};
+            signals=new[]{new[]{v.ring,v.danger,v.charge,v.lane,v.lineFill},
+                new[]{Copy(v.ring),Copy(v.danger),Copy(v.charge),Copy(v.lane),Copy(v.lineFill)}};
+            crown=Copy(v.husk.helm);
+            crown.SetParent(v.husk.helm,false);
+            crown.localPosition=Vector3.zero;
+            crown.GetComponent<MeshFilter>().sharedMesh=v.relics[5];
+            var hero=v.keeper;
+            helm=hero.helm.GetComponent<MeshFilter>().sharedMesh;
+            blade=hero.blade.GetComponent<MeshFilter>().sharedMesh;
+            twin=Copy(hero.blade);
+            twin.SetParent(hero.offArm,false);
+            twin.localPosition=hero.blade.localPosition;
+            twin.GetComponent<MeshFilter>().sharedMesh=v.relics[1];
+            for(int i=0;i<posts.Length;i++)
+            {
+                posts[i]=Copy(hero.blade);
+                posts[i].GetComponent<MeshFilter>().sharedMesh=v.relics[8];
+                posts[i].rotation=Quaternion.identity;
+            }
+            for(int i=0;i<shots.Length;i++) shots[i]=Copy(v.dashTrail);
+            pulse=Copy(v.ward);
+            Reset(v.Match);
+        }
+
+        public void Reset(Duel d)
+        {
+            var k=d.Loadout;
+            int id=(int)(k?.Gear.Style??Style.Sword);
+            var f=v.keeper;
+            f.Style=(Style)id;
+            f.blade.GetComponent<MeshFilter>().sharedMesh=id==0?blade:v.relics[id-1];
+            f.helm.GetComponent<MeshFilter>().sharedMesh=id<3?helm:v.relics[id==5?7:6];
+            f.offArm.Find("Ward").gameObject.SetActive(id==0 || id==1);
+            twin.gameObject.SetActive(id==2);
+            crown.gameObject.SetActive(d.Mob[0].Boss);
+            for(int i=0;i<actors.Length;i++)
+            {
+                falls[i]=flashes[i]=0;
+                foreach(var t in signals[i]) t.gameObject.SetActive(false);
+                var a=actors[i];
+                a.gameObject.SetActive(i<d.Mob.Length);
+                if(i>=d.Mob.Length) continue;
+                a.ResetPose();
+                var kind=d.Mob[i].Kind;
+                a.transform.localScale=Vector3.one*(kind switch {
+                    Kind.Hound=>.73f,Kind.Seer=>.92f,Kind.Sentinel=>1.25f,Kind.Regent=>1.52f,_=>1});
+                a.blade.GetComponent<MeshFilter>().sharedMesh=kind==Kind.Seer?v.relics[4]:
+                    kind==Kind.Hound?v.relics[1]:v.huskWeapon;
+                a.Tone=kind==Kind.Seer?new Color(.56f,1.28f,3):kind==Kind.Regent?new Color(2,1.3f,.65f):Color.white;
+            }
+            for(int i=0;i<posts.Length;i++)
+            {
+                bool show=d.Room!=null && i<d.Room.Pillars.Length;
+                posts[i].gameObject.SetActive(show);
+                if(show) posts[i].position=W(d.Room.Pillars[i]);
+            }
+            cast=0;
+        }
+
+        public void Draw(Duel d,float dt,Cue events)
+        {
+            if((events&Cue.Cast)!=0) cast=.36f;
+            pulse.gameObject.SetActive(cast>0);
+            if(cast>0)
+            {
+                pulse.position=W(d.Pulse)+Vector3.up*.13f;
+                pulse.localScale=Vector3.one*((d.Loadout.Gear.Owner==Role.Ranger?1.6f:3.75f)*(1-cast*cast*7));
+                cast-=dt;
+            }
+            twin.localRotation=v.keeper.blade.localRotation;
+            for(int j=0;j<shots.Length;j++)
+            {
+                var m=d.Shots[j];
+                var t=shots[j];
+                bool on=m.Left>0 && !d.Finished;
+                if(t.gameObject.activeSelf!=on) t.gameObject.SetActive(on);
+                if(!on) continue;
+                t.position=W(m.At)+Vector3.up*.85f;
+                t.rotation=Quaternion.LookRotation(-W(m.Velocity));
+                t.localScale=m.Enemy?new(.23f,1,.86f):new(.105f,1,1.1f);
+                var paint=m.Enemy?v.ring:m.Element==Element.Fire?v.charge:v.ward;
+                t.GetComponent<Renderer>().sharedMaterial=paint.GetComponent<Renderer>().sharedMaterial;
+            }
+            for(int i=0;i<d.Mob.Length;i++)
+            {
+                var h=d.Mob[i];
+                var actor=actors[i];
+                if(h.Dead) falls[i]=Mathf.Min(1,falls[i]+dt*2.4f);
+                float progress=h.Tell>0?1-h.Tell/d.Duration(h):0;
+                bool release=h.Blast>.10f && h.Tell==0 && !h.Dead && (events&(Cue.Smash|Cue.Toll))!=0;
+                if(release) flashes[i]=.12f;
+                actor.Animate(W(h.At),W(h.Tell>0?h.Aim:d.Player-h.At),dt,
+                    h.Rest<=0 && h.Tell<=0 && !h.Dead && d.State==Outcome.Fighting,release,
+                    h.Flash>0 && (events&(Cue.Hit|Cue.Counter))!=0,progress,falls[i],lead:0,stagger:h.Daze);
+                var s=signals[i];
+                bool show=!d.Finished && !h.Dead && (h.Tell>0 || flashes[i]>0);
+                bool circle=h.Pattern!=Pattern.Toll;
+                for(int j=0;j<s.Length;j++)
+                {
+                    bool on=show && circle==(j<3);
+                    if(s[j].gameObject.activeSelf!=on) s[j].gameObject.SetActive(on);
+                    if(!on) continue;
+                    s[j].position=W(h.Origin)+Vector3.up*(.084f+j*.008f);
+                    float fill=flashes[i]>0?1:progress;
+                    if(circle) s[j].localScale=Vector3.one*(d.Radius(h)*(j==2?fill:1));
+                    else
+                    {
+                        s[j].rotation=Quaternion.LookRotation(W(h.Aim));
+                        s[j].localScale=new Vector3(v.rules.tollWidth,1,d.Length(h)*(j==4?fill:1));
+                    }
+                }
+                flashes[i]-=dt;
+            }
+        }
+    }
+}

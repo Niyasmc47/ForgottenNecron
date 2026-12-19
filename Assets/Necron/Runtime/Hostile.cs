@@ -9,7 +9,7 @@ namespace Necron
         public readonly float Speed;
         public Vector2 At, Origin, Aim;
         public int HP;
-        public float Tell, Rest, Daze, Slow, Flash;
+        public float Blast, Tell, Rest, Daze, Slow, Flash;
         public Pattern Pattern, Next;
         public bool Boss=>Kind==Kind.Regent;
         public bool Furious=>Boss && HP*2<=Max;

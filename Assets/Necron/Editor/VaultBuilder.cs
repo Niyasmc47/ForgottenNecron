@@ -222,6 +222,26 @@ namespace Necron.Editor
             return hud;
         }
 
+        public static void Attach()
+        {
+            var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if(Application.isPlaying || scene.isDirty || scene.path!=ScenePath) throw new InvalidOperationException("Open clean BellVault first");
+            var vault=UnityEngine.Object.FindAnyObjectByType<Vault>();
+            new VaultBuilder().Relics(vault);
+            EditorUtility.SetDirty(vault);
+            AssetDatabase.SaveAssets();
+            if(!EditorSceneManager.SaveScene(scene,ScenePath)) throw new IOException(ScenePath);
+        }
+        void Relics(Vault vault)
+        {
+            var data=JsonUtility.FromJson<FileData>(File.ReadAllText("Builds/Foundry/relics.json"));
+            foreach(var part in data.parts) Import(part);
+            vault.relics=Array.ConvertAll(new[]{"Maul","Knives","Bow","Bolt","Staff","Corona","Cowl","Veil","Beacon"},key=>meshes[key]);
+            vault.huskWeapon=vault.husk.blade.GetComponent<MeshFilter>().sharedMesh;
+            vault.tones=Array.ConvertAll(new[]{"Willow","Latch","Cinder","Bastion","Volley","Frost","Regent","Passage","Mint"},
+                key=>AssetDatabase.LoadAssetAtPath<AudioClip>(Root+"Audio/"+key+".wav")??throw new FileNotFoundException(key));
+        }
+
         [MenuItem("Necron/Rebuild Bell Vault")]
         public static void Build() => new VaultBuilder().Assemble();
 
@@ -307,6 +327,7 @@ namespace Necron.Editor
                 "Guard","Counter","Toll","Chime","Clear","Fall"},Clip);
             vault.mix.swings=Array.ConvertAll(new[]{"Swing","SwingB","SwingC"},Clip);
             vault.mix.impacts=Array.ConvertAll(new[]{"Hit","HitB","HitC"},Clip);
+            Relics(vault);
             vault.hud=Interface();
             vault.hud.Draw(new Duel(vault.rules),vault.rules,false,false);
             EditorUtility.SetDirty(vault.rules);

@@ -63,6 +63,7 @@ namespace Necron
             Power=Gear.Damage; Spell=35;
             Crit=Gear.Crit+(Gear.Owner==Role.Ranger?.08f:0);
         }
+        public int PowerAt(int rank,int level,int kills)=>Mathf.RoundToInt(Gear.Damage*(1+(level-1)*.035f+Mathf.Max(0,rank)*.13f+Mathf.Min(5,kills/10)*.04f));
         public bool Ranged => Gear.Owner!=Role.Vanguard;
         public float Period(int n)=>Gear.Period*(Ranged?1:n==3?1.9f:n==2?1.15f:1)/Haste;
         public int Strike(int n)=>Mathf.RoundToInt(Power*(Ranged?1:n==3?2:n==2?1.235f:1));

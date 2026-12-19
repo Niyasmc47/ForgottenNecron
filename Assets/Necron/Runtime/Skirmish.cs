@@ -20,14 +20,15 @@ namespace Necron
             ambush-=dt;
             if(!Summoned) return Cue.None;
             companionTime-=dt; companionWait-=dt;
-            bool hunter=Loadout.Gear.Owner==Role.Necromancer;
+            bool hunter=Loadout.Hunter;
             if(hunter) Ally=Walk(Vector2.MoveTowards(Ally,Foe,dt*8));
             if(companionWait>0) return Cue.None;
             var v=Foe-Ally;
             if(hunter && v.magnitude>1.65f) return Cue.None;
-            companionWait=hunter?.55f:.65f;
+            companionWait=hunter?.55f:Loadout.Branch<0?.46f:.65f;
             if(hunter) { Damage(Focus,companionPower,.1f); return Cue.Hit; }
             Launch(Ally,v.normalized,companionPower,false,true,Element.Shock);
+            if(Loadout.Branch<=-2) Launch(Ally,(Vector2)(Quaternion.Euler(0,0,4)*v.normalized),companionPower,false,true,Element.Shock);
             return Cue.Fire;
         }
         Hostile Focus=>Mob[target];
@@ -71,6 +72,19 @@ namespace Necron
         void Damage(Hostile h,int power,float stun=0,bool frost=false)
         {
             if(h.Dead) return;
+            if(Loadout!=null)
+            {
+                var element=Loadout.Element;
+                bool resist=h.Resist==element && element!=Element.Steel;
+                if(resist) power=Mathf.Max(1,power*3/4);
+                if(!resist && element==Element.Frost) frost=true;
+                if(!resist && element==Element.Poison) h.Venom=2;
+                if(element==Element.Fire && !resist) power+=3;
+                if(element==Element.Shock && h.Slow>0) power+=6;
+                if(element==Element.Shadow && h.HP*3<h.Max) power+=8;
+                if(Loadout.Gear.Owner==Role.Engineer && Loadout.Branch>0)
+                    Health=Mathf.Min(Loadout.Life,Health+1);
+            }
             if(Loadout!=null && (ambush>0 || rng.NextDouble()<Loadout.Crit))
             {
                 power=Mathf.RoundToInt(power*Loadout.Multiplier);
@@ -84,7 +98,11 @@ namespace Necron
             if(h.Dead)
             {
                 h.Tell=0;
-                if(Loadout?.Gear.Owner==Role.Necromancer) Souls=Mathf.Min(3,Souls+1);
+                if(Loadout?.Gear.Owner==Role.Necromancer)
+                {
+                    Souls=Mathf.Min(3,Souls+1);
+                    if(Loadout.Branch>0) Health=Mathf.Min(Loadout.Life,Health+9);
+                }
             }
             if(h.Tell<=0) h.Daze=Mathf.Max(h.Daze,stun);
         }
@@ -105,11 +123,11 @@ namespace Necron
                 {
                     float angle=(n-(shots-1)*.5f)*(shots==2?4:12);
                     Launch(Player,(Vector2)(Quaternion.Euler(0,0,angle)*cutDirection),Loadout.Power,false,
-                        style is Style.Bolt or Style.Longbow or Style.Coil,Loadout.Gear.Element);
+                        style is Style.Bolt or Style.Longbow or Style.Coil,Loadout.Element);
                 }
                 for(int i=0;i<Loadout.Echo;i++)
                     Launch(Player,(Vector2)(Quaternion.Euler(0,0,i==0?8:-8)*cutDirection),
-                        Loadout.Power/2,false,false,Loadout.Gear.Element);
+                        Loadout.Power/2,false,false,Loadout.Element);
                 return Cue.Fire;
             }
             if(Loadout?.Gear.Style==Style.Greatsword && Cut==3)
@@ -144,14 +162,15 @@ namespace Necron
         Cue Cast()
         {
             if(Loadout==null || Ability>0 || Dash>0 || Guard>0) return Cue.None;
-            Ability=Loadout.Job.Delay/(1+.15f*Loadout.Well);
+            Ability=Loadout.Job.Delay/(1+.15f*Loadout.Well+(Mathf.Abs(Loadout.Branch)==3?.3f:0));
             Health=Mathf.Min(Loadout.Life,Health+Loadout.Well*10);
             Pulse=Player;
             var job=Loadout.Gear.Owner;
             if(job==Role.Assassin)
             {
-                Player=Walk(Vector2.MoveTowards(Player,Foe,Mathf.Clamp((Foe-Player).magnitude-1,0,6)));
+                Player=Walk(Vector2.MoveTowards(Player,Foe,Mathf.Clamp((Foe-Player).magnitude-1,0,Loadout.Branch<=-2?12:6)));
                 Pulse=Player;
+                if(Loadout.Branch>=2) Health=Mathf.Min(Loadout.Life,Health+15);
                 grace=.35f;
                 ambush=.42f;
             }
@@ -161,24 +180,30 @@ namespace Necron
                 companionWait=.2f;
                 Ally=Walk(Player+Vector2.up);
                 companionPower=Loadout.Spell/2+Souls*6;
+                if(job==Role.Necromancer && Loadout.Branch<0) companionPower+=9;
+                if(job==Role.Necromancer && Loadout.Branch<=-2)
+                    foreach(var h in Mob) Damage(h,companionPower);
                 Souls=0;
                 return Cue.Cast;
             }
             if(job==Role.Ranger)
             {
                 var dir=(Foe-Player).normalized;
-                int spread=2+Loadout.SkillRank/2;
+                if(Loadout.Branch>=2) Cooldown=0;
+                int spread=(Loadout.Branch<=-2?4:2)+Loadout.SkillRank/2;
                 for(int i=-spread;i<=spread;i++)
                     Launch(Player,(Vector2)(Quaternion.Euler(0,0,i*10)*dir),Loadout.Spell/2,false,true,Element.Steel);
                 return Cue.Cast;
             }
             bool ice=job==Role.Arcanist;
-            if(ice) Pulse=Foe;
+            bool nova=ice && Loadout.Branch>=2;
+            if(ice && !nova) Pulse=Foe;
+            if(job==Role.Vanguard && Loadout.Branch>=2) Health=Mathf.Min(Loadout.Life,Health+30);
             Cue cue=Cue.Cast;
             foreach(var h in Mob)
-                if(!h.Dead && Vector2.Distance(h.At,Pulse)<=Loadout.Area)
+                if(!h.Dead && (Loadout.Branch<=-2 && job!=Role.Assassin || Vector2.Distance(h.At,Pulse)<=Loadout.Area))
                 {
-                    Damage(h,Loadout.Spell,ice?1.25f:.8f,ice);
+                    Damage(h,Loadout.Spell*(nova?2:1),ice?1.25f:.8f,ice && !nova);
                     cue|=Cue.Hit;
                 }
             return cue;
@@ -220,7 +245,7 @@ namespace Necron
                     if(h.Dead || (shot.Mask&(1<<k))!=0 || (shot.At-h.At).sqrMagnitude>.58f) continue;
                     shot.Mask|=1<<k;
                     int power=shot.Power;
-                    if(Loadout.Gear.Style==Style.Bow && shot.Distance>4) power=Mathf.RoundToInt(power*1.4f);
+                    if(Loadout.Gear.Style==Style.Bow && shot.Distance>4) power=Mathf.RoundToInt(power*(Loadout.Branch<0?1.8f:1.4f));
                     Damage(h,power,0,shot.Element==Element.Frost);
                     if(Loadout.Gear.Style is Style.Wand or Style.Coil)
                         foreach(var other in Mob)
@@ -228,7 +253,7 @@ namespace Necron
                             { Damage(other,power/2); break; }
                     if(shot.Element==Element.Fire)
                         foreach(var other in Mob)
-                            if(other!=h && Vector2.Distance(other.At,h.At)<(Loadout.Gear.Style==Style.Mortar?3.5f:2)) Damage(other,power/2);
+                            if(other!=h && Vector2.Distance(other.At,h.At)<(Loadout.Gear.Style==Style.Mortar?3.5f:Loadout.Branch<0 && Loadout.Gear.Owner==Role.Arcanist?4:2)) Damage(other,power/2);
                     result|=Cue.Hit;
                     if(!shot.Pierce) { shot.Left=0; break; }
                 }

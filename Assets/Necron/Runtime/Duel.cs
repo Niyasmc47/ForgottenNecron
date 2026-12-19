@@ -68,6 +68,11 @@ namespace Necron
             Ability=Mathf.Max(0,Ability-dt);
             foreach(var h in Mob)
             {
+                if(!h.Dead && h.Venom>0)
+                {
+                    h.Venom-=dt; h.Tick-=dt;
+                    if(h.Tick<=0) { h.HP=Mathf.Max(0,h.HP-3); h.Tick=.5f; }
+                }
                 h.Daze=Mathf.Max(0,h.Daze-dt);
                 h.Blast-=dt; h.Flash-=dt; h.Rest-=dt; h.Slow-=dt;
             }
@@ -80,7 +85,11 @@ namespace Necron
             if(dash && Cooldown<=0 && Dash<=0)
             {
                 dodge=move!=Vector2.zero ? move.normalized : Facing;
-                if(Loadout?.Gear.Owner==Role.Assassin) ambush=.85f;
+                if(Loadout?.Gear.Owner==Role.Assassin)
+                {
+                    ambush=Loadout.Branch>0?1.4f:.85f;
+                    if(Loadout.Branch<0) Health=Mathf.Min(Loadout.Life,Health+4);
+                }
                 Dash=rules.dashDuration;
                 Cooldown=rules.dashCooldown/(Loadout?.DashRate??1);
                 Guard=0;
@@ -245,7 +254,7 @@ namespace Necron
                 Guard=0;
                 h.Rest+=.32f;
                 Damage(h,rules.riposteDamage,rules.stagger);
-                if(Loadout?.Gear.Owner==Role.Vanguard) Health=Mathf.Min(Loadout.Life,Health+8);
+                if(Loadout?.Gear.Owner==Role.Vanguard) Health=Mathf.Min(Loadout.Life,Health+(Loadout.Branch<0?14:8));
                 return result|Cue.Counter;
             }
             return result|Hurt(h.Harm,false);

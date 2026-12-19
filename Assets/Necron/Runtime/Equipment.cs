@@ -3,6 +3,7 @@ using UnityEngine;
 namespace Necron
 {
     public enum Slot { Helmet, Chest, Boots, Accessory }
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class Piece
     {
         public readonly Slot Slot;
@@ -12,7 +13,7 @@ namespace Necron
         {
             Slot=slot; Name=name; Grade=grade; Effect=effect;
         }
-        [System.NonSerialized] public static readonly Piece[] All={
+        public static readonly Piece[] All={
             new(Slot.Helmet,"Brass guard",Grade.Common,"+1 defense per rank"),
             new(Slot.Chest,"Hearth mail",Grade.Uncommon,"+15 HP per rank"),
             new(Slot.Boots,"Road shoes",Grade.Common,"+0.3 speed per rank"),

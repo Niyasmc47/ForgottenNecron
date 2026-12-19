@@ -64,7 +64,7 @@ namespace Necron
         {
             var k=d.Loadout;
             int id=k?.Model??0;
-            companion.GetComponent<MeshFilter>().sharedMesh=v.relics[k?.Gear.Owner==Role.Engineer?8:7];
+            companion.GetComponent<MeshFilter>().sharedMesh=v.relics[k?.Hunter==true?7:8];
             companion.gameObject.SetActive(false);
             var f=v.keeper;
             f.Tone=k?.Gear.Owner switch {
@@ -108,7 +108,7 @@ namespace Necron
             companion.gameObject.SetActive(d.Summoned);
             if(d.Summoned)
             {
-                bool flying=d.Loadout.Gear.Owner==Role.Necromancer;
+                bool flying=d.Loadout.Hunter;
                 companion.position=W(d.Ally)+Vector3.up*(flying?1+Mathf.Sin(Time.time*5)*.17f:0);
                 companion.rotation=Quaternion.LookRotation(W(d.Foe-d.Ally)+Vector3.forward*.001f);
             }

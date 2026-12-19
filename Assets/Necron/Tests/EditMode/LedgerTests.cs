@@ -58,6 +58,24 @@ namespace Necron.Tests
             Assert.AreEqual(4,b.Stats(0).Armor);
             Assert.AreEqual(4,Journal.Recover("",Journal.Pack(b)).Worn(0));
         }
+        [Test] public void TrainingAndInfusionValidateBeforeSpending()
+        {
+            var b=new Ledger{coins=200,ore=20};
+            Assert.IsFalse(b.Train(-1) || b.Craft(0) || b.Craft(8));
+            b.xp[0]=150;
+            Assert.IsTrue(b.Train(-1));
+            Assert.IsFalse(b.Train(1));
+            Assert.IsTrue(b.Train(-1));
+            Assert.Zero(b.Points);
+            Assert.IsTrue(b.Train(0));
+            Assert.AreEqual(2,b.Points);
+            Assert.IsTrue(b.Upgrade(false,0) && b.Craft(0) && b.Craft(4) && b.Craft(6));
+            Assert.IsFalse(b.Craft(4) || b.Craft(6));
+            Assert.AreEqual(86,b.coins);
+            var saved=Journal.Recover(Journal.Pack(b),"");
+            Assert.AreEqual(Element.Poison,saved.Stats(0).Element);
+            Assert.Greater(saved.Stats(0).Haste,1.1f);
+        }
         [Test] public void SaveRecovery()
         {
             var b=new Ledger{revision=4,coins=78,version=1,mastery=null,xp=new int[3],skills=new int[3],equipped=new[]{0,3,5},ranks=new[]{0,-1,-1,0,-1,0}};

@@ -44,6 +44,13 @@ namespace Necron
                     book.equipped=Extend(book.equipped,fresh.equipped);
                     book.ranks=Extend(book.ranks,fresh.ranks);
                     book.mastery=Extend(book.mastery,fresh.mastery);
+                    book.version=4;
+                }
+                if(book.version==4)
+                {
+                    var defaults=new Ledger();
+                    book.path=defaults.path; book.runes=defaults.runes;
+                    book.elements=defaults.elements; book.refinements=defaults.refinements;
                     book.version=Ledger.Version;
                 }
                 return book.Valid()?book:null;

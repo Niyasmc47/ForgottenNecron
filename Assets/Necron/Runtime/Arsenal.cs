@@ -73,7 +73,9 @@ namespace Necron
     {
         public Weapon Gear { get; }
         public Calling Job => Calling.All[(int)Gear.Owner];
-        public int Drain;
+        public int Drain, Branch;
+        public Element Element;
+        public bool Hunter=>Gear.Owner==Role.Necromancer?Branch<2:Branch>=2;
         public bool Chill;
         public float DashRate=1;
         public int SkillRank, RoomNumber;
@@ -82,6 +84,7 @@ namespace Necron
         public Kit(int weapon)
         {
             Gear=Weapon.All[weapon];
+            Element=Gear.Element;
             Life=Job.HP; Armor=Job.Armor; Speed=Job.Speed;
             Power=Gear.Damage; Spell=35;
             Crit=Gear.Crit+(Gear.Owner==Role.Ranger?.08f:0);

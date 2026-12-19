@@ -5,7 +5,7 @@ namespace Necron
     [System.Serializable]
     public sealed partial class Ledger
     {
-        public const int Version=4, MaxLevel=30, SkillCap=5;
+        public const int Version=5, MaxLevel=30, SkillCap=5;
         public int version=Version, revision, coins, ore, wins, runs, hero;
         public int[] xp=new int[6], skills=new int[6], equipped={0,3,5,6,7,8};
         // -1 means undiscovered. Unique ownership by catalog ID.
@@ -46,6 +46,7 @@ namespace Necron
             k.Multiplier+=level*.01f;
             k.Speed+=level*.025f;
             Outfit(k);
+            TrainKit(k,id);
             return k;
         }
 
@@ -82,7 +83,7 @@ namespace Necron
                 int id=equipped[i];
                 if(ranks[Calling.All[i].First]<0 || id>=0 && (ranks[id]<0 || (int)Weapon.All[id].Owner!=i)) return false;
             }
-            return true;
+            return Trained();
         }
     }
 

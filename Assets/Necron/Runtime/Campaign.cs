@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Necron
 {
-    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor }
+    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor, Skills, Craft }
     public sealed class Campaign
     {
         readonly Vault vault;
@@ -116,6 +116,8 @@ namespace Necron
                         case 3: Forge(true); break;
                         case 4: Go(Page.Roles); break;
                         case 5: Selected=0; Go(Page.Armor); break;
+                        case 6: Go(Page.Skills); break;
+                        case 7: if(Book.Held>=0) Go(Page.Craft); else Go(Page.Lodge,"Equip a weapon first"); break;
                     }
                     break;
                 case Page.Bag:
@@ -138,6 +140,16 @@ namespace Necron
                         Save(); Go(Page.Armor,ok?"Item upgraded":"Check materials, ownership and rank cap");
                     }
                     if(n==10) Go(Page.Lodge);
+                    break;
+                case Page.Skills:
+                    if(n==3) { Go(Page.Lodge); break; }
+                    bool learned=Book.Train(n==0?-1:n==1?1:0);
+                    Save(); Go(Page.Skills,learned?"Skills saved":"Need a point or reset the other branch");
+                    break;
+                case Page.Craft:
+                    if(n==8) { Go(Page.Lodge); break; }
+                    bool made=Book.Craft(n);
+                    Save(); Go(Page.Craft,made?"Weapon updated":"Check price, rank or duplicate effect");
                     break;
                 case Page.Forge:
                     if(n==1) { Go(Page.Lodge); break; }
@@ -168,6 +180,7 @@ namespace Necron
             {
                 if(Screen==Page.Fight) Pause();
                 else if(Screen==Page.Pause) Pick(0);
+                else if(Screen is Page.Skills or Page.Craft) Go(Page.Lodge);
                 else if(Screen==Page.Armor) Pick(10);
                 else if(Screen==Page.Bag) Pick(7);
                 else if(Screen==Page.Forge || Screen==Page.Quit) Pick(1);

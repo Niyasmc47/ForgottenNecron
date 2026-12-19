@@ -9,6 +9,9 @@ namespace Necron
         public readonly float Speed;
         public Vector2 At, Origin, Aim;
         public int HP;
+        public float Venom, Tick;
+        public Element Resist=>Kind switch { Kind.Seer=>Element.Fire, Kind.Hound=>Element.Poison,
+            Kind.Sentinel=>Element.Frost, Kind.Regent=>Element.Shadow,_=>Element.Steel };
         public float Blast, Tell, Rest, Daze, Slow, Flash;
         public Pattern Pattern, Next;
         public bool Boss=>Kind==Kind.Regent;

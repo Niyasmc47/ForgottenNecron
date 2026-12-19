@@ -80,7 +80,7 @@ namespace Necron
         {
             var w=Weapon.All[i];
             var kit=b.Stats(i)??new Kit(i);
-            return $"{w.Owner.Name()}    /    {w.Grade}    /    {w.Element}    /    {kit.Power} power    /    {kit.Period(1):0.00}s    /    {w.Reach:0.#} m    /    {kit.Crit*100:0}% crit";
+            return $"{w.Owner.Name()}    /    {w.Grade}    /    {kit.Element}    /    {kit.Power} power    /    {kit.Period(1):0.00}s    /    {w.Reach:0.#} m    /    {kit.Crit*100:0}% crit";
         }
         public void Render(Campaign c)
         {
@@ -122,9 +122,10 @@ namespace Necron
                     title.text="Base";
                     string xp=b.Level==Ledger.MaxLevel?"MAX":$"{b.xp[b.hero]} / {Ledger.Threshold(b.Level+1)} XP";
                     details.text=$"{weapon}       /       {skill}       /       {xp}\n{job.Description}";
-                    Button("Dungeon Run",-206,-3,388);
-                    Button("Inventory",-206,-80,388); Button("Forge weapon",206,-80,388);
-                    Button("Improve skill",-206,-150,388); Button("Change class",206,-150,388); Button("Armor and accessories",206,-3,388);
+                    Button("Dungeon Run",-300,-3,288);
+                    Button("Inventory",0,-3,288); Button("Forge weapon",300,-3,288);
+                    Button("Improve skill",-300,-80,288); Button("Change class",0,-80,288); Button("Armor and accessories",300,-80,288);
+                    Button("Skill tree",-300,-150,288); Button("Runes and elements",0,-150,288);
                     break;
                 case Page.Bag:
                     title.text="Inventory";
@@ -150,13 +151,32 @@ namespace Necron
                     Button("Upgrade",0,-149); Button("Return",300,-149);
                     if(note.text=="") note.text=next==0?"Find in treasure or combat":next>b.Limit(pick)?"Max rank":$"Upgrade cost   {20*next} coins   /   {next} ore";
                     break;
+                case Page.Skills:
+                    title.text="Skill tree";
+                    int branch=b.path[b.hero];
+                    details.text=$"{b.Points} points left    /    Level up for points    /    Choose one path    /    Rank 3 recharges faster";
+                    for(int i=0;i<2;i++)
+                    {
+                        int side=i==0?-1:1;
+                        Button($"Path {i+1}    {Mathf.Max(0,branch*side)} / 3\n"+b.Branch(side).Replace(" / ","\n"),side*226,-20,440,124);
+                    }
+                    Button("Free reset",-220,-135); Button("Return",220,-135);
+                    break;
+                case Page.Craft:
+                    title.text=weapon;
+                    int id=b.Held;
+                    details.text=$"Refine {b.refinements[id]} / {Ledger.RefineCap(id)}     {b.Stats(id).Element}     Rune   "+new[]{"None","Speed","Drain"}[b.runes[id]]+
+                        "\n30 coins + 2 ore per change. Replaces the current element or rune.";
+                    string[] options={"Refine +3 (need +1)","Ice","Fire","Lightning","Poison","Shadow","Speed rune +15%","Drain 3 on crit","Return"};
+                    for(int i=0;i<9;i++) Button(options[i],(i%3-1)*300,2-i/3*70,288);
+                    break;
                 case Page.Forge:
                     int rank=b.Rank(c.Skill);
                     title.text=c.Skill?skill:weapon;
                     int cap=c.Skill?Ledger.SkillCap:Weapon.Cap;
                     var kit=b.Stats(b.Held>=0?b.Held:job.First);
                     string preview=c.Skill?$"Ability power    {kit.Spell}   >   {kit.Spell+10}":
-                        $"Weapon power    {kit.Power}   >   {kit.PowerAt(rank+1,b.Level,b.mastery[b.Held])}";
+                        $"Weapon power    {kit.Power}   >   {kit.PowerAt(rank+1,b.Level,b.mastery[b.Held])+3*b.refinements[b.Held]}";
                     if(c.Skill && note.text=="")
                         note.text=b.hero==1?"Two more arrows at ranks 2 and 4":"Area grows 0.2 m per rank";
                     details.text=rank==cap?"Maximum rank reached":preview+$"\nCost    {b.Cost(c.Skill)} coins    /    {b.Materials(c.Skill)} ore";

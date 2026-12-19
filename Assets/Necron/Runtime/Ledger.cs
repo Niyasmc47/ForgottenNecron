@@ -39,6 +39,7 @@ namespace Necron
             k.Life+=level*5;
             k.Armor+=level/4;
             k.Power=k.PowerAt(ranks[id],Level,mastery[id]);
+            k.SkillRank=skills[hero];
             k.Spell+=level*2+skills[hero]*10;
             k.Haste+=level*.009f;
             k.Crit+=level*.003f;
@@ -93,7 +94,10 @@ namespace Necron
         public string Finds="";
         public int Carry { get; private set; }
         public Duel Battle { get; private set; }
-        static readonly int[] Drops={2,4,1};
+        // Each row specifies clear rewards separately from kills.
+        static readonly (int coins,int ore,int xp,int item)[] Payouts={
+            (12,1,20,-1),(12,1,20,2),(12,1,20,4),(12,1,20,1),(77,6,100,-1)
+        };
         public Expedition(Ledger ledger,int seed)
         {
             if(!ledger.Valid() || ledger.Held<0) throw new System.ArgumentException("Equip a weapon before entry");
@@ -107,6 +111,7 @@ namespace Necron
             if(Route.State!=Gate.Sealed || Battle!=null || book.hero!=hero || book.Held!=weapon) return null;
             var kit=book.Stats(weapon);
             Route.Gifts.Apply(kit);
+            kit.RoomNumber=Route.Index+1;
             return Battle=new Duel(rules,Route.Here,kit,Route.Seed+Route.Index,Carry);
         }
         public bool Settle()
@@ -115,15 +120,14 @@ namespace Necron
             int kills=0;
             foreach(var h in Battle.Mob) if(h.Dead) kills++;
             bool clear=Route.State!=Gate.Lost;
-            int gold=kills*6+(clear?12:0), ore=clear?1:0, xp=kills*10+(clear?20:0);
-            if(Route.State==Gate.Won)
+            var reward=Payouts[Route.Index];
+            int gold=kills*6+(clear?reward.coins:0);
+            int ore=clear?reward.ore:0;
+            int xp=kills*10+(clear?reward.xp:0);
+            if(Route.State==Gate.Won) book.wins++;
+            if(clear && reward.item>=0)
             {
-                book.wins++;
-                gold+=65; ore+=5; xp+=80;
-            }
-            if(clear && Route.Index>=1)
-            {
-                int id=Drops[Route.Index==1?0:Route.Index==2?1:2];
+                int id=reward.item;
                 if(book.ranks[id]<0)
                 {
                     book.ranks[id]=0;

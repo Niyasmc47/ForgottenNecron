@@ -1,39 +1,34 @@
-# Bell Vault • Phase 2.5 development baseline
+# ForgottenNecron • Crown of Hours
 
-**Approved for Phase 3.** See [study and test guide](Study.md). Gilded Weir is provisional. V also previews Starfall Choir. Final art direction remains open.
+Phase 2.5 is the approved development baseline. Gilded Weir remains provisional. Starfall Choir appears in rooms three and five. A final art, animation, audio and accessibility pass remains mandatory.
 
-Open Assets/Necron/Scenes/BellVault.unity and press Play. The original build list still launches SampleScene. Use the build override in [the review guide](Study.md). Serve an existing local release with `python3 Tools/QA/serve.py --studies`, then open http://127.0.0.1:18474/ and choose Enter the vault.
+## Play
+
+Open Assets/Necron/Scenes/BellVault.unity in Unity and press Play. For a local Web release run `python3 Tools/QA/serve.py --run` and visit http://127.0.0.1:18474/ in a desktop browser. The server binds only to loopback. A new browser profile or a different origin has independent storage. Use a single tab.
+
+Choose a calling, inspect the armory and equip a compatible weapon. Descend into Pilgrim's Gate. Defeat all foes and choose a blessing to open the next room. Fight the Regent in the fifth room. Return to the sanctuary and spend the banked rewards. Weapons and abilities have separate upgrades. The armory includes locked previews. Permanent progress is local and survives normal exits. Closing an active run abandons the unsettled room.
 
 | Control | Action |
 |---|---|
+| Numbers, arrows and Enter, or click | Select menu actions |
 | WASD or arrows | Move |
-| Hold left click | Swing toward the pointer |
-| Hold J | Face and cut toward the Husk |
-| Q | Toggle proximity attacks, then move or strike to begin |
-| Space or left Shift | Dash along movement or facing |
-| E or right mouse | Raise the ward for 390 ms |
-| Escape or P | Pause and resume |
-| M / R | Mute / restart |
-| Up and Down during pause | Choose master, music, crypt or effects |
-| Left and Right during pause | Change the selected gain |
+| J or left click | Attack nearest enemy or aim at pointer |
+| F | Class skill |
+| Q | Toggle automatic attacks in reach, then move to engage |
+| E or right click | Ward a slam late or block a bolt |
+| Space or left Shift | Dash through danger |
+| P or Escape | Pause, adjust audio, reduce FX or retreat |
+| M | Mute in combat |
+| V | Preview the alternate backdrop |
 
-Watch the expanding line. Guard a late circular slam for 18 counter damage. The next pink lane pierces the ward. Step sideways or dash through the impact. The gold bar shows dash recharge and blue shows guard. Each enemy hit costs 50 HP. A complete three-cut chain deals 72 of 150 HP. Mute, gain and auto mode persist through retry in this session.
+The gold and blue bars track dash and guard. Move away from Eclipse. Dodge across the pink lane. The second phase adds angled bolts. Keep moving against the seer, whose shots pass over low posts.
 
 ## Project map
 
-[Design](Design.md) · [Architecture and decisions](Architecture.md) · [Art workflow](Art.md) · [Audio review](Audio.md) · [Provenance](Provenance.md) · [Gate definitions](Acceptance.md) · [Phase 2 QA](Phase2.md)
+[Phase 3 rules and validation](Run.md) · [Design](Design.md) · [Architecture](Architecture.md) · [Art](Art.md) · [Audio](Audio.md) · [Provenance](Provenance.md) · [Acceptance](Acceptance.md) · [Phase 2 QA](Phase2.md) · [Phase 2.5 studies](Study.md)
 
-## Next decisions
+The old Phase 2 implementation was ab8eed6d5e664c3600e2b814598f7eae9d95e616 and its handover was 789ea65ffc14aeb91f44026a738627d5f05a40e8. Keep cloud linkage empty and personal configuration, browser profiles and generated player builds out of Git.
 
-- Obtain player feedback on movement, timing, attack readability, silhouettes and mix. Profile the release build on the target laptop. Investigate the GLCore path-tracing limit before adopting baked lighting.
-- Phase 3 after acceptance — add a second weapon, a Ranger contrast, a short route with a shrine or elite choice, temporary powers, a boss and banked progression.
-- Phase 4 — equipment instances, mastery, upgrade economy and balance simulation.
-- Phase 5 — seeded room graph, biome kits, advanced enemies and bosses.
-- Phase 6 — finish accessibility, save recovery, audio and UI. Competitive work requires separate authorization.
-- Phase 7 — balance, browser and native QA, licensing, title clearance and release approval.
+## Next priorities
 
-The owner authorized verified milestone pushes to main. Keep cloud linkage empty and personal or automation settings out of Git. No external services or gameplay telemetry are enabled by this work.
-
-## Checkpoint • 2026-12-19
-
-The tested Phase 2 implementation is commit `ab8eed6d5e664c3600e2b814598f7eae9d95e616`. The following documentation commit records that hash. Review Docs/Phase2.md for the 15 automated checks, release build, 81 measured browser rounds, the unresolved GLCore lightmapper diagnostic and human review items.
+Phase 4 should balance the three starter builds and economy from human runs, give each weapon dedicated animation and impact sets, then extend class trees, rarities, sockets, infusions and power fusion. Later phases cover procedural routes, difficulty tiers, new biomes and approved competitive features. Phase 7 must revisit the 5/10 character rating, full-body rigs, animation contacts, enemy silhouettes, bespoke architecture, accessibility, sound fatigue, native platforms and sustained frame pacing.

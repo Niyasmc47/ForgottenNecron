@@ -1,7 +1,7 @@
 // Playwright function. Run on a fresh, warmed Vault with auto off. No screenshots during sampling.
 // The browser schedules callbacks independently from Unity. Count one WebGL draw-bearing
 // interval at most per callback. This is a CPU submission proxy, not a GPU timer.
-async function measureDuel(page) {
+async function beginSample(page) {
     if (new URL(page.url()).origin !== 'http://127.0.0.1:18474') throw Error('Local Vault expected');
     await page.locator('canvas').focus();
     await page.evaluate(() => {
@@ -48,6 +48,11 @@ async function measureDuel(page) {
                 callbacks:summarize(callbacks),draws:summarize(draws)};
         };
     });
+    return () => page.evaluate(()=>window.endDuelSample());
+}
+
+async function measureDuel(page) {
+    const end=await beginSample(page);
     const tap = key => page.keyboard.press(key,{delay:80});
     const wait = t => page.waitForTimeout(t);
     const start=Date.now();
@@ -75,6 +80,7 @@ async function measureDuel(page) {
     } finally {
         for (const key of ['a','d','j','s']) await page.keyboard.up(key);
     }
-    return {rounds,...await page.evaluate(()=>window.endDuelSample())};
+    return {rounds,...await end()};
 }
 module.exports=measureDuel;
+module.exports.beginSample=beginSample;

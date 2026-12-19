@@ -1,6 +1,6 @@
 # Architecture and decisions
 
-> Phase 2 baseline. [Phase 2.5 review](Study.md) records the experimental presentation, new timing and audio. Owner selection is pending.
+> See [Phase 3](Run.md) for current runtime rules and [Phase 2.5](Study.md) for the approved development baseline. The original design and technical notes below are historical.
 
 ## Current boundaries
 

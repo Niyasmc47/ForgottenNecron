@@ -110,7 +110,7 @@ namespace Necron
                     break;
                 case Page.Roles:
                     title.text="Choose your calling";
-                    sub.text="Each calling keeps its own experience, equipment and skill rank";
+                    sub.text="Base health shown   /   Each calling keeps its own experience, equipment and skill rank";
                     details.text="J   Attack      /      F   Signature skill      /      E   Timed ward";
                     for(int i=0;i<3;i++)
                     {
@@ -142,6 +142,8 @@ namespace Necron
                     var kit=b.Stats(b.Held>=0?b.Held:job.First);
                     string preview=c.Skill?$"Ability power    {kit.Spell}   >   {kit.Spell+10}":
                         $"Weapon power    {kit.Power}   >   {kit.PowerAt(rank+1,b.Level,b.mastery[b.Held])}";
+                    if(c.Skill && note.text=="")
+                        note.text=b.hero==1?"Two more arrows at ranks 2 and 4":"Area grows 0.2 m per rank";
                     details.text=rank==cap?"Maximum rank reached":preview+$"\nCost    {b.Cost(c.Skill)} coins    /    {b.Materials(c.Skill)} ore";
                     Button("Confirm",-159,-79,300); Button("Cancel",159,-79,300);
                     break;
@@ -166,6 +168,13 @@ namespace Necron
                     details.text="WASD    Move      J / Click    Strike      Space    Dash      E    Ward\nF    "+job.Skill+"       Q    Auto       V    Backdrop       P    Resume";
                     Button("Resume",-335,5,206); Button("Retreat",-110,5,206);
                     Button(b.muted?"Unmute":"Mute",110,5,206); Button(b.reduced?"Full FX":"Reduce FX",335,5,206);
+                    string powers="";
+                    for(int i=0;i<Blessings.Text.Length;i++)
+                    {
+                        int giftRank=run.Route.Gifts.Rank((Gift)i);
+                        if(giftRank>0) powers+=$"    {(Gift)i} +{giftRank}";
+                    }
+                    if(powers!="" && note.text=="") note.text="Blessings"+powers;
                     string[] names={"Master","Music","Room","FX"};
                     for(int i=0;i<4;i++)
                     {

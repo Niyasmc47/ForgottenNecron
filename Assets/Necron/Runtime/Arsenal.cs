@@ -7,6 +7,8 @@ namespace Necron
     public enum Style { Sword, Maul, Knives, Bow, Bolt, Staff }
     public enum Element { Steel, Frost, Fire }
 
+    // Immutable catalog data has no per-session state.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class Calling
     {
         public readonly string Skill, Description;
@@ -24,6 +26,8 @@ namespace Necron
         };
     }
 
+    // Immutable catalog data has no per-session state.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class Weapon
     {
         public readonly Style Style;
@@ -54,6 +58,7 @@ namespace Necron
     {
         public Weapon Gear { get; }
         public Calling Job => Calling.All[(int)Gear.Owner];
+        public int SkillRank, RoomNumber;
         public int Life, Armor, Power, Spell, Echo, Ember, Well;
         public float Speed, Haste=1, Crit, Multiplier=1.65f;
         public Kit(int weapon)
@@ -64,6 +69,7 @@ namespace Necron
             Crit=Gear.Crit+(Gear.Owner==Role.Ranger?.08f:0);
         }
         public int PowerAt(int rank,int level,int kills)=>Mathf.RoundToInt(Gear.Damage*(1+(level-1)*.035f+Mathf.Max(0,rank)*.13f+Mathf.Min(5,kills/10)*.04f));
+        public float Area=>3.75f+.2f*SkillRank;
         public bool Ranged => Gear.Owner!=Role.Vanguard;
         public float Period(int n)=>Gear.Period*(Ranged?1:n==3?1.9f:n==2?1.15f:1)/Haste;
         public int Strike(int n)=>Mathf.RoundToInt(Power*(Ranged?1:n==3?2:n==2?1.235f:1));

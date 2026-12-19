@@ -10,7 +10,7 @@ namespace Necron
         readonly Transform[][] signals;
         readonly Transform[] posts=new Transform[4], shots=new Transform[36];
         readonly Transform crown, twin, pulse;
-        readonly Mesh helm, blade;
+        readonly Mesh helm, blade, dart;
         readonly float[] falls=new float[2], flashes=new float[2];
         float cast;
         static Vector3 W(Vector2 p)=>new(p.x,0,p.y);
@@ -43,10 +43,21 @@ namespace Necron
                 posts[i].GetComponent<MeshFilter>().sharedMesh=v.relics[8];
                 posts[i].rotation=Quaternion.identity;
             }
-            for(int i=0;i<shots.Length;i++) shots[i]=Copy(v.dashTrail);
+            dart=new Mesh{name="Feathered arrow"};
+            dart.vertices=new Vector3[]{new(0,0,0),new(-1,0,.36f),new(1,0,.36f),
+                new(-.24f,0,.34f),new(.24f,0,.34f),new(-.12f,0,1),new(.12f,0,1),
+                new(0,0,.67f),new(-.72f,0,1),new(.72f,0,1)};
+            dart.triangles=new[]{0,1,2,3,4,5,4,6,5,7,8,9};
+            for(int i=0;i<shots.Length;i++)
+            {
+                shots[i]=Copy(v.dashTrail);
+                shots[i].GetComponent<MeshFilter>().sharedMesh=dart;
+            }
             pulse=Copy(v.ward);
             Reset(v.Match);
         }
+
+        public void Dispose()=>Object.Destroy(dart);
 
         public void Reset(Duel d)
         {
@@ -90,9 +101,11 @@ namespace Necron
             if(cast>0)
             {
                 pulse.position=W(d.Pulse)+Vector3.up*.13f;
-                pulse.localScale=Vector3.one*((d.Loadout.Gear.Owner==Role.Ranger?1.6f:3.75f)*(1-cast*cast*7));
+                pulse.localScale=Vector3.one*((d.Loadout.Gear.Owner==Role.Ranger?1.6f+d.Loadout.SkillRank*.2f:d.Loadout.Area)*(1-cast*cast*7));
                 cast-=dt;
             }
+            if(cast>0)
+                v.keeper.offArm.localRotation=Quaternion.Euler(-80-45*Mathf.Sin(cast*8),-15,0);
             twin.localRotation=v.keeper.blade.localRotation;
             for(int j=0;j<shots.Length;j++)
             {
@@ -103,7 +116,7 @@ namespace Necron
                 if(!on) continue;
                 t.position=W(m.At)+Vector3.up*.85f;
                 t.rotation=Quaternion.LookRotation(-W(m.Velocity));
-                t.localScale=m.Enemy?new(.23f,1,.86f):new(.105f,1,1.1f);
+                t.localScale=m.Enemy?new(.23f,1,.86f):new(.14f,1,1.1f);
                 var paint=m.Enemy?v.ring:m.Element==Element.Fire?v.charge:v.ward;
                 t.GetComponent<Renderer>().sharedMaterial=paint.GetComponent<Renderer>().sharedMaterial;
             }

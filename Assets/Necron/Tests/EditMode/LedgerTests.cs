@@ -27,6 +27,24 @@ namespace Necron.Tests
             b.hero=1;
             Assert.AreEqual(1,b.Level);
         }
+        [Test] public void DefeatCannotPayForAnUnclearedRoom()
+        {
+            var b=new Ledger();
+            var rules=ScriptableObject.CreateInstance<DuelRules>();
+            try
+            {
+                var run=new Expedition(b,22);
+                var d=run.Enter(rules);
+                Assert.IsFalse(run.Settle());
+                for(int i=0;i<4000 && !d.Finished;i++)
+                    d.Step(.01f,Vector2.zero,Vector2.down,false,false,false,false,i==0);
+                Assert.AreEqual(Outcome.Fallen,d.State);
+                Assert.IsTrue(run.Settle());
+                Assert.IsFalse(run.Settle() || run.Cross(0));
+                Assert.AreEqual(0,b.coins+b.ore+b.wins+b.xp[0]);
+            }
+            finally { Object.DestroyImmediate(rules); }
+        }
         [Test] public void SaveRecovery()
         {
             var b=new Ledger{revision=4,coins=78,version=1,mastery=null};

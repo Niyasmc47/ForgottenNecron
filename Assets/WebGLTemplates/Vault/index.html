@@ -33,6 +33,7 @@ enter.onclick=async ()=>{
   statusLine.textContent='Opening the seal…';
   try {
     await createUnityInstance(canvas,{
+      autoSyncPersistentDataPath:true,
       dataUrl:"Build/{{{ DATA_FILENAME }}}",
       frameworkUrl:"Build/{{{ FRAMEWORK_FILENAME }}}",
       codeUrl:"Build/{{{ CODE_FILENAME }}}",

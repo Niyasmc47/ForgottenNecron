@@ -58,7 +58,7 @@ namespace Necron
                 if(clock!=seconds || automatic!=auto)
                 {
                     clock=seconds; automatic=auto;
-                    mode.text=$"F   {k.Job.Skill}   "+(seconds==0?"READY":seconds+"s")+(auto?"     AUTO":"");
+                    mode.text=$"{k.RoomNumber} / 5     F   {k.Job.Skill}   "+(seconds==0?"READY":seconds+"s")+(auto?"     AUTO":"");
                 }
                 string warning="";
                 foreach(var foeActor in duel.Mob)

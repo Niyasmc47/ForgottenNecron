@@ -109,7 +109,8 @@ namespace Necron
             if(job==Role.Ranger)
             {
                 var dir=(Foe-Player).normalized;
-                for(int i=-2;i<=2;i++)
+                int spread=2+Loadout.SkillRank/2;
+                for(int i=-spread;i<=spread;i++)
                     Launch(Player,(Vector2)(Quaternion.Euler(0,0,i*10)*dir),Loadout.Spell/2,false,true,Element.Steel);
                 return Cue.Cast;
             }
@@ -117,7 +118,7 @@ namespace Necron
             if(ice) Pulse=Foe;
             Cue cue=Cue.Cast;
             foreach(var h in Mob)
-                if(!h.Dead && Vector2.Distance(h.At,Pulse)<=3.75f)
+                if(!h.Dead && Vector2.Distance(h.At,Pulse)<=Loadout.Area)
                 {
                     Damage(h,Loadout.Spell,ice?1.25f:.8f,ice);
                     cue|=Cue.Hit;

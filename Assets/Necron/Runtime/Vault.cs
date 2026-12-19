@@ -13,6 +13,7 @@ namespace Necron
             view.backgroundColor=moon ? new Color(.16f,.13f,.31f) : new Color(.12f,.32f,.36f);
             Shader.SetGlobalFloat("_Moon",moon?1:0);
         }
+        void OnDestroy()=>stage?.Dispose();
         void OnDisable()
         {
             Shader.SetGlobalFloat("_Moon",0);
@@ -202,7 +203,7 @@ namespace Necron
             if(dt>0) focus=Vector3.SmoothDamp(focus,target,ref focusSpeed,.16f,24,dt);
             else focus=target;
             view.transform.position=focus-view.transform.forward*24;
-            view.orthographicSize=Mathf.Max(6.83f,9.5f/view.aspect);
+            view.orthographicSize=Mathf.Max(Match.Mob[0].Boss?7.5f:6.83f,9.5f/view.aspect);
         }
     }
 }

@@ -27,6 +27,21 @@ namespace Necron.Tests
                 if(i==3) Assert.Greater(d.PoolTime,0);
             }
         }
+        [TestCase(7)][TestCase(8)]
+        public void CompanionAttacksAndExpires(int id)
+        {
+            var kit=new Kit(id);
+            var room=new Chamber("Trial",Vector2.zero,false,new Spawn[]{new(Kind.Regent,4,0)});
+            var d=new Duel(rules,room,kit,34,kit.Life);
+            d.Step(.01f,Vector2.zero,Vector2.right,false,false,false,false,true);
+            Assert.IsTrue(d.Summoned);
+            var origin=d.Ally;
+            for(int i=0;i<200;i++) d.Step(.01f,Vector2.zero,Vector2.zero,false,false,false);
+            Assert.AreEqual(id==8,origin==d.Ally);
+            Assert.Less(d.FoeHealth,d.Mob[0].Max);
+            for(int i=0;i<340;i++) d.Step(.01f,Vector2.zero,Vector2.zero,false,false,false);
+            Assert.IsFalse(d.Summoned);
+        }
         [Test] public void PowersStackAndReset()
         {
             var r=new Route(12);

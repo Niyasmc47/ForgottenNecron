@@ -22,10 +22,13 @@ namespace Necron.Tests
                 game.UseSession(new Ledger());
                 game.Pick(0); game.Pick(role);
                 Assert.AreEqual(Page.Lodge,game.Screen);
+                game.Pick(8); game.Pick(0);
+                game.Pick(5); game.Pick(8); game.Pick(10);
+                Assert.AreEqual(0,game.Book.Worn(0));
                 game.Pick(1); game.Pick(6);
                 Assert.AreEqual(-1,game.Book.Held);
                 game.Pick(6); game.Pick(7);
-                game.Pick(0);
+                game.Pick(0); game.Pick(0);
                 game.Pause(); game.Pick(0);
                 for(int room=0;room<5;room++)
                 {
@@ -48,16 +51,24 @@ namespace Necron.Tests
                     {
                         var p=game.Run.Route.Map.Position;
                         var dir=Mathf.Abs(p.y)>.26f?Vector2.down*Mathf.Sign(p.y):Vector2.right;
+                        var eye=v.view.transform.position;
                         v.Advance(.033f,dir,dir,false,false,false);
+                        if(!game.Exploring && game.Screen==Page.Fight)
+                            Assert.Less(Vector3.Distance(eye,v.view.transform.position),.75f);
                     }
                 }
                 Assert.AreEqual(Page.End,game.Screen);
                 game.Pick(0);
                 game.Pick(2); game.Pick(0);
                 game.Pick(3); game.Pick(0);
+                game.Pick(6); game.Pick(0); game.Pick(0); game.Pick(3);
+                Assert.AreEqual(-2,game.Book.path[role]);
+                game.Pick(7); game.Pick(0); game.Pick(5); game.Pick(8);
+                Assert.AreEqual(1,game.Book.refinements[game.Book.Held]);
                 Assert.AreEqual(1,game.Book.Rank(true));
                 Assert.AreEqual(1,game.Book.Rank(false));
-                game.Pick(0);
+                game.Pick(0); game.Pick(1);
+                Assert.IsTrue(game.Run.Deep);
                 Assert.AreEqual(0,game.Run.Route.Index);
                 Assert.AreEqual(2,game.Book.runs);
             }

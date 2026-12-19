@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Necron
 {
-    public enum Kind { Husk, Hound, Seer, Sentinel, Regent }
+    public enum Kind { Husk, Hound, Seer, Sentinel, Regent, Warden, Sniper }
     public enum Gate { Sealed, Offering, Open, Lost, Won }
     public readonly struct Spawn
     {
@@ -30,6 +30,15 @@ namespace Necron
             Name=name; Entry=entry; Night=night; Wave=wave; Pillars=pillars;
         }
 
+        public bool Visible(Vector2 from,Vector2 to)
+        {
+            if(Bounds.width==0) return true;
+            int steps=Mathf.CeilToInt((to-from).magnitude*2);
+            for(int i=1;i<steps;i++) if(!Contains(Vector2.Lerp(from,to,(float)i/steps))) return false;
+            return true;
+        }
+        public bool Contains(Vector2 p)=>Bounds.width==0 || (Depths.Inside(Bounds,p) &&
+            !Depths.Cut(Mathf.RoundToInt(Bounds.center.x/30),p,Bounds));
         public Vector2 Walk(Vector2 point,float radius)
         {
             foreach(var p in Pillars)
@@ -39,6 +48,9 @@ namespace Necron
                     point=p+(offset==Vector2.zero?Vector2.right:offset.normalized)*1.2f;
             }
             if(Bounds.width==0) return Vector2.ClampMagnitude(point,radius);
+            int id=Mathf.RoundToInt(Bounds.center.x/30);
+            while(Depths.Cut(id,point,Bounds,.64f))
+                point=Vector2.MoveTowards(point,Bounds.center,.2f);
             return new Vector2(Mathf.Clamp(point.x,Bounds.xMin+.55f,Bounds.xMax-.55f),
                 Mathf.Clamp(point.y,Bounds.yMin+.55f,Bounds.yMax-.55f));
         }
@@ -57,7 +69,7 @@ namespace Necron
         public Chamber Here => rooms[Index];
         public Gate State { get; private set; }
         public bool Final => Index==rooms.Length-1;
-        public Route(int seed)
+        public Route(int seed,bool deep=false)
         {
             Seed=seed;
             var rng=new System.Random(seed);
@@ -70,6 +82,12 @@ namespace Necron
                 new Chamber("Oath Bridge",new(0,-4),false,new Spawn[]{new(Kind.Sentinel,0,4),new(Kind.Hound,5*Side(),0)},new(-3,2),new(3,2),new(-3,-2),new(3,-2)),
                 new Chamber("Crown of Hours",new(0,-4),true,new Spawn[]{new(Kind.Regent,0,3)})
             };
+            if(deep)
+            {
+                rooms[0]=new Chamber("Watchtower",Vector2.zero,true,new Spawn[]{new(Kind.Sniper,3,-3),new(Kind.Hound,0,3)});
+                rooms[2]=new Chamber("Guard Hall",Vector2.zero,false,new Spawn[]{new(Kind.Warden,0,1),new(Kind.Seer,5,-3)},new(-3,4),new(3,-4));
+                rooms[4]=new Chamber("Midnight Crown",Vector2.zero,true,new Spawn[]{new(Kind.Regent,0,3),new(Kind.Sniper,5,-4)});
+            }
             for(int i=0;i<rooms.Length;i++)
             {
                 var rect=Map.Rooms[i];

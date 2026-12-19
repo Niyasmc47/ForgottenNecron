@@ -27,14 +27,24 @@ namespace Necron
         Masonry dungeon;
         Cartography chart;
         float found;
+        Gate lastGate;
+        bool lastChallenge;
+        public void Detail(bool full)=>dungeon?.Detail(full);
         void DungeonView()
         {
-            dungeon??=new Masonry(keeper.armor.sharedMaterial);
+            if(Game.Run.Route.Index==0 && !Game.Run.Challenge)
+            {
+                dungeon?.Dispose();
+                dungeon=new Masonry(keeper.armor.sharedMaterial,Game.Run.Route);
+                Detail(!Game.Book.reduced);
+            }
             court.SetActive(false);
             observatory.SetActive(false);
-            view.backgroundColor=new Color(.043f,.059f,.11f);
+            view.backgroundColor=new Color(.085f,.123f,.21f);
             Shader.SetGlobalFloat("_Journey",1);
-            dungeon.Show(Game.Run.Route);
+            lastGate=Game.Run.Route.State;
+            lastChallenge=Game.Run.Challenge;
+            dungeon.Show(Game.Run.Route,Game.Run.Challenge);
         }
         public Campaign Game { get; private set; }
         public DuelRules rules;
@@ -80,10 +90,17 @@ namespace Necron
         public void StartRoom(Duel duel)
         {
             Match=duel;
+            hud.guard.transform.parent.gameObject.SetActive(true);
+            hud.dash.transform.parent.gameObject.SetActive(true);
             stage?.Reset(duel);
-            if(duel.Room!=null) { Study(duel.Room.Night); DungeonView(); }
-            ending=freeze=spark=0;
-            focus=focusSpeed=Vector3.zero;
+            if(duel.Room!=null)
+            {
+                Shader.SetGlobalFloat("_Moon",duel.Room.Night?1:0);
+                DungeonView();
+            }
+            ending=freeze=spark=found=0;
+            if(duel.Room==null || Game.Run.Route.Index==0 && !Game.Run.Challenge)
+                focus=focusSpeed=Vector3.zero;
             keeper.ResetPose();
             husk.ResetPose();
             mix.ResetVoices();
@@ -137,7 +154,12 @@ namespace Necron
             if(Game!=null && Game.Exploring)
             {
                 var route=Game.Run.Route;
-                dungeon.Show(route);
+                if(lastGate!=route.State || lastChallenge!=Game.Run.Challenge)
+                {
+                    dungeon.Show(route);
+                    lastGate=route.State;
+                    lastChallenge=Game.Run.Challenge;
+                }
                 var map=route.Map;
                 var dir=Vector2.ClampMagnitude(move,1);
                 Game.Travel(dir*dt*Match.Loadout.Speed);
@@ -145,10 +167,13 @@ namespace Necron
                 var point=World(map.Position);
                 keeper.Animate(point,World(dir),dt,dir!=Vector2.zero,false,false,0,0,velocity:World(dir)*5);
                 Shader.SetGlobalVector("_Feet",new Vector4(point.x,point.z,-100,-100));
-                if(Game.Run.SidePaid) found=2;
+                if(Game.Run.SidePaid) { found=2; dungeon.Show(route); }
                 found-=dt;
                 hud.prompt.text=found>0?"Treasure collected":route.Final?"Walk east to exit  >":"Gate open    /    Walk east  >";
                 hud.hint.text="";
+                hud.enemy.text=route.Final?"Exit   >":"Explore";
+                hud.guard.transform.parent.gameObject.SetActive(false);
+                hud.dash.transform.parent.gameObject.SetActive(false);
                 hud.mode.text="WASD    Explore";
                 focus=Vector3.SmoothDamp(focus,point+Vector3.up*.54f,ref focusSpeed,.14f,30,dt);
                 view.transform.position=focus-view.transform.forward*24;

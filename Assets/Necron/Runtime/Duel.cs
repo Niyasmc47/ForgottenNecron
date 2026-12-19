@@ -178,6 +178,7 @@ namespace Necron
         public bool InDanger(Vector2 point)=>Danger(Focus,point);
         public bool Danger(Hostile h,Vector2 point)
         {
+            if(Room!=null && h.Pattern==Pattern.Toll && !Room.Visible(h.Origin,point)) return false;
             var offset=point-h.Origin;
             if(h.Pattern!=Pattern.Toll) return offset.magnitude<=Radius(h);
             float along=Vector2.Dot(offset,h.Aim);
@@ -185,7 +186,7 @@ namespace Necron
                 Mathf.Abs(offset.x*h.Aim.y-offset.y*h.Aim.x)<=rules.tollWidth;
         }
         public float Radius(Hostile h)=>h.Pattern==Pattern.Eclipse?2.4f:h.Boss?3.2f:rules.enemyReach;
-        public float Length(Hostile h)=>h.Kind==Kind.Seer || h.Boss?16:rules.tollLength;
+        public float Length(Hostile h)=>h.Kind is Kind.Seer or Kind.Sniper || h.Boss?16:rules.tollLength;
         public float Duration(Hostile h)=>h.Boss?(h.Pattern==Pattern.Eclipse?1.08f:.88f):
             h.Pattern==Pattern.Smash?rules.windup:rules.tollWindup;
         void Pursue(Hostile h,float dt)
@@ -207,6 +208,8 @@ namespace Necron
         Cue Think(Hostile h,float dt,bool immune)
         {
             bool caster=h.Kind==Kind.Seer;
+            if(h.Kind==Kind.Sniper) h.Next=Pattern.Toll;
+            if(h.Kind==Kind.Warden) h.Next=Pattern.Eclipse;
             if(h.Tell<=0)
             {
                 if(h.Rest>0 || h.Daze>0) return Cue.None;
@@ -216,8 +219,8 @@ namespace Necron
                     h.Next=(h.Beat%3) switch {0=>Pattern.Eclipse,1=>Pattern.Toll,_=>Pattern.Smash};
                     if(h.Next==Pattern.Smash && delta.magnitude>3 && h.Rest< -2.25f) h.Next=Pattern.Eclipse;
                 }
-                float start=h.Next==Pattern.Eclipse?16:h.Boss && h.Next==Pattern.Smash?2.9f:caster?9:h.Next==Pattern.Smash?rules.enemyReach*.83f:Length(h)*.83f;
-                if(delta.magnitude>start)
+                float start=h.Kind==Kind.Sniper?11:h.Next==Pattern.Eclipse?16:h.Boss && h.Next==Pattern.Smash?2.9f:caster?9:h.Next==Pattern.Smash?rules.enemyReach*.83f:Length(h)*.83f;
+                if(delta.magnitude>start || Room!=null && !Room.Visible(h.At,Player))
                 {
                     Pursue(h,dt);
                     return Cue.None;

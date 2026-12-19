@@ -7,8 +7,9 @@ def build_root():
     parser=argparse.ArgumentParser()
     parser.add_argument('--studies',action='store_true',help='Serve the Phase 2.5 review player')
     parser.add_argument('--run',action='store_true',help='Serve the Crown of Hours dungeon')
+    parser.add_argument('--explore',action='store_true',help='Serve the Phase 4 connected dungeon')
     args=parser.parse_args()
-    build='CrownWeb' if args.run else 'StudyWeb' if args.studies else 'VaultRelease'
+    build='ExploreWeb' if args.explore else 'CrownWeb' if args.run else 'StudyWeb' if args.studies else 'VaultRelease'
     return Path(__file__).resolve().parents[2] / 'Builds' / build
 
 

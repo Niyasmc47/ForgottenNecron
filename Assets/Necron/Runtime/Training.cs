@@ -16,8 +16,8 @@ namespace Necron
         }
         public string Branch(int side)
         {
-            string[] left={"Counter heals 6 more / Stun the whole hall","Long shots hit harder / Nine arrow fan",
-                "Double splash radius / Freeze the whole hall","Dash heals 4 / Ambush twice as far",
+            string[] left={"Counter heals 6 more / Stun all free enemies","Long shots hit harder / Nine arrow fan",
+                "Double splash radius / Freeze all free enemies","Dash heals 4 / Ambush twice as far",
                 "Stronger hunter / Soul blasts hit the pack","Rapid turret / Fire twin turret bolts"};
             string[] right={"Extra armor / Bastion restores 30 life","Quick feet / Volley resets dash",
                 "More life / Cast a burning nova on yourself","Longer critical window / Ambush heals 15",

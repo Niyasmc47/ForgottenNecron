@@ -28,9 +28,20 @@ namespace Necron
         public bool Outside=>Position.x>137;
         public static bool Inside(RectInt r,Vector2 p,float pad=0)=>
             p.x>=r.xMin+pad && p.x<=r.xMax-pad && p.y>=r.yMin+pad && p.y<=r.yMax-pad;
+        public static bool Cut(int i,Vector2 p,RectInt bounds,float pad=0)
+        {
+            var d=p-bounds.center;
+            float x=bounds.width*.5f-Mathf.Abs(d.x), y=bounds.height*.5f-Mathf.Abs(d.y);
+            return i switch {
+                1=>x<3+pad && y<3+pad,
+                2=>x+y<4+pad,
+                3=>Mathf.Abs(d.x)<3+pad && y<2+pad,
+                4=>x+y<5+pad,_=>false
+            };
+        }
         public bool Floor(Vector2 p)
         {
-            foreach(var r in Rooms) if(Inside(r,p)) return true;
+            for(int i=0;i<Rooms.Length;i++) if(Inside(Rooms[i],p)) return !Cut(i,p,Rooms[i]);
             foreach(var r in Paths) if(Inside(r,p)) return true;
             foreach(var r in Wings) if(Inside(r,p)) return true;
             foreach(var r in Spurs) if(Inside(r,p)) return true;
@@ -67,7 +78,15 @@ namespace Necron
         readonly List<Mesh> meshes=new();
         readonly GameObject root=new("Dungeon");
         readonly Material stone;
+        readonly List<GameObject> distant=new();
+        public void Detail(bool enabled)
+        {
+            foreach(var item in distant) item.SetActive(enabled);
+        }
         readonly Transform[] gates=new Transform[5];
+        readonly Transform[] entries=new Transform[5];
+        readonly Transform[] sideGates=new Transform[3];
+        readonly Transform[] lids=new Transform[3];
         readonly Depths plan=new();
         readonly System.Random rand=new(321);
         void Face(Vector3 a,Vector3 b,Vector3 c,Vector3 d,int rgb)
@@ -122,7 +141,7 @@ namespace Necron
             }
         }
         readonly Vector2[] Directions={Vector2.left,Vector2.right,Vector2.up,Vector2.down};
-        public Masonry(Material mat)
+        public Masonry(Material mat,Route layout)
         {
             stone=mat;
             for(int i=0;i<3;i++)
@@ -142,12 +161,33 @@ namespace Necron
                     for(int k=-1;k<=1;k++) Box(q.x+k*.74f,0,q.y,.18f,.96f,1.04f,0xffc35b);
                 }
                 Flush("Wing "+i);
+                if(i!=1)
+                {
+                    Box(q.x,.97f,q.y,2.1f,.18f,1.07f,0xffc35b);
+                    lids[i]=Flush("Treasure lid");
+                }
+                float z=i==1?wing.yMax:wing.yMin;
+                for(int j=-4;j<=4;j++) Box(q.x+j*(i==2?.21f:.43f),0,z,.12f,1.6f,.14f,0xb99956);
+                sideGates[i]=Flush("Side gate");
+            }
+            for(int i=-1;i<=5;i++)
+            {
+                for(int j=-5;j<=5;j++)
+                {
+                    float x=i*27+rand.Next(-6,7),z=j*7;
+                    if(plan.Floor(new Vector2(x,z))) continue;
+                    float h=rand.Next(1,6);
+                    Box(x,-10,z,2,h+3,2,0x434363);
+                    Box(x,h-7,z,2.3f,.4f,2.3f,0xb07c4b);
+                    Box(x,h-6.6f,z,.6f,.55f,.6f,0xffc35b);
+                }
+                distant.Add(Flush("Depth "+i).gameObject);
             }
             for(int i=0;i<plan.Rooms.Length;i++)
             {
                 var r=plan.Rooms[i];
                 foreach(var t in r.allPositionsWithin)
-                    Tile(t.x+.5f,t.y+.5f,i%2==0?0x46515e:0x535156);
+                    if(plan.Floor(new Vector2(t.x+.5f,t.y+.5f))) Tile(t.x+.5f,t.y+.5f,i%2==0?0x46515e:0x535156);
                 for(int k=0;k<4;k++)
                 {
                     int n=20+i*4;
@@ -166,6 +206,23 @@ namespace Necron
                     for(int j=0;j<4;j++) Box(x,j*.85f,side*2.25f,.95f,.14f,.95f,0xbf874b);
                     Box(x,2.7f,side*2.25f,.42f,.6f,.42f,0xffc35b);
                 }
+                for(int s=-1;s<=1;s+=2)
+                {
+                    for(int n=0;n<3;n++)
+                    {
+                        float px=r.center.x+s*(r.width*.5f-2-n*1.5f);
+                        if(!plan.Floor(new Vector2(px,r.yMax-.5f))) continue;
+                        Box(px,1.12f,r.yMax,.73f,1.75f,.85f,0x635c6a);
+                        Box(px,2.84f,r.yMax,.97f,.25f,1,0xb8814e);
+                        Box(px,1.65f,r.yMax-.46f,.24f,.85f,.15f,0xffc35b);
+                    }
+                }
+                foreach(var post in layout.All[i].Pillars)
+                {
+                    Box(post.x,0,post.y,1.26f,.66f,1.26f,0x31435c);
+                    Box(post.x,.66f,post.y,1.32f,.09f,1.32f,0xdaa962);
+                    Box(post.x,.75f,post.y,.5f,.34f,.5f,0xffc35b);
+                }
                 Flush("Hall "+i);
                 foreach(var t in plan.Paths[i].allPositionsWithin) Tile(t.x+.5f,t.y+.5f,0x635445);
                 foreach(int s in new[]{-1,1}) Box(plan.Paths[i].center.x,.03f,s*1.48f,plan.Paths[i].width,.02f,.08f,0xe4ad62);
@@ -173,12 +230,22 @@ namespace Necron
                 for(int j=-4;j<=4;j++) Box(x,0,j*.43f,.16f,2.1f,.14f,0xbe7843);
                 Box(x,1.55f,0,.25f,.22f,4,0xffc35b);
                 gates[i]=Flush("Gate "+i);
+                entries[i]=Object.Instantiate(gates[i],root.transform);
+                entries[i].localPosition=Vector3.left*r.width;
             }
         }
-        public void Show(Route r)
+        public void Show(Route r,bool challenge=false)
         {
+            for(int i=0;i<3;i++)
+            {
+                sideGates[i].gameObject.SetActive(i>=r.Clears || i==1 && challenge);
+                if(lids[i]!=null) lids[i].gameObject.SetActive(!r.Map.Visited[i]);
+            }
             for(int i=0;i<5;i++)
+            {
                 gates[i].gameObject.SetActive(i>=r.Clears);
+                entries[i].gameObject.SetActive(i>0 && i==r.Index && r.State==Gate.Sealed);
+            }
         }
         public void Dispose()
         {

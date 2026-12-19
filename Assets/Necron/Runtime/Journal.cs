@@ -26,6 +26,7 @@ namespace Necron
                 var page=JsonUtility.FromJson<Page>(raw);
                 if(string.IsNullOrEmpty(page?.data) || page.check!=Check(page.data)) return null;
                 var book=JsonUtility.FromJson<Ledger>(page.data);
+                if(book==null) return null;
                 if(book.version==1)
                 {
                     if(book.mastery==null || book.mastery.Length==0) book.mastery=new int[6];

@@ -23,6 +23,15 @@ namespace Necron
                 return n;
             }
         }
+        public int ClassMastery
+        {
+            get
+            {
+                int count=0;
+                for(int i=0;i<mastery.Length;i++) if((int)Weapon.All[i].Owner==hero) count+=mastery[i];
+                return count;
+            }
+        }
         public int Held=>equipped[hero];
         public bool Equip(int id)
         {
@@ -36,7 +45,7 @@ namespace Necron
             if((uint)id>=ranks.Length || (int)Weapon.All[id].Owner!=hero) return null;
             var k=new Kit(id);
             int level=Level-1;
-            k.Life+=level*5;
+            k.Life+=level*5+Mathf.Min(10,ClassMastery/12)*2;
             k.Armor+=level/4;
             k.Power=k.PowerAt(ranks[id],Level,mastery[id]);
             k.SkillRank=skills[hero];
@@ -102,11 +111,13 @@ namespace Necron
         static readonly (int coins,int ore,int xp,int item)[] Payouts={
             (12,1,20,-1),(12,1,20,2),(12,1,20,4),(12,1,20,1),(77,6,100,-1)
         };
-        public Expedition(Ledger ledger,int seed)
+        public readonly bool Deep;
+        public Expedition(Ledger ledger,int seed,bool deep=false)
         {
+            Deep=deep && ledger.wins>0;
             if(!ledger.Valid() || ledger.Held<0) throw new System.ArgumentException("Equip a weapon before entry");
             book=ledger; hero=book.hero; weapon=book.Held;
-            Route=new Route(seed);
+            Route=new Route(seed,Deep);
             book.runs++;
             Carry=book.Stats(weapon).Life;
         }
@@ -140,6 +151,7 @@ namespace Necron
             int gold=kills*6+(clear?reward.coins:0);
             int ore=clear?reward.ore:0;
             int xp=kills*10+(clear?reward.xp:0);
+            if(Deep && clear) { ore++; gold+=12; xp+=10; }
             if(Route.State==Gate.Won) book.wins++;
             if(clear && reward.item>=0)
             {

@@ -70,8 +70,8 @@ namespace Necron
             companion.gameObject.SetActive(false);
             var f=v.keeper;
             f.Tone=k?.Gear.Owner switch {
-                Role.Assassin=>new Color(2,.45f,.56f),Role.Engineer=>new Color(2,1.36f,.48f),
-                Role.Necromancer=>new Color(.36f,2,.53f),Role.Arcanist=>new Color(1.5f,.67f,2),_=>Color.white};
+                Role.Assassin=>new Color(1.32f,.52f,.67f),Role.Engineer=>new Color(1.35f,1.1f,.62f),
+                Role.Necromancer=>new Color(.63f,1.15f,.73f),Role.Arcanist=>new Color(1.5f,.67f,2),_=>Color.white};
             f.blade.localScale=k?.Gear.Style switch {
                 Style.Greatsword=>new Vector3(1.8f,1.34f,1.4f),Style.Wand=>Vector3.one*.67f,
                 Style.Mortar=>Vector3.one*1.48f,Style.Longbow=>Vector3.one*1.28f,_=>Vector3.one};
@@ -98,7 +98,7 @@ namespace Necron
             }
             for(int i=0;i<posts.Length;i++)
             {
-                bool show=d.Room!=null && i<d.Room.Pillars.Length;
+                bool show=d.Room!=null && d.Room.Bounds.width==0 && i<d.Room.Pillars.Length;
                 posts[i].gameObject.SetActive(show);
                 if(show) posts[i].position=W(d.Room.Pillars[i]);
             }
@@ -137,7 +137,11 @@ namespace Necron
                 t.position=W(m.At)+Vector3.up*.85f;
                 t.rotation=Quaternion.LookRotation(-W(m.Velocity));
                 t.localScale=m.Enemy?new(.23f,1,.86f):new(.14f,1,1.1f);
-                var paint=m.Enemy?v.ring:m.Element==Element.Fire?v.charge:v.ward;
+                var paint=m.Enemy?v.ring:m.Element switch
+                {
+                    Element.Fire=>v.charge, Element.Shadow=>v.lane, Element.Poison=>v.dashTrail,
+                    Element.Shock=>v.impact, _=>v.ward
+                };
                 t.GetComponent<Renderer>().sharedMaterial=paint.GetComponent<Renderer>().sharedMaterial;
             }
             for(int i=0;i<d.Mob.Length;i++)

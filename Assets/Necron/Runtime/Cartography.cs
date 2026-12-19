@@ -55,9 +55,15 @@ namespace Necron
         }
         public void Draw(Expedition run,Vector2 p,bool visible)
         {
-            root.gameObject.SetActive(visible);
+            if(root.gameObject.activeSelf!=visible) root.gameObject.SetActive(visible);
             if(!visible) return;
             var r=run.Route;
+            marker.rectTransform.anchoredPosition=new Vector2((p.x/30-2)*47,10+p.y*1.48f);
+            caption.text=run.Challenge?"Challenge Room":r.Map.Label(p,r);
+            if(r==previous && cleared==r.Clears && index==r.Index && state==r.State && secret==r.Map.Visited[2] &&
+                loot==r.Map.Visited[0] && challenge==r.Map.Visited[1]) return;
+            previous=r; cleared=r.Clears; index=r.Index; state=r.State;
+            secret=r.Map.Visited[2]; loot=r.Map.Visited[0]; challenge=r.Map.Visited[1];
             for(int i=0;i<8;i++)
             {
                 bool known=i<5?i<=r.Index || i==r.Index+1 && r.State==Gate.Open:
@@ -67,8 +73,10 @@ namespace Necron
                 links[i].gameObject.SetActive(i<5?i<r.Clears:known);
                 halls[i].color=done?new Color(.09f,.56f,.47f):new Color(.58f,.25f,.21f);
             }
-            marker.rectTransform.anchoredPosition=new Vector2((p.x/30-2)*47,10+p.y*1.48f);
-            caption.text=run.Challenge?"Challenge Room":r.Map.Label(p,r);
         }
+        Route previous;
+        Gate state;
+        int cleared,index;
+        bool secret,loot,challenge;
     }
 }

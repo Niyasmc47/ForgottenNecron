@@ -19,3 +19,7 @@ Phase 2 adds the hand-authored Vault Web template and QA scripts, the new mesh s
 ## Crown of Hours
 
 Original additions only. Generate the editable ArtSource/Relics.blend library and ignored Builds/Foundry/relics.json with `flatpak run org.blender.Blender --background --python "$PWD/Tools/Foundry/vault.py" -- --relics`. Tools/Foundry/relics.py defines Maul, Knives, Bow, Bolt, Staff, Corona, Cowl, Veil and Beacon. The original mantle bones and articulated actors carry these attachments. Tools/Foundry/sound.py generates the nine new weapon, ability, boss, transition and purchase WAVs. No downloaded samples or external art.
+
+## Phase 4
+
+Depths.cs generates the Bell Vault floor, trim, gates, chests, piers and pillars using project code at runtime. New class variants, companions and equipment reuse the existing Blender-derived mesh library. Combat effects and audio use the existing project materials and sounds. No external models, fonts, textures, samples or packages were added for this phase. Browser captures and isolated test profiles stay local under Builds.

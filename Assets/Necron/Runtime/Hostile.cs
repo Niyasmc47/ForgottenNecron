@@ -25,6 +25,8 @@ namespace Necron
             (Max,Harm,Speed)=Kind switch
             {
                 Kind.Regent=>(465,29,3.55f),
+                Kind.Warden=>(170,24,3.7f),
+                Kind.Sniper=>(86,20,3.2f),
                 Kind.Hound=>(64,14,4.45f),
                 Kind.Seer=>(74,17,2.6f),
                 Kind.Sentinel=>(190,24,2.9f),

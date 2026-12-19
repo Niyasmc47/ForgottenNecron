@@ -3,6 +3,7 @@ using UnityEngine;
 namespace Necron
 {
     public enum Fusion { Wildfire, Conductor, Crystal, Blight }
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public readonly struct Recipe
     {
         public readonly Gift A,B;

@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Necron
 {
-    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor, Skills, Craft }
+    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor, Skills, Craft, Dungeons }
     public sealed class Campaign
     {
         readonly Vault vault;
@@ -32,7 +32,7 @@ namespace Necron
         #if UNITY_EDITOR
         public void UseSession(Ledger session)
         {
-            journal=null; Book=session; Go(Page.Title);
+            Run=null; journal=null; Book=session; Go(Page.Title);
         }
         #endif
         public void Save()
@@ -103,10 +103,8 @@ namespace Necron
                     switch(n)
                     {
                         case 0:
-                            if(Book.Held<0) { Go(Page.Lodge,"Equip a weapon in the armory first"); break; }
-                            Run=new Expedition(Book,System.Environment.TickCount);
-                            Save();
-                            Enter();
+                            if(Book.Held<0) { Go(Page.Lodge,"Equip a weapon in Inventory first"); break; }
+                            Go(Page.Dungeons);
                             break;
                         case 1:
                             Selected=Book.Held<0?Calling.All[Book.hero].First:Book.Held;
@@ -117,8 +115,16 @@ namespace Necron
                         case 4: Go(Page.Roles); break;
                         case 5: Selected=0; Go(Page.Armor); break;
                         case 6: Go(Page.Skills); break;
+                        case 8: Go(Page.Pause); break;
                         case 7: if(Book.Held>=0) Go(Page.Craft); else Go(Page.Lodge,"Equip a weapon first"); break;
                     }
+                    break;
+                case Page.Dungeons:
+                    if(n==2) { Go(Page.Lodge); break; }
+                    if(n==1 && Book.wins<1) { Go(Page.Dungeons,"Clear the Bell Vault first"); break; }
+                    Run=new Expedition(Book,System.Environment.TickCount,n==1);
+                    Save();
+                    Enter();
                     break;
                 case Page.Bag:
                     if(n<6) { Selected=Shelf+n; Go(Page.Bag); }
@@ -160,10 +166,10 @@ namespace Necron
                 case Page.Draft: if(Run.Cross(n)) Go(Page.Fight); break;
                 case Page.End: Run=null; Go(Page.Lodge); break;
                 case Page.Pause:
-                    if(n==0) { vault.SetPaused(false); Go(Page.Fight); break; }
-                    if(n==1) { Go(Page.Quit); break; }
+                    if(n==0) { vault.SetPaused(false); Go(Run==null?Page.Lodge:Page.Fight); break; }
+                    if(n==1) { Go(Run==null?Page.Title:Page.Quit); break; }
                     if(n==2) Mix.Mute();
-                    if(n==3) Book.reduced=!Book.reduced;
+                    if(n==3) { Book.reduced=!Book.reduced; vault.Detail(!Book.reduced); }
                     if(n>=4) Mix.Adjust((n-4)/2,n%2==0?-.1f:.1f);
                     Save(); Go(Page.Pause);
                     break;
@@ -180,7 +186,7 @@ namespace Necron
             {
                 if(Screen==Page.Fight) Pause();
                 else if(Screen==Page.Pause) Pick(0);
-                else if(Screen is Page.Skills or Page.Craft) Go(Page.Lodge);
+                else if(Screen is Page.Skills or Page.Craft or Page.Dungeons) Go(Page.Lodge);
                 else if(Screen==Page.Armor) Pick(10);
                 else if(Screen==Page.Bag) Pick(7);
                 else if(Screen==Page.Forge || Screen==Page.Quit) Pick(1);

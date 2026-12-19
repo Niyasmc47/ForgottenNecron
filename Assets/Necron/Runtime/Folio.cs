@@ -35,6 +35,7 @@ namespace Necron
             t.transform.SetParent(parent,false);
             t.rectTransform.sizeDelta=new(w,h);
             t.rectTransform.anchoredPosition=new(0,y);
+            t.resizeTextForBestFit=true; t.resizeTextMinSize=13; t.resizeTextMaxSize=size;
             t.font=font; t.fontSize=size; t.alignment=TextAnchor.MiddleCenter;
             t.color=C(color); t.supportRichText=true;
             return t;
@@ -125,7 +126,15 @@ namespace Necron
                     Button("Dungeon Run",-300,-3,288);
                     Button("Inventory",0,-3,288); Button("Forge weapon",300,-3,288);
                     Button("Improve skill",-300,-80,288); Button("Change class",0,-80,288); Button("Armor and accessories",300,-80,288);
-                    Button("Skill tree",-300,-150,288); Button("Runes and elements",0,-150,288);
+                    Button("Skill tree",-300,-150,288); Button("Runes and elements",0,-150,288); Button("Settings",300,-150,288);
+                    if(note.text=="") note.text=$"Class mastery   {b.ClassMastery} kills    /    {b.Points} skill points available";
+                    break;
+                case Page.Dungeons:
+                    title.text="Choose dungeon";
+                    details.text="Travel east through five halls. Explore side paths for treasure and a challenge.\nT   Treasure       !   Challenge       B   Boss       White dot   You";
+                    Button("Bell Vault\nStandard enemies",-224,-22,424,90);
+                    Button(b.wins>0?"Night Vault\nNew enemies and bonus loot":"Night Vault\nLocked until your first clear",224,-22,424,90);
+                    Button("Return",0,-145);
                     break;
                 case Page.Bag:
                     title.text="Inventory";
@@ -152,7 +161,7 @@ namespace Necron
                     if(note.text=="") note.text=next==0?"Find in treasure or combat":next>b.Limit(pick)?"Max rank":$"Upgrade cost   {20*next} coins   /   {next} ore";
                     break;
                 case Page.Skills:
-                    title.text="Skill tree";
+                    title.text=job.Skill+"   /   Skill tree";
                     int branch=b.path[b.hero];
                     details.text=$"{b.Points} points left    /    Level up for points    /    Choose one path    /    Rank 3 recharges faster";
                     for(int i=0;i<2;i++)
@@ -178,7 +187,7 @@ namespace Necron
                     string preview=c.Skill?$"Ability power    {kit.Spell}   >   {kit.Spell+10}":
                         $"Weapon power    {kit.Power}   >   {kit.PowerAt(rank+1,b.Level,b.mastery[b.Held])+3*b.refinements[b.Held]}";
                     if(c.Skill && note.text=="")
-                        note.text=b.hero==1?"Two more arrows at ranks 2 and 4":"Area grows 0.2 m per rank";
+                        note.text=b.hero==1?"Two more arrows at ranks 2 and 4":b.hero>=4?"Companion lasts 0.4 s longer per rank":"Area grows 0.2 m per rank";
                     details.text=rank==cap?"Maximum rank reached":preview+$"\nCost    {b.Cost(c.Skill)} coins    /    {b.Materials(c.Skill)} ore";
                     Button("Confirm",-159,-79,300); Button("Cancel",159,-79,300);
                     break;
@@ -194,19 +203,20 @@ namespace Necron
                     note.text="All powers fade on return to the base";
                     break;
                 case Page.End:
-                    title.text=run.Route.State==Gate.Won?"Dungeon Cleared":"Run Failed";
+                    title.text=run.Route.State==Gate.Won?"Dungeon Cleared":
+                        run.Route.Clears==5?"Dungeon Cleared   /   Challenge Failed":"Run Failed";
                     details.text=$"{run.Route.Clears} / 5 cleared      +{run.Coins} coins     +{run.Ore} ore     +{run.Experience} XP\n{run.Finds}";
                     Button("Return to base",0,-70,394);
                     break;
                 case Page.Pause:
-                    title.text="Intermission";
+                    title.text=run==null?"Settings":"Paused";
                     details.text="WASD    Move      J / Click    Strike      Space    Dash      E    Ward\nF    "+job.Skill+"       Q    Auto       Map    Top right       P    Resume";
-                    Button("Resume",-335,5,206); Button("Retreat",-110,5,206);
+                    Button(run==null?"Return":"Resume",-335,5,206); Button(run==null?"Main menu":"Retreat",-110,5,206);
                     Button(b.muted?"Unmute":"Mute",110,5,206); Button(b.reduced?"Full FX":"Reduce FX",335,5,206);
                     string powers="";
                     for(int i=0;i<Blessings.Text.Length;i++)
                     {
-                        int giftRank=run.Route.Gifts.Rank((Gift)i);
+                        int giftRank=run==null?0:run.Route.Gifts.Rank((Gift)i);
                         if(giftRank>0) powers+=$"    {(Gift)i} +{giftRank}";
                     }
                     if(powers!="" && note.text=="") note.text="Powers"+powers+"   "+run.Route.Gifts.Fusions();

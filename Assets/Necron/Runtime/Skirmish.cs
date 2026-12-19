@@ -169,7 +169,8 @@ namespace Necron
             var job=Loadout.Gear.Owner;
             if(job==Role.Assassin)
             {
-                Player=Walk(Vector2.MoveTowards(Player,Foe,Mathf.Clamp((Foe-Player).magnitude-1,0,Loadout.Branch<=-2?12:6)));
+                Vector2 landing=Vector2.MoveTowards(Player,Foe,Mathf.Clamp((Foe-Player).magnitude-1,0,Loadout.Branch<=-2?12:6));
+                if(Room==null || Room.Visible(Player,landing)) Player=Walk(landing);
                 Pulse=Player;
                 if(Loadout.Branch>=2) Health=Mathf.Min(Loadout.Life,Health+15);
                 grace=.35f;
@@ -228,7 +229,7 @@ namespace Necron
                 if(shot.Left<=0) continue;
                 var step=shot.Velocity*dt;
                 shot.At+=step;
-                if(Room!=null && Room.Bounds.width>0 && !Depths.Inside(Room.Bounds,shot.At))
+                if(Room!=null && Room.Bounds.width>0 && !Room.Contains(shot.At))
                 { shot.Left=0; continue; }
                 shot.Left-=step.magnitude; shot.Distance+=step.magnitude;
                 if(shot.Enemy)
@@ -246,7 +247,7 @@ namespace Necron
                     if(h.Dead || (shot.Mask&(1<<k))!=0 || (shot.At-h.At).sqrMagnitude>.58f) continue;
                     shot.Mask|=1<<k;
                     int power=shot.Power;
-                    if(Loadout.Gear.Style==Style.Bow && shot.Distance>4) power=Mathf.RoundToInt(power*(Loadout.Branch<0?1.8f:1.4f));
+                    if(Loadout.Gear.Owner==Role.Ranger && shot.Distance>4 && (Loadout.Gear.Style==Style.Bow || Loadout.Branch<0)) power=Mathf.RoundToInt(power*(Loadout.Branch<0?1.8f:1.4f));
                     Damage(h,power,0,shot.Element==Element.Frost);
                     if(Loadout.Gear.Style is Style.Wand or Style.Coil)
                         foreach(var other in Mob)

@@ -91,6 +91,114 @@ namespace Necron.Tests
                 Assert.IsNotNull(b);
             }
         }
+        [Test] public void ImportPhaseThreeWithoutLosingItemsOrSettings()
+        {
+            var old=new Ledger{version=2,xp=new[]{300,414,50},skills=new[]{2,3,1},hero=1,
+                equipped=new[]{1,4,5},ranks=new[]{0,2,0,3,5,1},mastery=new[]{0,2,0,10,20,4},
+                gains=new[]{.5f,.4f,.3f,.2f},coins=315,ore=51,wins=2,runs=3,reduced=true};
+            var b=Journal.Recover(Journal.Pack(old),"invalid");
+            Assert.AreEqual(4,b.Held);
+            Assert.AreEqual(5,b.ranks[b.Held]);
+            Assert.AreEqual(30,b.ClassMastery);
+            Assert.AreEqual(414,b.xp[1]);
+            Assert.AreEqual(315,b.coins);
+            Assert.AreEqual(51,b.ore);
+            Assert.AreEqual(2,b.wins);
+            Assert.AreEqual(3,b.skills[1]);
+            Assert.IsTrue(b.reduced);
+            CollectionAssert.AreEqual(old.gains,b.gains);
+            Assert.AreEqual(-1,b.Worn(0));
+            Assert.IsTrue(b.Valid());
+        }
+        [Test] public void ChallengeAndSecretStayClearedOnReturn()
+        {
+            var rules=ScriptableObject.CreateInstance<DuelRules>();
+            try
+            {
+                var b=new Ledger{hero=1};
+                b.ranks[3]=5;
+                var run=new Expedition(b,42);
+                var map=run.Route.Map;
+                void Walk(float x,float y)
+                {
+                    var goal=new Vector2(x,y);
+                    for(int n=0;n<300;n++)
+                    {
+                        var delta=goal-map.Position;
+                        if(delta.magnitude<.01f || run.Challenge) return;
+                        if(run.Travel(Vector2.ClampMagnitude(delta,.2f))) return;
+                        run.Visit(rules);
+                    }
+                    Assert.Fail($"Blocked near {map.Position} on way to {goal}");
+                }
+                void Clear(bool side=false)
+                {
+                    var d=side?run.Battle:run.Enter(rules);
+                    for(int n=0;n<1500 && !d.Finished;n++)
+                        d.Step(.01f,Vector2.zero,d.Foe-d.Player,true,false,false,false,n==0);
+                    Assert.AreEqual(Outcome.Cleared,d.State);
+                    Assert.IsTrue(run.Settle());
+                    Assert.IsFalse(run.Settle());
+                    if(!side) Assert.IsTrue(run.Cross(0));
+                }
+                Clear();
+                Walk(30,0);
+                Clear();
+                Walk(30,0);
+                Walk(30,-23);
+                Assert.IsTrue(run.Challenge);
+                Assert.IsFalse(run.Travel(Vector2.up));
+                Clear(true);
+                Assert.IsTrue(map.Visited[1]);
+                int coins=b.coins;
+                Walk(30,0);
+                Walk(30,-23);
+                Assert.IsFalse(run.Challenge);
+                Assert.AreEqual(coins,b.coins);
+                Walk(30,0);
+                Walk(60,0);
+                Clear();
+                Walk(62,0);
+                Walk(62,6);
+                Walk(60,6);
+                Assert.IsFalse(map.Visited[2]);
+                Walk(60,23);
+                Assert.IsTrue(map.Visited[2]);
+                coins=b.coins;
+                Walk(60,6);
+                Walk(60,23);
+                Assert.AreEqual(coins,b.coins);
+            }
+            finally { Object.DestroyImmediate(rules); }
+        }
+
+        [Test] public void ExploreAndCollectOnce()
+        {
+            var rules=ScriptableObject.CreateInstance<DuelRules>();
+            try
+            {
+                var b=new Ledger{hero=1};
+                var run=new Expedition(b,85);
+                var d=run.Enter(rules);
+                for(int i=0;i<1200 && !d.Finished;i++)
+                    d.Step(.01f,Vector2.zero,d.Foe-d.Player,true,false,false);
+                Assert.IsTrue(run.Settle() && run.Cross(0));
+                void Walk(Vector2 direction,int count)
+                {
+                    for(int i=0;i<count;i++) { run.Travel(direction*.2f); run.Visit(rules); }
+                }
+                Walk(Vector2.right,40);
+                Walk(Vector2.up,115);
+                Assert.IsTrue(run.Route.Map.Visited[0]);
+                int balance=b.coins;
+                Walk(Vector2.down,115);
+                Walk(Vector2.up,115);
+                Assert.AreEqual(balance,b.coins);
+                Assert.AreEqual(balance,Journal.Recover(Journal.Pack(b),null).coins);
+            }
+            finally { Object.DestroyImmediate(rules); }
+        }
+
         [Test] public void SaveRecovery()
         {
             var b=new Ledger{revision=4,coins=78,version=1,mastery=null,xp=new int[3],skills=new int[3],equipped=new[]{0,3,5},ranks=new[]{0,-1,-1,0,-1,0}};

@@ -112,3 +112,21 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Local automation, authentication and browser output
+/.agents/
+/.codex/
+/.aws/
+/.playwright-mcp/
+.env
+.env.*
+!.env.example
+/.vscode/*
+!/.vscode/extensions.json
+!/.vscode/launch.json
+!/.vscode/settings.json
+
+# Burst Web build intermediates emitted outside the requested output
+/Data/Plugins/lib_burst_generated.*
+*.blend[0-9]
+__pycache__/

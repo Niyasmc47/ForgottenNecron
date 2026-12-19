@@ -1,0 +1,4 @@
+{
+  "name": "Necron.Runtime",
+  "references": ["Unity.InputSystem","UnityEngine.UI"]
+}

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae8697d687c335fd3adf281aec5a6465, type: 3}
+  m_Name: Duel
+  m_EditorClassIdentifier: Necron.Runtime::Necron.DuelRules
+  health: 100
+  foeHealth: 120
+  damage: 24
+  foeDamage: 50
+  speed: 5.4
+  pursuit: 2.65
+  radius: 7.48
+  reach: 2.55
+  attackPeriod: 0.7
+  enemyReach: 2.28
+  halfArc: 72
+  windup: 0.69
+  recovery: 0.93
+  dashDuration: 0.18
+  dashCooldown: 1.35
+  dashDistance: 3.35
+  anticipation: 0.102
+  hitStop: 0.048
+  guardTime: 0.39
+  guardCooldown: 2.1
+  riposteDamage: 18
+  tollWindup: 0.81
+  tollLength: 6.4
+  tollWidth: 0.88

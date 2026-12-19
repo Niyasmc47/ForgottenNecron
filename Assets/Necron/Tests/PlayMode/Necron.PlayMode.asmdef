@@ -1,0 +1,6 @@
+{
+  "name": "Necron.PlayMode",
+  "references": ["Necron.Runtime","UnityEngine.UI"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "includePlatforms": []
+}

@@ -1,0 +1,65 @@
+using UnityEngine;
+
+namespace Necron
+{
+    // Separate Web Audio sources give the same controls on browsers and native players.
+    public sealed class VaultMix : MonoBehaviour
+    {
+        public AudioSource music, ambience;
+        public AudioSource[] effects;
+        public AudioClip[] clips;
+        public AudioClip[] swings, impacts;
+        [Range(0,1)] public float master=.76f, score=.36f, room=.34f, sfx=.74f;
+        public bool Muted { get; private set; }
+        bool started;
+        int voice, swing, hit;
+
+        public void Activate()
+        {
+            if(started) return;
+            started=true;
+            Apply();
+            music.Play();
+            ambience.Play();
+        }
+        public void Mute() { Muted=!Muted; Apply(); }
+        public void Adjust(int bus,float change)
+        {
+            switch(bus)
+            {
+                case 0: master=Mathf.Clamp01(master+change); break;
+                case 1: score=Mathf.Clamp01(score+change); break;
+                case 2: room=Mathf.Clamp01(room+change); break;
+                case 3: sfx=Mathf.Clamp01(sfx+change); break;
+            }
+            Apply();
+        }
+        void Apply()
+        {
+            float gain=Muted ? 0:master;
+            music.volume=gain*score;
+            ambience.volume=gain*room;
+            foreach(var channel in effects) channel.volume=gain*sfx*.62f;
+        }
+        public void ResetVoices()
+        {
+            foreach(var channel in effects) channel.Stop();
+        }
+        public void Feedback(Cue events)
+        {
+            for(int i=0;i<10;i++)
+            {
+                if(((int)events & (1<<i))==0) continue;
+                Play(i==0 ? swings[swing++%swings.Length] :
+                    i==1 ? impacts[hit++%impacts.Length] : clips[i]);
+            }
+        }
+        public void Finish(bool won) => Play(clips[won?10:11]);
+        void Play(AudioClip clip)
+        {
+            var channel=effects[voice++%effects.Length];
+            channel.clip=clip;
+            channel.Play();
+        }
+    }
+}

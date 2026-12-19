@@ -1,0 +1,6 @@
+{
+  "name": "Necron.EditMode",
+  "references": ["Necron.Runtime","UnityEngine.UI"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "includePlatforms": ["Editor"]
+}

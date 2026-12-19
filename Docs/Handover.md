@@ -31,3 +31,7 @@ Watch the expanding line. Guard a late circular slam for 18 counter damage. The 
 - Phase 7 — balance, browser and native QA, licensing, title clearance and release approval.
 
 The owner authorized verified milestone pushes to main. Keep cloud linkage empty and personal or automation settings out of Git. No external services or gameplay telemetry are enabled by this work.
+
+## Checkpoint • 2026-12-19
+
+The tested Phase 2 implementation is commit `ab8eed6d5e664c3600e2b814598f7eae9d95e616`. The following documentation commit records that hash. Review Docs/Phase2.md for the 15 automated checks, release build, 81 measured browser rounds, the unresolved GLCore lightmapper diagnostic and human review items.

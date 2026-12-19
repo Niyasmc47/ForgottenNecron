@@ -54,7 +54,7 @@ namespace Necron
     {
         public Weapon Gear { get; }
         public Calling Job => Calling.All[(int)Gear.Owner];
-        public int Life, Armor, Power, Spell;
+        public int Life, Armor, Power, Spell, Echo, Ember, Well;
         public float Speed, Haste=1, Crit, Multiplier=1.65f;
         public Kit(int weapon)
         {

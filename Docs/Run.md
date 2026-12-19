@@ -7,3 +7,7 @@ B · Route is a five-node chain after preparation. Each Chamber owns its backdro
 B · f75ad8e47e21c209f42edc312bf129283ddb9850 • 20 edit and one play test passed.
 
 C · Calling and Weapon tables define roles and stable style IDs. Kit supplies combat stats. Duel retains input and movement and delegates releases, casts and 36 bounded missile slots to Skirmish. The nearest living foe guides J. A mouse aim overrides it. Posts block walking and allow shots overhead. The hound closes quickly and slams, the seer shoots delayed bolts, the sentinel is an elite Husk. Warning starts are spaced by 510 ms and damage grants 470 ms grace. Assets and menus bind in F.
+
+C · ca2633487d4de89cba6a341b6de945ebb72d4844 • 26 edit and one play test passed.
+
+D · Four drafts offer three distinct uncapped blessings each. Ranks add up to two per blessing. A new route clears every rank. Echo adds a half-strength missile per rank or extends a melee arc. Ember doubles against slow from Rime Jack or White sun. Well heals and accelerates recharge. These effects apply to a fresh kit each room. The Hour Regent marks the player's last position, locks a piercing lane and pursues for a guardable smash. Below half life its recovery shortens and the lane also emits two angled bolts.

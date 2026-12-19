@@ -38,6 +38,8 @@ namespace Necron
     public sealed class Route
     {
         public readonly int Seed;
+        public readonly Blessings Gifts=new();
+        public Gift[] Choices { get; private set; }
         readonly Chamber[] rooms;
         public int Index { get; private set; }
         public int Clears { get; private set; }
@@ -65,10 +67,16 @@ namespace Necron
             if(outcome==Outcome.Fallen) { State=Gate.Lost; return true; }
             if(outcome!=Outcome.Cleared) return false;
             Clears++;
+            if(!Final) Choices=Gifts.Draw(Seed+Index*7919);
             State=Final?Gate.Won:Gate.Offering;
             return true;
         }
-        public void Unlock() { if(State==Gate.Offering) State=Gate.Open; }
+        public bool Choose(int index)
+        {
+            if(State!=Gate.Offering || (uint)index>=3 || !Gifts.Add(Choices[index])) return false;
+            State=Gate.Open;
+            return true;
+        }
         public bool Cross()
         {
             if(State!=Gate.Open || Final) return false;

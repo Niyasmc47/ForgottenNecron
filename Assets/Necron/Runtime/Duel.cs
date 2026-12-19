@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Necron
 {
     public enum Outcome { Waiting, Fighting, Cleared, Fallen }
-    public enum Pattern { Smash, Toll }
+    public enum Pattern { Smash, Toll, Eclipse }
 
     [System.Flags]
     public enum Cue
@@ -51,7 +51,7 @@ namespace Necron
         public float GuardWait { get; private set; }
         public Outcome State { get; private set; }
         public Pattern Pattern => Focus.Pattern;
-        public float WarningDuration => Pattern==Pattern.Smash ? rules.windup : rules.tollWindup;
+        public float WarningDuration => Duration(Focus);
         public bool Finished => State==Outcome.Cleared || State==Outcome.Fallen;
 
         public Duel(DuelRules settings):this(settings,null,null,0,0) {}
@@ -167,13 +167,15 @@ namespace Necron
         public bool Danger(Hostile h,Vector2 point)
         {
             var offset=point-h.Origin;
-            if(h.Pattern==Pattern.Smash) return offset.magnitude<=rules.enemyReach;
+            if(h.Pattern!=Pattern.Toll) return offset.magnitude<=Radius(h);
             float along=Vector2.Dot(offset,h.Aim);
             return along>=0 && along<=Length(h) &&
                 Mathf.Abs(offset.x*h.Aim.y-offset.y*h.Aim.x)<=rules.tollWidth;
         }
-        public float Length(Hostile h)=>h.Kind==Kind.Seer?16:rules.tollLength;
-        public float Duration(Hostile h)=>h.Pattern==Pattern.Smash?rules.windup:rules.tollWindup;
+        public float Radius(Hostile h)=>h.Pattern==Pattern.Eclipse?2.4f:h.Boss?3.2f:rules.enemyReach;
+        public float Length(Hostile h)=>h.Kind==Kind.Seer || h.Boss?16:rules.tollLength;
+        public float Duration(Hostile h)=>h.Boss?(h.Pattern==Pattern.Eclipse?1.08f:.88f):
+            h.Pattern==Pattern.Smash?rules.windup:rules.tollWindup;
         void Pursue(Hostile h,float dt)
         {
             Vector2 dir=(Player-h.At).normalized;
@@ -197,7 +199,12 @@ namespace Necron
             {
                 if(h.Rest>0 || h.Daze>0) return Cue.None;
                 var delta=Player-h.At;
-                float start=caster?9:h.Next==Pattern.Smash?rules.enemyReach*.83f:Length(h)*.83f;
+                if(h.Boss)
+                {
+                    h.Next=(h.Beat%3) switch {0=>Pattern.Eclipse,1=>Pattern.Toll,_=>Pattern.Smash};
+                    if(h.Next==Pattern.Smash && delta.magnitude>3 && h.Rest< -2.25f) h.Next=Pattern.Eclipse;
+                }
+                float start=h.Next==Pattern.Eclipse?16:h.Boss && h.Next==Pattern.Smash?2.9f:caster?9:h.Next==Pattern.Smash?rules.enemyReach*.83f:Length(h)*.83f;
                 if(delta.magnitude>start)
                 {
                     Pursue(h,dt);
@@ -206,7 +213,7 @@ namespace Necron
                 if(spacing>0) return Cue.None;
                 spacing=.51f;
                 h.Pattern=caster?Pattern.Toll:h.Next;
-                h.Origin=h.At;
+                h.Origin=h.Pattern==Pattern.Eclipse?Player:h.At;
                 h.Aim=delta.sqrMagnitude>.0001f?delta.normalized:Vector2.down;
                 h.Tell=Duration(h);
                 return h.Pattern==Pattern.Smash?Cue.Warn:Cue.Chime;
@@ -215,7 +222,14 @@ namespace Necron
             if(h.Tell>0) return Cue.None;
             bool slam=h.Pattern==Pattern.Smash;
             h.Next=slam && h.Kind!=Kind.Hound?Pattern.Toll:Pattern.Smash;
-            h.Rest=caster?1.48f:rules.recovery;
+            h.Rest=h.Furious?.48f:caster?1.48f:rules.recovery;
+            if(h.Boss)
+            {
+                h.Beat++;
+                if(h.Furious && h.Pattern==Pattern.Toll)
+                    for(int i=-1;i<=1;i+=2)
+                        Launch(h.At,(Vector2)(Quaternion.Euler(0,0,i*19)*h.Aim),16,true,false,Element.Fire);
+            }
             if(caster)
             {
                 Launch(h.At,h.Aim,h.Harm,true,false,Element.Fire);

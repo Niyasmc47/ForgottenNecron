@@ -36,7 +36,7 @@ namespace Necron.Tests
                     Assert.IsFalse(a.Cross());
                     if(i==4) break;
                     b.Resolve(Outcome.Cleared);
-                    a.Unlock(); b.Unlock();
+                    Assert.IsTrue(a.Choose(0)); b.Choose(0); Assert.IsFalse(a.Choose(1));
                     Assert.IsTrue(a.Cross() && b.Cross());
                 }
                 Assert.AreEqual(Gate.Won,a.State);

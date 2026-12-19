@@ -18,7 +18,7 @@ namespace Necron
         public Vector2 Contact { get; private set; }
         public float Period(int cut)=>Loadout?.Period(cut)??rules.Period(cut);
         public float Lead(int cut)=>Loadout==null?rules.Lead(cut):Period(cut)*(Loadout.Ranged?.38f:cut==3?.30f:.22f);
-        float Reach=>Loadout?.Gear.Reach??rules.reach;
+        float Reach=>Loadout==null?rules.reach:Loadout.Gear.Reach+(Loadout.Ranged?0:.5f*Loadout.Echo);
         Vector2 Walk(Vector2 v)=>Room?.Walk(v,rules.radius)??Vector2.ClampMagnitude(v,rules.radius);
 
         public Duel(DuelRules settings,Chamber room,Kit kit,int seed,int hp)
@@ -54,6 +54,7 @@ namespace Necron
             if(h.Dead) return;
             if(Loadout!=null && rng.NextDouble()<Loadout.Crit)
                 power=Mathf.RoundToInt(power*Loadout.Multiplier);
+            power+=(Loadout?.Ember??0)*(h.Slow>0?10:5);
             h.HP=Mathf.Max(0,h.HP-power);
             h.Flash=.09f; Contact=h.At;
             if(frost) h.Slow=2;
@@ -66,6 +67,9 @@ namespace Necron
             if(Loadout!=null && Loadout.Ranged)
             {
                 Launch(Player,cutDirection,Loadout.Power,false,Loadout.Gear.Style==Style.Bolt,Loadout.Gear.Element);
+                for(int i=0;i<Loadout.Echo;i++)
+                    Launch(Player,(Vector2)(Quaternion.Euler(0,0,i==0?8:-8)*cutDirection),
+                        Loadout.Power/2,false,false,Loadout.Gear.Element);
                 return Cue.Fire;
             }
             bool heavy=Loadout?.Gear.Style==Style.Maul;
@@ -98,7 +102,8 @@ namespace Necron
         Cue Cast()
         {
             if(Loadout==null || Ability>0 || Dash>0 || Guard>0) return Cue.None;
-            Ability=Loadout.Job.Delay;
+            Ability=Loadout.Job.Delay/(1+.15f*Loadout.Well);
+            Health=Mathf.Min(Loadout.Life,Health+Loadout.Well*10);
             Pulse=Player;
             var job=Loadout.Gear.Owner;
             if(job==Role.Ranger)

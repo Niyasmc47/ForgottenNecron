@@ -11,6 +11,9 @@ namespace Necron
         public int HP;
         public float Tell, Rest, Daze, Slow, Flash;
         public Pattern Pattern, Next;
+        public bool Boss=>Kind==Kind.Regent;
+        public bool Furious=>Boss && HP*2<=Max;
+        public int Beat;
         public bool Dead=>HP<=0;
         public Hostile(Spawn spawn,DuelRules rules,bool original)
         {
@@ -18,6 +21,7 @@ namespace Necron
             At=spawn.At;
             (Max,Harm,Speed)=Kind switch
             {
+                Kind.Regent=>(465,29,3.55f),
                 Kind.Hound=>(64,14,4.45f),
                 Kind.Seer=>(74,17,2.6f),
                 Kind.Sentinel=>(190,24,2.9f),

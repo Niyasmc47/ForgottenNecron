@@ -9,6 +9,38 @@ namespace Necron.Tests
         [SetUp] public void Setup()=>rules=ScriptableObject.CreateInstance<DuelRules>();
         [TearDown] public void Dispose()=>Object.DestroyImmediate(rules);
 
+        [Test] public void PowersStackAndReset()
+        {
+            var r=new Route(12);
+            for(int i=0;i<4;i++)
+            {
+                r.Resolve(Outcome.Cleared);
+                Assert.IsFalse(r.Choose(-1));
+                Assert.AreEqual(3,new System.Collections.Generic.HashSet<Gift>(r.Choices).Count);
+                var chosen=r.Choices[1];
+                int before=r.Gifts.Rank(chosen);
+                Assert.IsTrue(r.Choose(1));
+                Assert.AreEqual(before+1,r.Gifts.Rank(chosen));
+                Assert.LessOrEqual(before+1,2);
+                Assert.AreEqual(0,new Route(12).Gifts.Rank(chosen));
+                r.Cross();
+            }
+        }
+        [Test] public void RegentEnragesWithForkedToll()
+        {
+            var room=new Chamber("trial",new(0,-4),true,new Spawn[]{new(Kind.Regent,0,3)});
+            var d=new Duel(rules,room,new Kit(3),7,100);
+            var h=d.Mob[0];
+            Assert.IsFalse(h.Furious);
+            d.Step(.01f,Vector2.up,Vector2.up,false,false,false);
+            Assert.AreEqual(Pattern.Eclipse,h.Pattern);
+            h.HP=h.Max/2;
+            Assert.IsTrue(h.Furious);
+            for(int i=0;i<260;i++) d.Step(.01f,Vector2.zero,Vector2.up,false,false,false);
+            Assert.GreaterOrEqual(h.Beat,2);
+            Assert.IsTrue(d.Shots[0].Enemy && d.Shots[1].Enemy);
+        }
+
         [TestCase(0)][TestCase(1)][TestCase(2)][TestCase(3)][TestCase(4)][TestCase(5)]
         public void ClearMixedWave(int gear)
         {

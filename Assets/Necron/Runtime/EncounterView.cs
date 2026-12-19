@@ -70,6 +70,9 @@ namespace Necron
             f.Tone=k?.Gear.Owner switch {
                 Role.Assassin=>new Color(2,.45f,.56f),Role.Engineer=>new Color(2,1.36f,.48f),
                 Role.Necromancer=>new Color(.36f,2,.53f),Role.Arcanist=>new Color(1.5f,.67f,2),_=>Color.white};
+            f.blade.localScale=k?.Gear.Style switch {
+                Style.Greatsword=>new Vector3(1.8f,1.34f,1.4f),Style.Wand=>Vector3.one*.67f,
+                Style.Mortar=>Vector3.one*1.48f,Style.Longbow=>Vector3.one*1.28f,_=>Vector3.one};
             f.Style=(Style)id;
             f.blade.GetComponent<MeshFilter>().sharedMesh=id==0?blade:v.relics[id-1];
             f.helm.GetComponent<MeshFilter>().sharedMesh=id<3?helm:v.relics[id==5?7:6];

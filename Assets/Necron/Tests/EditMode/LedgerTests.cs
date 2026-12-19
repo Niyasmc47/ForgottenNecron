@@ -45,11 +45,24 @@ namespace Necron.Tests
             }
             finally { Object.DestroyImmediate(rules); }
         }
+        [Test] public void EquipmentUsesOneSlotPerType()
+        {
+            var b=new Ledger{coins=100,ore=4};
+            Assert.IsTrue(b.Wear(0));
+            Assert.AreEqual(5,b.Stats(0).Armor);
+            Assert.IsFalse(b.Wear(4));
+            Assert.IsTrue(b.Improve(0,0));
+            Assert.IsFalse(b.Improve(0,0));
+            b.pieces[4]=0;
+            Assert.IsTrue(b.Wear(4));
+            Assert.AreEqual(4,b.Stats(0).Armor);
+            Assert.AreEqual(4,Journal.Recover("",Journal.Pack(b)).Worn(0));
+        }
         [Test] public void SaveRecovery()
         {
             var b=new Ledger{revision=4,coins=78,version=1,mastery=null,xp=new int[3],skills=new int[3],equipped=new[]{0,3,5},ranks=new[]{0,-1,-1,0,-1,0}};
             var old=Journal.Pack(b);
-            Assert.AreEqual(3,Journal.Recover(old,"{").version);
+            Assert.AreEqual(Ledger.Version,Journal.Recover(old,"{").version);
             b.version=2; b.mastery=new int[6]; b.revision++; b.coins=20;
             var current=Journal.Pack(b);
             Assert.AreEqual(20,Journal.Recover(current,old).coins);
@@ -96,7 +109,7 @@ namespace Necron.Tests
                 Assert.Greater(b.Level,1);
                 Assert.IsTrue(b.Upgrade(false,0));
                 Assert.IsTrue(b.Upgrade(true,0));
-                CollectionAssert.DoesNotContain(b.ranks,-1);
+                for(int id=0;id<9;id++) Assert.GreaterOrEqual(b.ranks[id],0);
                 Assert.AreEqual(1,Journal.Recover("",Journal.Pack(b)).wins);
             }
             finally { Object.DestroyImmediate(rules); }

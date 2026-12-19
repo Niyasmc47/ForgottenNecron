@@ -72,7 +72,10 @@ namespace Necron
         {
             if(h.Dead) return;
             if(Loadout!=null && (ambush>0 || rng.NextDouble()<Loadout.Crit))
+            {
                 power=Mathf.RoundToInt(power*Loadout.Multiplier);
+                Health=Mathf.Min(Loadout.Life,Health+Loadout.Drain);
+            }
             power+=(Loadout?.Ember??0)*(h.Slow>0?10:5);
             h.HP=Mathf.Max(0,h.HP-power);
             h.Flash=.09f; Contact=h.At;
@@ -90,14 +93,29 @@ namespace Necron
         {
             if(Loadout!=null && Loadout.Ranged)
             {
-                Launch(Player,cutDirection,Loadout.Power,false,Loadout.Gear.Style==Style.Bolt,Loadout.Gear.Element);
+                var style=Loadout.Gear.Style;
+                int shots=style==Style.Longbow?2:style is Style.Storm or Style.Needles?3:1;
+                if(style==Style.Grimoire && Health>2)
+                {
+                    Health-=2;
+                    companionTime=2.5f; companionPower=Loadout.Spell/2;
+                    Ally=Player;
+                }
+                for(int n=0;n<shots;n++)
+                {
+                    float angle=(n-(shots-1)*.5f)*(shots==2?4:12);
+                    Launch(Player,(Vector2)(Quaternion.Euler(0,0,angle)*cutDirection),Loadout.Power,false,
+                        style is Style.Bolt or Style.Longbow or Style.Coil,Loadout.Gear.Element);
+                }
                 for(int i=0;i<Loadout.Echo;i++)
                     Launch(Player,(Vector2)(Quaternion.Euler(0,0,i==0?8:-8)*cutDirection),
                         Loadout.Power/2,false,false,Loadout.Gear.Element);
                 return Cue.Fire;
             }
+            if(Loadout?.Gear.Style==Style.Greatsword && Cut==3)
+                Launch(Player,cutDirection,Loadout.Power,false,true,Element.Steel);
             bool heavy=Loadout?.Gear.Style==Style.Maul;
-            float arc=heavy?116:rules.halfArc*(Cut==3?.60f:Cut==2?.85f:1);
+            float arc=Loadout?.Gear.Style==Style.Axe?180:heavy?116:rules.halfArc*(Cut==3?.60f:Cut==2?.85f:1);
             Cue result=Cue.None;
             foreach(var h in Mob)
             {
@@ -170,6 +188,7 @@ namespace Necron
         {
             if(immune || grace>0) return Cue.None;
             Health=Mathf.Max(0,Health-Mathf.Max(1,power-(Loadout?.Armor??0)));
+            if(Loadout?.Chill==true) foreach(var h in Mob) h.Slow=1.7f;
             grace=.47f;
             return Cue.Hurt;
         }
@@ -203,9 +222,13 @@ namespace Necron
                     int power=shot.Power;
                     if(Loadout.Gear.Style==Style.Bow && shot.Distance>4) power=Mathf.RoundToInt(power*1.4f);
                     Damage(h,power,0,shot.Element==Element.Frost);
+                    if(Loadout.Gear.Style is Style.Wand or Style.Coil)
+                        foreach(var other in Mob)
+                            if(other!=h && !other.Dead && Vector2.Distance(other.At,h.At)<5)
+                            { Damage(other,power/2); break; }
                     if(shot.Element==Element.Fire)
                         foreach(var other in Mob)
-                            if(other!=h && Vector2.Distance(other.At,h.At)<2) Damage(other,power/2);
+                            if(other!=h && Vector2.Distance(other.At,h.At)<(Loadout.Gear.Style==Style.Mortar?3.5f:2)) Damage(other,power/2);
                     result|=Cue.Hit;
                     if(!shot.Pierce) { shot.Left=0; break; }
                 }

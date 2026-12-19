@@ -4,7 +4,7 @@ namespace Necron
 {
     public enum Role { Vanguard, Ranger, Arcanist, Assassin, Necromancer, Engineer }
     public enum Grade { Common, Uncommon, Rare, Epic, Legendary, Mythic }
-    public enum Style { Sword, Maul, Knives, Bow, Bolt, Staff, Fangs, Scepter, Rifle }
+    public enum Style { Sword, Maul, Knives, Bow, Bolt, Staff, Fangs, Scepter, Rifle, Greatsword, Longbow, Wand, Storm, Axe, Needles, Grimoire, Mortar, Coil }
     public enum Element { Steel, Frost, Fire, Shock, Poison, Shadow }
 
     // Immutable catalog data has no per-session state.
@@ -56,7 +56,16 @@ namespace Necron
             new(Style.Staff,Role.Arcanist,Grade.Uncommon,"Cinder reed","Fire blooms in a 2 m radius.",29,.61f,11,.1f,Element.Fire),
             new(Style.Fangs,Role.Assassin,Grade.Common,"Thorn pair","Dash for guaranteed critical cuts.",13,.285f,2.24f,.25f,Element.Poison),
             new(Style.Scepter,Role.Necromancer,Grade.Common,"Bone key","Kills empower the next summon.",24,.49f,14,.09f,Element.Shadow),
-            new(Style.Rifle,Role.Engineer,Grade.Common,"Rivet gun","Contact cools the turret skill.",14,.31f,14,.06f,Element.Shock)
+            new(Style.Rifle,Role.Engineer,Grade.Common,"Rivet gun","Contact cools the turret skill.",14,.31f,14,.06f,Element.Shock),
+            new(Style.Greatsword,Role.Vanguard,Grade.Epic,"Sun edge","Finisher fires a piercing wave.",27,.62f,3.4f,.12f),
+            new(Style.Longbow,Role.Ranger,Grade.Legendary,"North wind","Twin angled piercing arrows.",19,.57f,18,.14f,Element.Frost),
+            new(Style.Wand,Role.Arcanist,Grade.Rare,"Spark","Rapid chain bolts.",15,.33f,13,.08f,Element.Shock),
+            new(Style.Storm,Role.Arcanist,Grade.Mythic,"Starfall","Wide three-way fire bursts.",23,.76f,15,.12f,Element.Fire),
+            new(Style.Axe,Role.Assassin,Grade.Epic,"Half moon","Circular sweep. Slower than knives.",21,.46f,2.7f,.2f),
+            new(Style.Needles,Role.Assassin,Grade.Uncommon,"Adder","Throw a fan of poisoned needles.",10,.38f,9,.21f,Element.Poison),
+            new(Style.Grimoire,Role.Necromancer,Grade.Legendary,"Last page","Sacrifice 2 HP to empower a spirit.",33,.66f,14,.08f,Element.Shadow),
+            new(Style.Mortar,Role.Engineer,Grade.Epic,"Kiln","Heavy explosive shells. 3.5 m blast.",39,.92f,16,.06f,Element.Fire),
+            new(Style.Coil,Role.Engineer,Grade.Mythic,"Arc loom","Piercing plasma. Hits jump to a neighbor.",22,.52f,16,.1f,Element.Shock)
         };
     }
 
@@ -64,6 +73,9 @@ namespace Necron
     {
         public Weapon Gear { get; }
         public Calling Job => Calling.All[(int)Gear.Owner];
+        public int Drain;
+        public bool Chill;
+        public float DashRate=1;
         public int SkillRank, RoomNumber;
         public int Life, Armor, Power, Spell, Echo, Ember, Well;
         public float Speed, Haste=1, Crit, Multiplier=1.65f;
@@ -76,7 +88,8 @@ namespace Necron
         }
         public int PowerAt(int rank,int level,int kills)=>Mathf.RoundToInt(Gear.Damage*(1+(level-1)*.035f+Mathf.Max(0,rank)*.13f+Mathf.Min(5,kills/10)*.04f));
         public float Area=>3.75f+.2f*SkillRank;
-        public int Model=>Gear.Style switch {Style.Fangs=>2,Style.Scepter=>5,Style.Rifle=>4,_=>(int)Gear.Style};
+        public int Model=>Gear.Style switch {Style.Fangs=>2,Style.Scepter or Style.Wand or Style.Storm or Style.Grimoire=>5,
+            Style.Rifle or Style.Mortar or Style.Coil=>4,Style.Axe=>1,Style.Needles or Style.Longbow=>3,Style.Greatsword=>0,_=>(int)Gear.Style};
         public bool Ranged => Model>=3;
         public float Period(int n)=>Gear.Period*(Ranged?1:n==3?1.9f:n==2?1.15f:1)/Haste;
         public int Strike(int n)=>Mathf.RoundToInt(Power*(Ranged?1:n==3?2:n==2?1.235f:1));

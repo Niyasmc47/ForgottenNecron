@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Necron
 {
-    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit }
+    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor }
     public sealed class Campaign
     {
         readonly Vault vault;
@@ -14,7 +14,7 @@ namespace Necron
         public Expedition Run { get; private set; }
         public int Selected { get; private set; }
         public bool Exploring=>Run!=null && !Run.Challenge && (Run.Route.State is Gate.Open or Gate.Won);
-        public int Shelf=>Book.hero<3?0:3;
+        public int Shelf { get; private set; }
         public bool Skill { get; private set; }
         int expected;
         public string Notice { get; private set; }="";
@@ -110,11 +110,12 @@ namespace Necron
                             break;
                         case 1:
                             Selected=Book.Held<0?Calling.All[Book.hero].First:Book.Held;
-                            Go(Page.Bag);
+                            Shelf=Selected/6*6; Go(Page.Bag);
                             break;
                         case 2: if(Book.Held>=0) Forge(false); else Go(Page.Lodge,"Equip a weapon first"); break;
                         case 3: Forge(true); break;
                         case 4: Go(Page.Roles); break;
+                        case 5: Selected=0; Go(Page.Armor); break;
                     }
                     break;
                 case Page.Bag:
@@ -126,6 +127,17 @@ namespace Necron
                         Go(Page.Bag,ok?"Loadout saved":"Requires ownership and a compatible class");
                     }
                     if(n==7) Go(Page.Lodge);
+                    if(n==8) { Shelf=(Shelf+6)%18; Selected=Shelf; Go(Page.Bag); }
+                    break;
+                case Page.Armor:
+                    if(n<8) { Selected=n; Go(Page.Armor); }
+                    if(n==8) { bool ok=Book.Wear(Selected); Save(); Go(Page.Armor,ok?"Equipment saved":"Item locked"); }
+                    if(n==9)
+                    {
+                        bool ok=Book.Improve(Selected,Book.pieces[Selected]);
+                        Save(); Go(Page.Armor,ok?"Item upgraded":"Check materials, ownership and rank cap");
+                    }
+                    if(n==10) Go(Page.Lodge);
                     break;
                 case Page.Forge:
                     if(n==1) { Go(Page.Lodge); break; }
@@ -156,6 +168,7 @@ namespace Necron
             {
                 if(Screen==Page.Fight) Pause();
                 else if(Screen==Page.Pause) Pick(0);
+                else if(Screen==Page.Armor) Pick(10);
                 else if(Screen==Page.Bag) Pick(7);
                 else if(Screen==Page.Forge || Screen==Page.Quit) Pick(1);
                 return true;

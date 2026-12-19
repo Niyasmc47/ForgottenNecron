@@ -31,12 +31,14 @@ namespace Necron
                     if(book.mastery==null || book.mastery.Length==0) book.mastery=new int[6];
                     book.version=2;
                 }
-                if(book.version==2)
+                if(book.version==2 || book.version==3)
                 {
-                    if((uint)book.hero>=3 || book.xp?.Length!=3 || book.skills?.Length!=3 ||
-                        book.equipped?.Length!=3 || book.ranks?.Length!=6 || book.mastery?.Length!=6) return null;
+                    int roles=book.version==2?3:6, count=book.version==2?6:9;
+                    if((uint)book.hero>=roles || book.xp?.Length!=roles || book.skills?.Length!=roles ||
+                        book.equipped?.Length!=roles || book.ranks?.Length!=count || book.mastery?.Length!=count) return null;
                     var fresh=new Ledger();
                     int[] Extend(int[] old,int[] target) { old.CopyTo(target,0); return target; }
+                    book.pieces=fresh.pieces; book.slots=fresh.slots;
                     book.xp=Extend(book.xp,fresh.xp);
                     book.skills=Extend(book.skills,fresh.skills);
                     book.equipped=Extend(book.equipped,fresh.equipped);

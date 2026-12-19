@@ -122,9 +122,9 @@ namespace Necron
                     title.text="Base";
                     string xp=b.Level==Ledger.MaxLevel?"MAX":$"{b.xp[b.hero]} / {Ledger.Threshold(b.Level+1)} XP";
                     details.text=$"{weapon}       /       {skill}       /       {xp}\n{job.Description}";
-                    Button("Dungeon Run",0,-3,440);
+                    Button("Dungeon Run",-206,-3,388);
                     Button("Inventory",-206,-80,388); Button("Forge weapon",206,-80,388);
-                    Button("Improve skill",-206,-150,388); Button("Change class",206,-150,388);
+                    Button("Improve skill",-206,-150,388); Button("Change class",206,-150,388); Button("Armor and accessories",206,-3,388);
                     break;
                 case Page.Bag:
                     title.text="Inventory";
@@ -133,7 +133,22 @@ namespace Necron
                         "\nEquipped   "+weapon+(b.Held<0?"":"   /   "+b.Stats(b.Held).Power+" power");
                     for(int i=0;i<6;i++)
                         Button((c.Shelf+i==c.Selected?"> ":"")+Item(b,c.Shelf+i),(i%3-1)*302,1-i/3*66,292);
-                    Button(c.Selected==b.Held?"Unequip":"Equip",-172,-152,325); Button("Return",172,-152,325);
+                    Button(c.Selected==b.Held?"Unequip":"Equip",-300,-152); Button("Return",0,-152);
+                    Button($"Next page   {c.Shelf/6+1} / 3",300,-152);
+                    break;
+                case Page.Armor:
+                    title.text="Armor and accessories";
+                    int pick=c.Selected, worn=b.Worn(pick), next=b.pieces[pick]+1;
+                    var piece=Piece.All[pick];
+                    details.text=$"{piece.Slot}    /    {piece.Grade}    /    {piece.Effect}\nWorn    "+(worn<0?"None":Piece.All[worn].Name+"   +"+b.pieces[worn]);
+                    for(int i=0;i<8;i++)
+                    {
+                        var it=Piece.All[i];
+                        Button($"<color=#{Rarity[(int)it.Grade]}>{it.Name}</color>\n"+(b.pieces[i]<0?"Locked":(b.Worn(i)==i?"Worn  ":"")+"+"+b.pieces[i]),(i%4)*226-339,2-i/4*66,218);
+                    }
+                    Button(worn==pick?"Remove":"Equip",-300,-149);
+                    Button("Upgrade",0,-149); Button("Return",300,-149);
+                    if(note.text=="") note.text=next==0?"Find in treasure or combat":next>b.Limit(pick)?"Max rank":$"Upgrade cost   {20*next} coins   /   {next} ore";
                     break;
                 case Page.Forge:
                     int rank=b.Rank(c.Skill);

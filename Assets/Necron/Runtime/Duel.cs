@@ -82,7 +82,7 @@ namespace Necron
                 dodge=move!=Vector2.zero ? move.normalized : Facing;
                 if(Loadout?.Gear.Owner==Role.Assassin) ambush=.85f;
                 Dash=rules.dashDuration;
-                Cooldown=rules.dashCooldown;
+                Cooldown=rules.dashCooldown/(Loadout?.DashRate??1);
                 Guard=0;
                 CancelCut();
                 events|=Cue.Dash;

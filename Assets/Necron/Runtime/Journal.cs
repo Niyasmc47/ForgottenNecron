@@ -52,6 +52,13 @@ namespace Necron
                     var defaults=new Ledger();
                     book.path=defaults.path; book.runes=defaults.runes;
                     book.elements=defaults.elements; book.refinements=defaults.refinements;
+                    book.version=5;
+                }
+                if(book.version==5)
+                {
+                    book.cleared=book.wins>0?1:0;
+                    book.mode=book.shards=book.depth=book.trophies=book.attuned=0;
+                    book.compact=false;
                     book.version=Ledger.Version;
                 }
                 return book.Valid()?book:null;

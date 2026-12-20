@@ -58,7 +58,7 @@ namespace Necron
 
     public sealed class Route
     {
-        public readonly int Seed;
+        public readonly int Seed,Tier;
         public readonly Blessings Gifts=new();
         public Gift[] Choices { get; private set; }
         readonly Chamber[] rooms;
@@ -71,7 +71,7 @@ namespace Necron
         public bool Final => Index==rooms.Length-1;
         public Route(int seed,bool deep=false,int tier=0)
         {
-            Seed=seed; Map=new Depths(seed,tier);
+            Tier=tier; Seed=seed; Map=new Depths(seed,tier);
             var rng=new System.Random(seed);
             float Side()=>rng.Next(2)==0?-1:1;
             float s=Side(), t=Side();
@@ -90,6 +90,11 @@ namespace Necron
             }
             for(int i=0;i<rooms.Length;i++)
             {
+                if(tier>=2 && i<4)
+                {
+                    rooms[i]=new Chamber(Strata.Names[tier]+"   "+(i+1),Vector2.zero,tier!=3,
+                        new Spawn[]{new(Strata.Packs[tier,i],-2,3),new(Strata.Support[tier,i],5,-3)},new(-4,-3),new(3,3));
+                }
                 var rect=Map.Rooms[i];
                 rooms[i]=rooms[i].Place(rect,new Vector2(rect.xMin+1,i==0?0:Map.Paths[i-1].center.y));
             }

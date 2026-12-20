@@ -105,7 +105,7 @@ namespace Necron
                 int rank=campaign.Run.Route.Gifts.Rank((Gift)i);
                 if(rank>0) powers+=$"{(Gift)i} +{rank}   ";
             }
-            activePowers.text=powers==""?"No powers yet":powers;
+            activePowers.text="F"+(campaign.Run.Floor+1)+"    "+(powers==""?Strata.Names[campaign.Run.Floor]:powers);
         }
         public void Timers(Duel d)
         {

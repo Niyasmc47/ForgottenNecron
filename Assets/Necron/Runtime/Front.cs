@@ -30,10 +30,20 @@ namespace Necron
                     }
                     break;
                 case Page.Dungeons:
-                    Header(c,"Choose dungeon");
-                    Action("Bell Vault",3,-268,0,470,122,"Standard encounters");
-                    Action(b.wins>0?"Night Vault":"Win once to unlock Night Vault",29,268,0,470,122);
-                    Action("Return",20,0,-193);
+                    Header(c,"Dungeon run");
+                    Say("Select a floor     •     Walk east through each open gate",-575,208,1100,19,Dim);
+                    for(int i=0;i<5;i++)
+                    {
+                        int x=-472+236*i;
+                        bool open=b.CanVisit(i);
+                        Button(x,32,220,252);
+                        Art(open?3:19,x,102,62,open?Gold:Dim);
+                        Say((i+1)+"   "+Strata.Names[i],x,34,210,20,Light,36,true);
+                        Say(Strata.Clues[i],x,-6,206,17,Dim,38,true);
+                        Say($"Level {1+2*i}    Weapon +{i}",x,-56,211,16,open?Mint:Dim,36,true);
+                        tips[i]=open?"Recommended levels are optional. T treasure, ! challenge, B boss.":"Clear the previous floor to unlock.";
+                    }
+                    Action("Return",20,-455,-190);
                     break;
                 case Page.Pause:
                     Header(c,run==null?"Settings":"Paused");

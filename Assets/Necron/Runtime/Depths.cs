@@ -106,13 +106,15 @@ namespace Necron
         readonly Transform[] sideGates=new Transform[3];
         readonly Transform[] lids=new Transform[3];
         readonly Depths plan;
+        readonly int tier;
         readonly System.Random rand=new(321);
         void Face(Vector3 a,Vector3 b,Vector3 c,Vector3 d,int rgb)
         {
             int i=vertices.Count;
             vertices.AddRange(new[]{a,b,c,d});
+            if(rgb==0xffc35b) rgb=Strata.Trim[tier];
             Color col=new Color((rgb>>16)/255f,((rgb>>8)&255)/255f,(rgb&255)/255f).linear;
-            col.a=rgb==0xffc35b?1:0;
+            col.a=rgb==Strata.Trim[tier]?1:0;
             for(int n=0;n<4;n++) colors.Add(col);
             indices.AddRange(new[]{i,i+1,i+2,i,i+2,i+3});
         }
@@ -159,9 +161,37 @@ namespace Necron
             }
         }
         readonly Vector2[] Directions={Vector2.left,Vector2.right,Vector2.up,Vector2.down};
+        void Landmark(float x,float z)
+        {
+            switch(tier)
+            {
+                case 1:
+                    for(int i=0;i<3;i++) Box(x,1.5f+i*.55f,z,1.5f-i*.3f,.15f,1.5f-i*.3f,0xffc35b);
+                    break;
+                case 2:
+                    Box(x,1,z,.42f,1.1f,.42f,0x448878);
+                    Box(x,2.1f,z,2.2f,.25f,2.2f,0xffc35b);
+                    Box(x,2.35f,z,1.55f,.62f,1.55f,0x8d4376);
+                    Box(x,2.97f,z,.75f,.22f,.75f,0xfa9187);
+                    break;
+                case 3:
+                    for(int j=0;j<4;j++) Box(x,1+j*.51f,z,1.3f,.45f,1.3f,0x40353b);
+                    Box(x,1,z,1,2,1,0xffc35b);
+                    Box(x,3,z,1.8f,.3f,1.8f,0xbf7645);
+                    break;
+                case 4:
+                    for(int j=-1;j<=1;j++)
+                    {
+                        float high=j==0?3:1.6f;
+                        Box(x+j*.7f,1,z,.54f,high,.54f,0x578cc1);
+                        Box(x+j*.7f,high+1,z,.41f,.6f,.41f,0xffc35b);
+                    }
+                    break;
+            }
+        }
         public Masonry(Material mat,Route layout)
         {
-            stone=mat; plan=layout.Map;
+            stone=mat; plan=layout.Map; tier=layout.Tier;
             for(int i=0;i<3;i++)
             {
                 foreach(var t in plan.Spurs[i].allPositionsWithin) Tile(t.x+.5f,t.y+.5f,0x474452);
@@ -205,7 +235,7 @@ namespace Necron
             {
                 var r=plan.Rooms[i];
                 foreach(var t in r.allPositionsWithin)
-                    if(plan.Floor(new Vector2(t.x+.5f,t.y+.5f))) Tile(t.x+.5f,t.y+.5f,i%2==0?0x46515e:0x535156);
+                    if(plan.Floor(new Vector2(t.x+.5f,t.y+.5f))) Tile(t.x+.5f,t.y+.5f,Strata.Floor[tier]+(i%2)*0x080808);
                 for(int k=0;k<4;k++)
                 {
                     int n=20+i*4;
@@ -230,6 +260,7 @@ namespace Necron
                     {
                         float px=r.center.x+s*(r.width*.5f-2-n*1.5f);
                         if(i<3 && plan.Wings[i].center.y>0 && Mathf.Abs(px-r.center.x)<3 || !plan.Floor(new Vector2(px,r.yMax-.5f))) continue;
+                        if(tier>0) { Landmark(px,r.yMax); continue; }
                         Box(px,1.12f,r.yMax,.73f,1.75f,.85f,0x635c6a);
                         Box(px,2.84f,r.yMax,.97f,.25f,1,0xb8814e);
                         Box(px,1.65f,r.yMax-.46f,.24f,.85f,.15f,0xffc35b);
@@ -237,6 +268,7 @@ namespace Necron
                 }
                 foreach(var post in layout.All[i].Pillars)
                 {
+                    if(tier>0) Landmark(post.x,post.y);
                     Box(post.x,0,post.y,1.26f,.66f,1.26f,0x31435c);
                     Box(post.x,.66f,post.y,1.32f,.09f,1.32f,0xdaa962);
                     Box(post.x,.75f,post.y,.5f,.34f,.5f,0xffc35b);

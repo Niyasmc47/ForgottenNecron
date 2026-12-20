@@ -5,7 +5,7 @@ namespace Necron
     [System.Serializable]
     public sealed partial class Ledger
     {
-        public const int Version=5, MaxLevel=30, SkillCap=5;
+        public const int Version=6, MaxLevel=30, SkillCap=5;
         public int version=Version, revision, coins, ore, wins, runs, hero;
         public int[] xp=new int[6], skills=new int[6], equipped={0,3,5,6,7,8};
         // -1 means undiscovered. Unique ownership by catalog ID.
@@ -82,6 +82,8 @@ namespace Necron
         }
         public bool Valid()
         {
+            if(cleared<0 || cleared>5 || mode<0 || mode>4 || depth<0 || depth>1000000 ||
+                shards<0 || shards>100000000 || trophies<0 || trophies>31 || attuned<0 || attuned>5) return false;
             if(!OutfitsValid() || version!=Version || revision<0 || revision>=int.MaxValue || (uint)hero>=6 ||
                 !Range(new[]{coins,ore,runs,wins},4,0) || wins>runs ||
                 !Range(xp,6,0) || !Range(skills,6,0,SkillCap) || !Range(equipped,6,-1,17) ||
@@ -112,12 +114,15 @@ namespace Necron
             (12,1,20,-1),(12,1,20,2),(12,1,20,4),(12,1,20,1),(77,6,100,-1)
         };
         public readonly bool Deep;
-        public Expedition(Ledger ledger,int seed,bool deep=false)
+        public readonly int Floor;
+        public Expedition(Ledger ledger,int seed,bool deep=false):this(ledger,seed,deep && ledger.wins>0?1:0) {}
+        public Expedition(Ledger ledger,int seed,int floor)
         {
-            Deep=deep && ledger.wins>0;
+            if(!ledger.CanVisit(floor)) throw new System.ArgumentOutOfRangeException(nameof(floor));
+            Floor=floor; Deep=floor>0;
             if(!ledger.Valid() || ledger.Held<0) throw new System.ArgumentException("Equip a weapon before entry");
             book=ledger; hero=book.hero; weapon=book.Held;
-            Route=new Route(seed,Deep);
+            Route=new Route(seed,Deep,Mathf.Min(4,floor));
             book.runs++;
             Carry=book.Stats(weapon).Life;
         }
@@ -151,8 +156,8 @@ namespace Necron
             int gold=kills*6+(clear?reward.coins:0);
             int ore=clear?reward.ore:0;
             int xp=kills*10+(clear?reward.xp:0);
-            if(Deep && clear) { ore++; gold+=12; xp+=10; }
-            if(Route.State==Gate.Won) book.wins++;
+            if(Deep && clear) { ore+=1+Floor/3; gold+=8+4*Floor; xp+=10*Floor; }
+            if(Route.State==Gate.Won) book.Victory(Floor);
             if(clear && reward.item>=0)
             {
                 int id=reward.item;

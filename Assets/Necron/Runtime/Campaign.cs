@@ -138,9 +138,9 @@ namespace Necron
                     break;
                 case Page.Records: Go(Page.Lodge); break;
                 case Page.Dungeons:
-                    if(n==2) { Go(Page.Lodge); break; }
-                    if(n==1 && Book.wins<1) { Go(Page.Dungeons,"Clear the Bell Vault first"); break; }
-                    Run=new Expedition(Book,System.Environment.TickCount,n==1);
+                    if(n==5) { Go(Page.Lodge); break; }
+                    if(!Book.CanVisit(n)) { Go(Page.Dungeons,"Clear the previous floor first"); break; }
+                    Run=new Expedition(Book,System.Environment.TickCount,n);
                     Save();
                     Enter();
                     break;

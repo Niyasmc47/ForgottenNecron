@@ -5,6 +5,25 @@ namespace Necron.Tests
 {
     public class LedgerTests
     {
+        [Test] public void TierUnlocksAndLegacyEquipment()
+        {
+            var b=new Ledger{version=5,hero=1,wins=1,runs=2,coins=85,ore=5};
+            b.xp[1]=300; b.path[1]=-2; b.runes[3]=1; b.pieces[4]=2; b.Wear(4);
+            b=Journal.Recover(Journal.Pack(b),"corrupt");
+            Assert.AreEqual(4,b.Worn(0));
+            Assert.AreEqual(-2,b.path[1]); Assert.AreEqual(1,b.runes[3]);
+            for(int i=1;i<5;i++)
+            {
+                Assert.IsTrue(b.CanVisit(i));
+                Assert.IsFalse(b.CanVisit(i+1));
+                var run=new Expedition(b,21,i);
+                Assert.AreEqual(i,run.Route.Tier);
+                b.Victory(i);
+                b=Journal.Recover("",Journal.Pack(b));
+            }
+            Assert.IsTrue(b.CanVisit(5));
+        }
+
         [Test] public void CheckSlotsAndTransactions()
         {
             var b=new Ledger();

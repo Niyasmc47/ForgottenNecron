@@ -29,3 +29,55 @@ F verified at b8ce86b. G introduces boss equipment. Each victory awards the matc
 The bosses reuse the original rig with different head pieces, weapons, silhouettes, ability effects and pitched cues. Existing weapon drops convert to ore. Endless opens after Prism Keep, rotates the last four floors, saves one depth per completed run and adds pressure through 30 depth increments. Depth is a local cumulative record. Defeat costs the unfinished attempt. Choose mode with 7 and Endless with 8.
 
 71 EditMode and two PlayMode tests passed. WalkTier uses an upgraded level 15 Ranger with +8 Willow, a speed rune, rank 5 skill, a completed branch and armor. It completes each tier paired with the corresponding mode and a separate Endless attempt. BossPatternsSurvivePhaseChange uses a high-health test target to observe attack sequences. Local boss captures use an isolated equipped campaign. These fixtures do not establish balance for every build.
+
+G verified at 06ee6b6. H moves the map to the left during fights because the original position obscured enemies on entry. Use Settings to switch between standard and compact size. Early development builds had a missing menu method while splitting the interface and a type error in the new enemy resistance table. Both were fixed before release compilation. The first passive boss test never initiated combat. The corrected test supplies an attack to start the encounter.
+
+The prior Play Mode exception occurred after hot recompilation removed nonserialized session state. The Editor now emits one explicit error and disables the affected controller if the match is missing. Exit and restart Play Mode to restore settled rewards. The guard prevents repeated frame exceptions and cannot reconstruct the lost run. Live reload recovery remains incomplete.
+
+The difficulty loot adjustment rolls twice and takes the higher roll with a probability of five percent per budget point capped at 80 percent. This preserves low-tier outcomes without making the highest rarity automatic. Campaign save keys and origin remain unchanged.
+
+## Integration results
+
+Pipeline build build_98ae28deee53 used only BellVault. Web release output in Builds/DepthWeb measured 12,762,207 bytes in 191.29 seconds with zero reported warnings or errors. Chrome repeated the four viewport checks and fullscreen test on that release. All four Base captures were inspected. The 16:10 screen kept 45 px letterboxing above and below a 1440 × 810 canvas. No UI clipping was seen.
+
+The browser migration harness copied a Phase 4 QA origin database into an isolated Chrome profile. Level 3 Ranger, 260 XP, eight mastery kills, one victory, 65 coins, four ore, Rime jack, Willow +1, Volley +1, two learned nodes, Brass guard, shock infusion, speed rune, audio levels and reduced effects carried forward. Forging Rime jack +1 changed power from 42 to 47 exactly as previewed. Chrome reloaded with 41 coins, three ore, the new weapon rank, compact map and Hard mode. The unlocked Night Vault first fight reached the draft. Save data is local to the browser and origin and carries no authority for competitive play.
+
+Linux target restoration reproduced the SRP Core LightmapIndirectIntegration MainRayGenShader buffer-limit error on OpenGLCore. Checked the installed path tracing includes and the two expanded output buffers. The Editor reported 16 compute inputs and zero lightmaps. No package shaders were patched. Indirect baking remains unverified. All 71 EditMode and two PlayMode tests passed again on Linux with no additional errors. Restored six generated settings files after matching pre-build snapshots to Git. Verified 157 unique asset GUIDs.
+
+A synthetic CPU stress check ran 1,000 fights in the third Prism Keep room on Expert, alternating Engineer and Necromancer with all four fusions applied simultaneously. The timer covered battle construction, stepping and counting. All cleared in 320.17 ms total. Of 220,955 simulation steps, 219,955 had companions, 203,455 projectiles, 109,291 armed traps and 160,955 poison pools. This exceeds the power budget of ordinary runs and excludes rendering.
+
+## Web test procedure
+
+Use the local server from [Handover](Handover.md), desktop Chrome and an already installed Playwright. Run one browser session at a time in the foreground. All QA storage is isolated under ignored Builds/Depth. Configure PLAYWRIGHT_PATH and CHROME_PATH for your workstation as needed.
+
+- `node Tools/QA/sizes.cjs` checks fullscreen and captures the Base at four sizes.
+- `QA_FIXTURE=profile-EXAMPLE node Tools/QA/depth.cjs --migrate` copies only the origin database from a prior QA fixture in Builds/Explore. Never point it at personal data.
+- `node Tools/QA/depth.cjs --record` records Ranger gameplay with game audio. The harness reads the minimap between fights to navigate. The first recording attempt missed the turn because the driver expected a green tile before discovery. The corrected driver reads the red tile.
+- `ROLE=5 node Tools/QA/depth.cjs` and `ROLE=6 node Tools/QA/depth.cjs` alternate timed combat and travel segments. The ten samples exclude screenshot and memory reads. They include draft screen time and can include the end screen. Review the PNGs to verify the rooms reached. The driver relies on timing, which varies with the machine and power choices.
+
+The final Ranger recording lasts 77.9 seconds and shows a treasure detour, backtracking, a Chilling Sentinel, the Hour Regent and a five-hall exit at 205 coins, 14 ore, one shard and 260 XP. The 11.2 second interface clip shows the migrated Ranger using the new menus. Both MP4s have H.264 picture and AAC game audio.
+
+## Measurement boundaries
+
+Chrome at 1280 × 720 reported ANGLE on the NVIDIA GeForce RTX 2050. The timing probe counts animation callback intervals with WebGL draws. The rate divides their count by total sampled time. The p95 range gives the lowest and highest segment percentiles. These are CPU submissions, so presented 60 FPS remains unverified. Memory readings sum VmRSS for the isolated Chrome renderer processes at screenshots, including shared pages, and separately query V8 heap usage through CDP. They exclude the GPU process and can miss transient peaks. The menu and recording sessions sampled V8 peaks of 13.75 and 13.60 MiB. The first combined profiling command stopped during the Engineer segment. It did not produce an Engineer sample.
+
+| Run | Intervals | Time | Rate | p95 range | Max | Over 50 ms | Renderer RSS | V8 used peak |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Necromancer | 8,044 | 62.613 s | 128.47 Hz | 7.1–18.9 ms | 34.6 ms | 0 | 552.2–594.1 MiB | 16.21 MiB |
+| Engineer | 4,262 | 67.054 s | 63.56 Hz | 7.1–22.7 ms | 52.4 ms | 1 | 553.3–591.4 MiB | 14.79 MiB |
+
+Both fresh profiles reached Dungeon cleared. The Engineer had a single long interval during the first transition. The Necromancer run had short 7 ms median intervals in every segment. Scheduling varied substantially between sessions. The input driver logged no browser exceptions or console errors in the completed runs. Launch to the settled title in the fresh recorded and profiled sessions took 4.05–4.30 seconds including browser launch and an intentional 2.3 second settle.
+
+## Fixed-loadout challenge check
+
+An Editor simulation tested the Glass Oracle with its Reaper across 30 seeds per mode (2050–2079) and two policies at a 10 ms step. Both used a Ranger with Willow, 39 weapon power, 162 HP, seven defense, 90 skill power and the nine-arrow specialization. Both approached to eight metres and held attack. The active policy also cast when available, guarded slams and dashed laterally in the last 150 ms of the focused enemy’s windup.
+
+| Mode | Attack and approach wins | Active wins |
+|---|---:|---:|
+| Normal | 30 | 30 |
+| Hard | 30 | 30 |
+| Expert | 27 | 30 |
+| Nightmare | 0 | 30 |
+| Abyss | 0 | 28 |
+
+The comparison shows a benefit from active skills and defense on the upper modes with this one loadout. It does not isolate individual actions or measure human reaction time. Review the Nightmare jump and overlapping telegraphs in player trials. Chrome coverage includes three full Normal Bell Vault runs and the opening of Hard Night Vault. Higher floors and modes were tested with Unity simulation. Native builds were outside this pass.

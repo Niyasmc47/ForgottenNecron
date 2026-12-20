@@ -70,7 +70,10 @@ namespace Necron
         public static string Award(Ledger b,int seed,bool boss,int budget=0)
         {
             var random=new System.Random(seed);
-            var rarity=Roll(Mathf.Min(99,random.Next(100)+Mathf.Min(25,budget*2)),boss);
+            int roll=random.Next(100);
+            if(budget>0 && random.Next(100)<Mathf.Min(80,budget*5))
+                roll=Mathf.Max(roll,random.Next(100));
+            var rarity=Roll(roll,boss);
             int selected=-1,count=0;
             for(int i=0;i<Weapon.All.Length;i++)
                 if(b.ranks[i]<0 && Weapon.All[i].Grade==rarity && random.Next(++count)==0) selected=i;

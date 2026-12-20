@@ -88,7 +88,7 @@ namespace Necron
             Plate(0,312,1280,96,"0F1929");
             Plate(0,264,1280,2,"655138");
             Art(29,-577,312,46);
-            Say("<b>"+name+"</b>",-532,314,385,31,Light,50);
+            Say("<b>"+name+"</b>",-532,314,245,31,Light,50);
             Resource(10,"SHARDS",b.shards.ToString(),-275,"D59BFA");
             Resource(0,"COINS",b.coins.ToString(),-115,Gold);
             Resource(1,"ORE",b.ore.ToString(),55,"8DD6FF");

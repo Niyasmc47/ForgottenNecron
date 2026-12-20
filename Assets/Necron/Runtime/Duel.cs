@@ -263,7 +263,7 @@ namespace Necron
             if(h.Boss) BossAction(h);
             if(caster)
             {
-                Launch(h.At,h.Aim,h.Harm,true,false,Element.Fire);
+                Launch(h.At,h.Aim,h.Harm,true,false,h.Elite==Trait.Chilling?Element.Frost:Element.Fire);
                 return Cue.Toll;
             }
             Cue result=slam?Cue.Smash:Cue.Toll;

@@ -110,11 +110,21 @@ namespace Necron
 
         void Update()
         {
+            #if UNITY_EDITOR
+            // A domain reload during Play Mode loses the nonserialized campaign.
+            // Do not process the scene with partially restored objects or write a save.
+            if(Match==null)
+            {
+                Debug.LogError("Bell Vault lost its runtime session after a script reload. Exit Play Mode and press Play again to reopen the last saved rewards.",this);
+                enabled=false;
+                return;
+            }
+            #endif
             var keys=Keyboard.current;
             var mouse=Mouse.current;
             if(keys==null) return;
             if(Match.Room==null && keys.vKey.wasPressedThisFrame) Study(!observatory.activeSelf);
-            if(Game!=null) chart.Draw(Game.Run,Game.Exploring?Game.Run.Route.Map.Position:Match.Player,Game.Screen==Page.Fight);
+            if(Game!=null) chart.Draw(Game.Run,Game.Exploring?Game.Run.Route.Map.Position:Match.Player,Game.Screen==Page.Fight,Game.Exploring,Game.Book.compact);
             if(Game!=null && Game.Tick(keys,mouse))
             {
                 return;

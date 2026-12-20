@@ -79,7 +79,8 @@ namespace Necron
                         Action(names[i]+"     "+UnityEngine.Mathf.RoundToInt(b.gains[i]*100)+"%     -",-1,x-60,y,375,68,"Decrease "+names[i]);
                         Action("+",-1,x+201,y,102,68,"Increase "+names[i]);
                     }
-                    if(run!=null) Say(run.Route.Gifts.Fusions(),0,-225,1140,17,Mint,56,true);
+                    Action(b.compact?"Map   Compact":"Map   Standard",11,-390,-229,328,55,"Toggle minimap size");
+                    if(run!=null) Say(run.Route.Gifts.Fusions(),172,-225,800,17,Mint,56,true);
                     break;
                 case Page.Draft:
                     Header(c,"Choose a power");

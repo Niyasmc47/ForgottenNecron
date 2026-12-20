@@ -28,7 +28,9 @@ namespace Necron.Tests
                 Assert.IsTrue(game.ClassOnly && game.ByGrade);
                 foreach(int weapon in game.Items) Assert.AreEqual(role,(int)Weapon.All[weapon].Owner);
                 game.Pick(7);
-                game.Pick(8); game.Pick(0);
+                game.Pick(8); game.Pick(12);
+                Assert.IsTrue(game.Book.compact);
+                game.Pick(0);
                 game.Pick(5); game.Pick(8); game.Pick(10);
                 Assert.AreEqual(0,game.Book.Worn(0));
                 game.Pick(1); game.Pick(6);

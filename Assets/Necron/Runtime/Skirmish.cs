@@ -256,7 +256,9 @@ namespace Necron
                 {
                     if((shot.At-Player).sqrMagnitude<.42f)
                     {
-                        result|=Guard>0?Cue.Counter:Hurt(shot.Power,immune);
+                        var hit=Guard>0?Cue.Counter:Hurt(shot.Power,immune);
+                        if(hit==Cue.Hurt && shot.Element==Element.Frost) ChillTime=1.1f;
+                        result|=hit;
                         shot.Left=0;
                     }
                     continue;

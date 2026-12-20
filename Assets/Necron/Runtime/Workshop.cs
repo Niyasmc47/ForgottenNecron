@@ -17,7 +17,13 @@ namespace Necron
             {
                 int x=-582+width/2+i%columns*width,y=92-i/columns*167;
                 int j=armor?i:c.Shelf+i;
-                if(!armor && j>=c.Items.Length) {Button(x,y,width-10,150);tips[i]="Empty slot"; continue;}
+                if(!armor && j>=c.Items.Length)
+                {
+                    Button(x,y,width-10,150);
+                    Say("Empty",x,y,168,16,Dim,38,true);
+                    tips[i]="No further weapons for this class";
+                    continue;
+                }
                 int id=armor?j:c.Items[j];
                 int level=armor?b.pieces[id]:b.ranks[id];
                 bool worn=(armor?b.Worn(id):b.Held)==id;

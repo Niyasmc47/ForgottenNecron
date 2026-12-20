@@ -53,10 +53,14 @@ namespace Necron
             caption.fontSize=14;
             root.gameObject.SetActive(false);
         }
-        public void Draw(Expedition run,Vector2 p,bool visible)
+        public void Draw(Expedition run,Vector2 p,bool visible,bool exploring,bool compact)
         {
             if(root.gameObject.activeSelf!=visible) root.gameObject.SetActive(visible);
             if(!visible) return;
+            var rectMap=(RectTransform)root;
+            rectMap.anchorMin=rectMap.anchorMax=new Vector2(exploring?1:0,1);
+            rectMap.anchoredPosition=exploring?new(-155,-153):new(187,-207);
+            rectMap.localScale=compact?Vector3.one*.8f:Vector3.one;
             var r=run.Route;
             marker.rectTransform.anchoredPosition=new Vector2((p.x/30-2)*47,10+p.y*1.48f);
             caption.text=run.Challenge?"Challenge Room":r.Map.Label(p,r);

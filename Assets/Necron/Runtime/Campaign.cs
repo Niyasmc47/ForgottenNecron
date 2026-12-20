@@ -204,7 +204,8 @@ namespace Necron
                     if(n==1) { Go(Run==null?Page.Title:Page.Quit); break; }
                     if(n==2) Mix.Mute();
                     if(n==3) { Book.reduced=!Book.reduced; vault.Detail(!Book.reduced); }
-                    if(n>=4) Mix.Adjust((n-4)/2,n%2==0?-.1f:.1f);
+                    if(n==12) Book.compact=!Book.compact;
+                    else if(n>=4) Mix.Adjust((n-4)/2,n%2==0?-.1f:.1f);
                     Save(); Go(Page.Pause);
                     break;
                 case Page.Quit:

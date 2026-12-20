@@ -67,10 +67,10 @@ namespace Necron
             }
             throw new System.InvalidOperationException();
         }
-        public static string Award(Ledger b,int seed,bool boss)
+        public static string Award(Ledger b,int seed,bool boss,int budget=0)
         {
             var random=new System.Random(seed);
-            var rarity=Roll(random.Next(100),boss);
+            var rarity=Roll(Mathf.Min(99,random.Next(100)+Mathf.Min(25,budget*2)),boss);
             int selected=-1,count=0;
             for(int i=0;i<Weapon.All.Length;i++)
                 if(b.ranks[i]<0 && Weapon.All[i].Grade==rarity && random.Next(++count)==0) selected=i;

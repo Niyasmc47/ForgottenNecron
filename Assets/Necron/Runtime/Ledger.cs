@@ -82,7 +82,7 @@ namespace Necron
         }
         public bool Valid()
         {
-            if(cleared<0 || cleared>5 || mode<0 || mode>4 || depth<0 || depth>1000000 ||
+            if(cleared<0 || cleared>5 || mode<0 || mode>OpenMode || depth<0 || depth>1000000 ||
                 shards<0 || shards>100000000 || trophies<0 || trophies>31 || attuned<0 || attuned>5) return false;
             if(!OutfitsValid() || version!=Version || revision<0 || revision>=int.MaxValue || (uint)hero>=6 ||
                 !Range(new[]{coins,ore,runs,wins},4,0) || wins>runs ||
@@ -122,7 +122,7 @@ namespace Necron
             Floor=floor; Deep=floor>0;
             if(!ledger.Valid() || ledger.Held<0) throw new System.ArgumentException("Equip a weapon before entry");
             book=ledger; hero=book.hero; weapon=book.Held;
-            Route=new Route(seed,Deep,Mathf.Min(4,floor));
+            Route=new Route(seed,Deep,Mathf.Min(4,floor),book.mode,floor==5?book.depth:0);
             book.runs++;
             Carry=book.Stats(weapon).Life;
         }
@@ -133,7 +133,7 @@ namespace Necron
             Route.Gifts.Apply(kit);
             kit.RoomNumber=Route.Index+1;
             var room=Route.Here;
-            if(Route.Index>0) room=new Chamber(room.Name,Route.Map.Position,room.Night,room.Wave,room.Pillars){Bounds=room.Bounds};
+            if(Route.Index>0) room=new Chamber(room.Name,Route.Map.Position,room.Night,room.Wave,room.Pillars){Bounds=room.Bounds,Threat=room.Threat,Elite=room.Elite};
             return Battle=new Duel(rules,room,kit,Route.Seed+Route.Index,Carry);
         }
         public bool Settle()
@@ -157,6 +157,12 @@ namespace Necron
             int ore=clear?reward.ore:0;
             int xp=kills*10+(clear?reward.xp:0);
             if(Deep && clear) { ore+=1+Floor/3; gold+=8+4*Floor; xp+=10*Floor; }
+            if(clear)
+            {
+                int level=Route.Threat.Mode;
+                gold+=level*7; xp+=level*6; ore+=level/2;
+                if(Battle.Room.Elite!=Trait.None) { gold+=12; ore++; }
+            }
             if(Route.State==Gate.Won) book.Victory(Floor);
             if(clear && reward.item>=0)
             {
@@ -181,7 +187,7 @@ namespace Necron
             if(clear && Route.Index>=1)
             {
                 int before=book.ore;
-                string item=Loot.Award(book,Route.Seed+Route.Index*321,Route.Final);
+                string item=Loot.Award(book,Route.Seed+Route.Index*321,Route.Final,Route.Threat.Points);
                 Ore+=book.ore-before;
                 if(item!="") Finds+=" + "+item;
             }
@@ -227,7 +233,7 @@ namespace Necron
                 var center=m.Wings[1].center;
                 float y=center.y+Mathf.Sign(center.y)*4;
                 var wave=new Spawn[]{new(Kind.Seer,34,y),new(Kind.Sentinel,26,y)};
-                var side=new Chamber("Challenge Room",m.Position,true,wave){Bounds=m.Wings[i]};
+                var side=new Chamber("Challenge Room",m.Position,true,wave){Bounds=m.Wings[i],Threat=Route.Threat,Elite=Route.Threat.Elite(3,0,Route.Seed)};
                 var kit=book.Stats(weapon);
                 Route.Gifts.Apply(kit);
                 kit.RoomNumber=Route.Index+1;

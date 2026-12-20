@@ -9,6 +9,39 @@ namespace Necron.Tests
         [SetUp] public void Setup()=>rules=ScriptableObject.CreateInstance<DuelRules>();
         [TearDown] public void Dispose()=>Object.DestroyImmediate(rules);
 
+        [Test] public void DangerAndModifiersScaleWithBudget()
+        {
+            float speed=0,harm=0;
+            for(int i=0;i<5;i++)
+            {
+                var route=new Route(27,false,0,i);
+                var room=route.All[3];
+                var d=new Duel(rules,room,new Kit(0),0,100);
+                var h=d.Mob[0];
+                Assert.Greater(h.Speed,speed);
+                Assert.Greater(h.Harm,harm);
+                Assert.AreNotEqual(Trait.None,h.Elite);
+                Assert.GreaterOrEqual(d.Duration(h),.54f);
+                speed=h.Speed; harm=h.Harm;
+            }
+            var shield=new Hostile(new Spawn(Kind.Bulwark,0,0),rules,false);
+            Assert.IsTrue(shield.Shielded);
+            shield.Tell=.1f;
+            Assert.IsFalse(shield.Shielded);
+        }
+
+        [Test] public void TrapArmsAndSlowsOnce()
+        {
+            var room=new Chamber("Device",Vector2.zero,false,new Spawn[]{new(Kind.Hound,6,0)});
+            var d=new Duel(rules,room,new Kit(8),42,100);
+            d.Step(.01f,Vector2.zero,Vector2.right,false,false,false,false,true);
+            Assert.Greater(d.TrapTime,0);
+            for(int i=0;i<95 && d.TrapTime>0;i++)
+                d.Step(.01f,Vector2.zero,Vector2.right,false,false,false);
+            Assert.Zero(d.TrapTime);
+            Assert.Greater(d.Mob[0].Slow,0);
+        }
+
         [Test] public void EveryFusionIsReachableAndBounded()
         {
             for(int i=0;i<Recipe.All.Length;i++)

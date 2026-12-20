@@ -44,6 +44,8 @@ namespace Necron
                         tips[i]=open?"Recommended levels are optional. T treasure, ! challenge, B boss.":"Clear the previous floor to unlock.";
                     }
                     Action("Return",20,-455,-190);
+                    Action("Mode    "+Threat.Labels[b.mode],16,-102,-190,362,55,"Cycle unlocked difficulties. Floor victories open harder modes.");
+                    Say($"+{7*b.mode} coins and +{6*b.mode} XP per hall",112,-190,460,17,Mint);
                     break;
                 case Page.Pause:
                     Header(c,run==null?"Settings":"Paused");

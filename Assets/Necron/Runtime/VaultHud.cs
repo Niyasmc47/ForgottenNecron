@@ -50,6 +50,7 @@ namespace Necron
                     foe=h.HP; prev=duel.Target;
                     Fill(foeLife,(float)foe/h.Max);
                     string name=h.Boss?(h.Furious?"REGENT II":"HOUR REGENT"):h.Kind.ToString();
+                    if(h.Elite!=Trait.None) name=h.Elite+" "+name;
                     enemy.text=$"{foe} / {h.Max}     {name}";
                 }
                 Fill(dash,1-duel.Cooldown/rules.dashCooldown);
@@ -60,7 +61,7 @@ namespace Necron
                     clock=seconds; automatic=auto;
                     mode.text=$"Hall {k.RoomNumber} of 5     "+(seconds==0?"READY":seconds+"s")+(auto?"     AUTO":"");
                 }
-                string warning="";
+                string warning=duel.ChillTime>0?"SLOWED":h.Shielded?"Shield up   Attack during windup":"";
                 foreach(var foeActor in duel.Mob)
                     if(foeActor.Tell>0) warning=foeActor.Pattern==Pattern.Eclipse?"ECLIPSE   /   MOVE":
                         foeActor.Pattern==Pattern.Smash?"SLAM   /   E GUARD":"TOLL   /   SIDESTEP";

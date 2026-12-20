@@ -6,6 +6,7 @@ namespace Necron
     {
         public int cleared,mode,depth,shards,trophies,attuned;
         public bool compact;
+        public int OpenMode=>Mathf.Min(4,OpenFloor);
         public int OpenFloor=>Mathf.Max(wins>0?1:0,cleared);
         public bool CanVisit(int floor)=>floor>=0 && floor<=OpenFloor && floor<=5;
         public void Victory(int floor)
@@ -25,14 +26,14 @@ namespace Necron
         public static readonly Kind[,] Packs={
             {Kind.Husk,Kind.Hound,Kind.Seer,Kind.Sentinel},
             {Kind.Sniper,Kind.Hound,Kind.Warden,Kind.Sentinel},
-            {Kind.Seer,Kind.Hound,Kind.Seer,Kind.Warden},
-            {Kind.Warden,Kind.Sentinel,Kind.Hound,Kind.Sniper},
-            {Kind.Sentinel,Kind.Warden,Kind.Sniper,Kind.Sentinel}};
+            {Kind.Seer,Kind.Reaper,Kind.Seer,Kind.Warden},
+            {Kind.Warden,Kind.Bulwark,Kind.Charger,Kind.Sniper},
+            {Kind.Bulwark,Kind.Warden,Kind.Sniper,Kind.Sentinel}};
         public static readonly Kind[,] Support={
             {Kind.Husk,Kind.Hound,Kind.Husk,Kind.Hound},
             {Kind.Hound,Kind.Hound,Kind.Seer,Kind.Hound},
-            {Kind.Hound,Kind.Seer,Kind.Sniper,Kind.Sentinel},
+            {Kind.Hound,Kind.Seer,Kind.Sniper,Kind.Bulwark},
             {Kind.Hound,Kind.Seer,Kind.Warden,Kind.Sentinel},
-            {Kind.Sniper,Kind.Hound,Kind.Seer,Kind.Warden}};
+            {Kind.Sniper,Kind.Reaper,Kind.Cantor,Kind.Warden}};
     }
 }

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Necron
 {
-    public enum Kind { Husk, Hound, Seer, Sentinel, Regent, Warden, Sniper }
+    public enum Kind { Husk, Hound, Seer, Sentinel, Regent, Warden, Sniper, Bulwark, Charger, Cantor, Reaper }
     public enum Gate { Sealed, Offering, Open, Lost, Won }
     public readonly struct Spawn
     {
@@ -19,6 +19,8 @@ namespace Necron
         public readonly Vector2[] Pillars;
         public readonly bool Night;
         public RectInt Bounds;
+        public Threat Threat;
+        public Trait Elite;
         public Chamber Place(RectInt bounds,Vector2 entry)
         {
             Vector2 center=bounds.center;
@@ -59,6 +61,7 @@ namespace Necron
     public sealed class Route
     {
         public readonly int Seed,Tier;
+        public readonly Threat Threat;
         public readonly Blessings Gifts=new();
         public Gift[] Choices { get; private set; }
         readonly Chamber[] rooms;
@@ -69,9 +72,9 @@ namespace Necron
         public Chamber Here => rooms[Index];
         public Gate State { get; private set; }
         public bool Final => Index==rooms.Length-1;
-        public Route(int seed,bool deep=false,int tier=0)
+        public Route(int seed,bool deep=false,int tier=0,int mode=0,int depth=0)
         {
-            Tier=tier; Seed=seed; Map=new Depths(seed,tier);
+            Threat=new Threat(tier,mode,depth); Tier=tier; Seed=seed; Map=new Depths(seed,tier);
             var rng=new System.Random(seed);
             float Side()=>rng.Next(2)==0?-1:1;
             float s=Side(), t=Side();
@@ -95,8 +98,16 @@ namespace Necron
                     rooms[i]=new Chamber(Strata.Names[tier]+"   "+(i+1),Vector2.zero,tier!=3,
                         new Spawn[]{new(Strata.Packs[tier,i],-2,3),new(Strata.Support[tier,i],5,-3)},new(-4,-3),new(3,3));
                 }
+                if(mode>0 && i==0)
+                    rooms[i]=new Chamber("Forward guard",Vector2.zero,true,new Spawn[]{
+                        new(mode>=3?Kind.Reaper:Kind.Charger,0,2),new(mode>=2?Kind.Sniper:Kind.Seer,5,-3)});
+                if(mode>=2 && i==1)
+                    rooms[i]=new Chamber("Stone oath",Vector2.zero,false,new Spawn[]{
+                        new(Kind.Bulwark,-2,1),new(Kind.Cantor,4,3)},new(-3,-3),new(3,-3));
                 var rect=Map.Rooms[i];
                 rooms[i]=rooms[i].Place(rect,new Vector2(rect.xMin+1,i==0?0:Map.Paths[i-1].center.y));
+                rooms[i].Threat=Threat;
+                rooms[i].Elite=Threat.Elite(i,0,seed);
             }
         }
 

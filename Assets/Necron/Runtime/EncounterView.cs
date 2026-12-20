@@ -9,7 +9,7 @@ namespace Necron
         readonly Figure[] actors;
         readonly Transform[][] signals;
         readonly Transform[] posts=new Transform[4], shots=new Transform[36];
-        readonly Transform crown, twin, pulse, companion, pool;
+        readonly Transform trap,crown, twin, pulse, companion, pool;
         readonly Mesh helm, blade, dart;
         readonly float[] falls=new float[2], flashes=new float[2];
         float cast;
@@ -53,6 +53,7 @@ namespace Necron
                 shots[i]=Copy(v.dashTrail);
                 shots[i].GetComponent<MeshFilter>().sharedMesh=dart;
             }
+            trap=Copy(v.ward); trap.localScale=Vector3.one*2;
             pool=Copy(v.danger);
             pool.localScale=Vector3.one*2.5f;
             pulse=Copy(v.ward);
@@ -91,10 +92,12 @@ namespace Necron
                 a.ResetPose();
                 var kind=d.Mob[i].Kind;
                 a.transform.localScale=Vector3.one*(kind switch {
-                    Kind.Hound=>.73f,Kind.Seer=>.92f,Kind.Sentinel=>1.25f,Kind.Regent=>1.52f,_=>1});
+                    Kind.Reaper=>.82f,Kind.Charger=>1.14f,Kind.Bulwark=>1.33f,Kind.Hound=>.73f,Kind.Seer=>.92f,Kind.Sentinel=>1.25f,Kind.Regent=>1.52f,_=>1});
                 a.blade.GetComponent<MeshFilter>().sharedMesh=kind==Kind.Seer?v.relics[4]:
                     kind==Kind.Hound?v.relics[1]:v.huskWeapon;
-                a.Tone=kind==Kind.Seer?new Color(.56f,1.28f,3):kind==Kind.Regent?new Color(2,1.3f,.65f):Color.white;
+                a.Tone=d.Mob[i].Elite!=Trait.None?new Color(2,1,.38f):
+                    kind==Kind.Cantor?new Color(.54f,2,.6f):kind==Kind.Reaper?new Color(2,.4f,.72f):
+                    kind==Kind.Bulwark?new Color(.69f,1.4f,1.5f):kind==Kind.Seer?new Color(.56f,1.28f,3):kind==Kind.Regent?new Color(2,1.3f,.65f):Color.white;
             }
             for(int i=0;i<posts.Length;i++)
             {
@@ -107,6 +110,8 @@ namespace Necron
 
         public void Draw(Duel d,float dt,Cue events)
         {
+            trap.gameObject.SetActive(d.TrapTime>0 && !d.Finished);
+            if(d.TrapTime>0) trap.position=W(d.Trap)+Vector3.up*.06f;
             pool.gameObject.SetActive(d.PoolTime>0 && !d.Finished);
             if(d.PoolTime>0) pool.position=W(d.Pool)+Vector3.up*.08f;
             companion.gameObject.SetActive(d.Summoned);

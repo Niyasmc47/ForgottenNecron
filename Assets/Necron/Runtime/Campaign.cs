@@ -139,6 +139,12 @@ namespace Necron
                 case Page.Records: Go(Page.Lodge); break;
                 case Page.Dungeons:
                     if(n==5) { Go(Page.Lodge); break; }
+                    if(n==6)
+                    {
+                        Book.mode=(Book.mode+1)%(Book.OpenMode+1);
+                        Save(); Go(Page.Dungeons,Book.OpenMode==0?"Win a run to unlock Hard":"Difficulty saved");
+                        break;
+                    }
                     if(!Book.CanVisit(n)) { Go(Page.Dungeons,"Clear the previous floor first"); break; }
                     Run=new Expedition(Book,System.Environment.TickCount,n);
                     Save();

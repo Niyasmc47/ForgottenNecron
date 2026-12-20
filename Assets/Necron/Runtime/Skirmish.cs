@@ -10,6 +10,9 @@ namespace Necron
         public readonly Missile[] Shots=new Missile[36];
         readonly System.Random rng;
         int target;
+        public float TrapTime { get; private set; }
+        public Vector2 Trap { get; private set; }
+        public float ChillTime { get; private set; }
         float grace, spacing, ambush, companionTime, companionWait;
         public Vector2 Ally { get; private set; }
         public bool Summoned=>companionTime>0 && !Finished;
@@ -18,6 +21,17 @@ namespace Necron
         Cue Support(float dt)
         {
             ambush-=dt;
+            if(TrapTime>0)
+            {
+                TrapTime-=dt;
+                foreach(var enemy in Mob)
+                    if(!enemy.Dead && (enemy.At-Trap).sqrMagnitude<4)
+                    {
+                        TrapTime=0;
+                        Damage(enemy,Loadout.Spell/2,.38f,true);
+                        break;
+                    }
+            }
             if(!Summoned) return Cue.None;
             companionTime-=dt; companionWait-=dt;
             bool hunter=Loadout.Hunter;
@@ -50,7 +64,7 @@ namespace Necron
             for(int i=0;i<Mob.Length;i++)
             {
                 var spawn=room==null?new Spawn(Kind.Husk,-Player.x,-Player.y):room.Wave[i];
-                Mob[i]=new Hostile(spawn,rules,room==null);
+                Mob[i]=new Hostile(spawn,rules,room==null,room?.Threat??default,i==0?room?.Elite??Trait.None:Trait.None);
             }
             Health=kit==null?rules.health:Mathf.Clamp(hp,1,kit.Life);
             Select();
@@ -91,6 +105,7 @@ namespace Necron
                 Health=Mathf.Min(Loadout.Life,Health+Loadout.Drain);
             }
             power+=(Loadout?.Ember??0)*(h.Slow>0?10:5);
+            if(h.Shielded) power=Mathf.Max(1,power*2/3);
             h.HP=Mathf.Max(0,h.HP-power);
             Combine(h);
             h.Flash=.09f; Contact=h.At;
@@ -178,6 +193,11 @@ namespace Necron
             }
             if(job is Role.Necromancer or Role.Engineer)
             {
+                if(job==Role.Engineer)
+                {
+                    Trap=Walk(Vector2.MoveTowards(Player,Foe,3));
+                    TrapTime=6;
+                }
                 companionTime=5+Loadout.SkillRank*.4f;
                 companionWait=.2f;
                 Ally=Walk(Player+Vector2.up);

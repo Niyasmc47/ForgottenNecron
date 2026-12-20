@@ -64,6 +64,7 @@ namespace Necron
             move=Vector2.ClampMagnitude(move,1);
             buffered=Mathf.Max(0,buffered-dt);
             chain=Mathf.Max(0,chain-dt);
+            ChillTime=Mathf.Max(0,ChillTime-dt);
             grace-=dt; spacing-=dt;
             Ability=Mathf.Max(0,Ability-dt);
             foreach(var h in Mob)
@@ -131,7 +132,7 @@ namespace Necron
             }
             else
             {
-                float speed=(Loadout?.Speed??rules.speed)*(Guard>0 ? .52f:1);
+                float speed=(Loadout?.Speed??rules.speed)*(Guard>0 ? .52f:1)*(ChillTime>0?.8f:1);
                 float rate=move==Vector2.zero ? rules.braking :
                     Vector2.Dot(velocity,move)<0 ? rules.reversing : rules.acceleration;
                 velocity=Vector2.MoveTowards(velocity,move*speed,dt*rate);
@@ -186,9 +187,9 @@ namespace Necron
                 Mathf.Abs(offset.x*h.Aim.y-offset.y*h.Aim.x)<=rules.tollWidth;
         }
         public float Radius(Hostile h)=>h.Pattern==Pattern.Eclipse?2.4f:h.Boss?3.2f:rules.enemyReach;
-        public float Length(Hostile h)=>h.Kind is Kind.Seer or Kind.Sniper || h.Boss?16:rules.tollLength;
-        public float Duration(Hostile h)=>h.Boss?(h.Pattern==Pattern.Eclipse?1.08f:.88f):
-            h.Pattern==Pattern.Smash?rules.windup:rules.tollWindup;
+        public float Length(Hostile h)=>h.Kind is Kind.Seer or Kind.Sniper or Kind.Cantor || h.Boss?16:rules.tollLength;
+        public float Duration(Hostile h)=>Mathf.Max(.54f,(Room?.Threat.Tempo??1)*(h.Boss?(h.Pattern==Pattern.Eclipse?1.08f:.88f):
+            h.Pattern==Pattern.Smash?rules.windup:rules.tollWindup));
         void Pursue(Hostile h,float dt)
         {
             Vector2 dir=(Player-h.At).normalized;
@@ -207,7 +208,16 @@ namespace Necron
 
         Cue Think(Hostile h,float dt,bool immune)
         {
-            bool caster=h.Kind==Kind.Seer;
+            bool caster=h.Kind is Kind.Seer or Kind.Cantor;
+            if(h.Kind==Kind.Cantor && (h.Chant-=dt)<=0)
+            {
+                foreach(var ally in Mob)
+                    if(ally!=h && !ally.Dead && Room.Visible(h.At,ally.At))
+                    { ally.HP=Mathf.Min(ally.Max,ally.HP+18); ally.Flash=.18f; }
+                h.Chant=4;
+            }
+            if(h.Kind==Kind.Charger) h.Next=Pattern.Toll;
+            if(h.Kind==Kind.Reaper) h.Next=Pattern.Smash;
             if(h.Kind==Kind.Sniper) h.Next=Pattern.Toll;
             if(h.Kind==Kind.Warden) h.Next=Pattern.Eclipse;
             if(h.Tell<=0)
@@ -226,7 +236,7 @@ namespace Necron
                     return Cue.None;
                 }
                 if(spacing>0) return Cue.None;
-                spacing=.51f;
+                spacing=Room==null?.51f:.64f;
                 h.Pattern=caster?Pattern.Toll:h.Next;
                 h.Origin=h.Pattern==Pattern.Eclipse?Player:h.At;
                 h.Aim=delta.sqrMagnitude>.0001f?delta.normalized:Vector2.down;
@@ -238,7 +248,17 @@ namespace Necron
             h.Blast=.126f;
             bool slam=h.Pattern==Pattern.Smash;
             h.Next=slam && h.Kind!=Kind.Hound?Pattern.Toll:Pattern.Smash;
-            h.Rest=h.Furious?.48f:caster?1.48f:rules.recovery;
+            h.Rest=(h.Furious?.48f:caster?1.48f:h.Kind==Kind.Reaper?.62f:rules.recovery)*(Room?.Threat.Delay??1);
+            if(h.Kind==Kind.Charger)
+            {
+                for(int step=0;step<25;step++)
+                {
+                    var next=h.At+h.Aim*.2f;
+                    if((next-Walk(next)).sqrMagnitude>.001f) break;
+                    h.At=next;
+                }
+                h.Rest+=.32f;
+            }
             if(h.Boss)
             {
                 h.Beat++;
@@ -261,7 +281,9 @@ namespace Necron
                 if(Loadout?.Gear.Owner==Role.Vanguard) Health=Mathf.Min(Loadout.Life,Health+(Loadout.Branch<0?14:8));
                 return result|Cue.Counter;
             }
-            return result|Hurt(h.Harm,false);
+            var hit=Hurt(h.Harm,false);
+            if(hit==Cue.Hurt && h.Elite==Trait.Chilling) ChillTime=1.1f;
+            return result|hit;
         }
     }
 }

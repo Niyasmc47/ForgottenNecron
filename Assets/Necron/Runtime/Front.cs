@@ -29,6 +29,23 @@ namespace Necron
                         tips[i]=(i+1)+"    "+((Role)i).Name()+"    "+job.Description;
                     }
                     break;
+                case Page.Relics:
+                    Header(c,"Boss relics");
+                    Say("Equip one relic across all classes",-580,207,950,19,Dim);
+                    for(int i=0;i<5;i++)
+                    {
+                        int x=(i-2)*235;
+                        bool owned=(b.trophies&(1<<i))!=0;
+                        Button(x,30,219,250);
+                        Art(owned?Regents.Glyphs[i]:19,x,106,50);
+                        Say(Regents.Relics[i],x,43,208,22,Light,36,true);
+                        Say(Regents.Effects[i],x,-2,192,17,Dim,50,true);
+                        Say(!owned?"Locked":b.attuned==i+1?"Equipped":"Equip",x,-61,200,17,Mint,32,true);
+                        tips[i]=Regents.Names[i]+"     "+(owned?"Select again to remove":"Defeat to unlock");
+                    }
+                    Action("Trade 3 shards for 75 coins and 6 ore",10,-232,-197,569);
+                    Action("Return",20,364,-197);
+                    break;
                 case Page.Dungeons:
                     Header(c,"Dungeon run");
                     Say("Select a floor     •     Walk east through each open gate",-575,208,1100,19,Dim);
@@ -45,7 +62,8 @@ namespace Necron
                     }
                     Action("Return",20,-455,-190);
                     Action("Mode    "+Threat.Labels[b.mode],16,-102,-190,362,55,"Cycle unlocked difficulties. Floor victories open harder modes.");
-                    Say($"+{7*b.mode} coins and +{6*b.mode} XP per hall",112,-190,460,17,Mint);
+                    Action(b.CanVisit(5)?"Endless    Depth "+(b.depth+1):"Endless    Clear Prism Keep",29,351,-190,452,55,"One harder run per depth. Three boss shards.");
+                    Say($"+{7*b.mode} coins and +{6*b.mode} XP per hall",0,-247,460,17,Mint,32,true);
                     break;
                 case Page.Pause:
                     Header(c,run==null?"Settings":"Paused");

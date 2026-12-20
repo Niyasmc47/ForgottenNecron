@@ -208,7 +208,7 @@ namespace Necron
                         mix.Play(mix.swings[Match.Cut-1],id==1?.72f:1.38f);
                     }
                     if(Has(events,Cue.Cast)) mix.Play(tones[3+(int)k.Gear.Owner%3],(int)k.Gear.Owner>=3?.73f:1);
-                    if(Match.Mob[0].Boss && Has(events,Cue.Chime|Cue.Warn)) mix.Play(tones[6]);
+                    if(Match.Mob[0].Boss && Has(events,Cue.Chime|Cue.Warn)) mix.Play(tones[Regents.Sounds[Match.Mob[0].BossId]],.84f+.07f*Match.Mob[0].BossId);
                 }
                 mix.Feedback(sound,Match.Cut);
             }

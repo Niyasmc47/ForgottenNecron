@@ -94,7 +94,7 @@ namespace Necron
             }
             bool max=rank>=(skill?Ledger.SkillCap:Weapon.Cap);
             int power=skill?k.Spell:k.Power;
-            int next=skill?power+10:k.PowerAt(rank+1,b.Level,b.mastery[id])+3*b.refinements[id];
+            int next=skill?power+10:k.PowerAt(rank+1,b.Level,b.mastery[id])+3*b.refinements[id]+(b.attuned==4?7:0);
             Say("U P G R A D E    P R E V I E W",-62,196,597,17,Gold);
             Say(skill?"Ability power":"Weapon power",-62,139,270,23);
             Say(max?power.ToString():$"{power}    >    <b>{next}</b>",247,139,291,30,Mint,46);

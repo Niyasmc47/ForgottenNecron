@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Necron
 {
-    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor, Skills, Craft, Dungeons, Records }
+    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor, Skills, Craft, Dungeons, Records, Relics }
     public sealed class Campaign
     {
         readonly Vault vault;
@@ -131,10 +131,17 @@ namespace Necron
                         case 4: Go(Page.Roles); break;
                         case 5: Selected=0; Go(Page.Armor); break;
                         case 6: Go(Page.Skills); break;
+                        case 10: Go(Page.Relics); break;
                         case 9: Go(Page.Records); break;
                         case 8: Go(Page.Pause); break;
                         case 7: if(Book.Held>=0) Go(Page.Craft); else Go(Page.Lodge,"Equip a weapon first"); break;
                     }
+                    break;
+                case Page.Relics:
+                    if(n==6) { Go(Page.Lodge); break; }
+                    bool changed=n==5?Book.Salvage():Book.Attune(n);
+                    if(changed) Save();
+                    Go(Page.Relics,changed?"Saved":n==5?"Need three shards":"Defeat this boss first");
                     break;
                 case Page.Records: Go(Page.Lodge); break;
                 case Page.Dungeons:
@@ -145,6 +152,7 @@ namespace Necron
                         Save(); Go(Page.Dungeons,Book.OpenMode==0?"Win a run to unlock Hard":"Difficulty saved");
                         break;
                     }
+                    if(n==7) n=5;
                     if(!Book.CanVisit(n)) { Go(Page.Dungeons,"Clear the previous floor first"); break; }
                     Run=new Expedition(Book,System.Environment.TickCount,n);
                     Save();
@@ -212,7 +220,7 @@ namespace Necron
             {
                 if(Screen==Page.Fight) Pause();
                 else if(Screen==Page.Pause) Pick(0);
-                else if(Screen is Page.Skills or Page.Craft or Page.Dungeons or Page.Records) Go(Page.Lodge);
+                else if(Screen is Page.Skills or Page.Craft or Page.Dungeons or Page.Records or Page.Relics) Go(Page.Lodge);
                 else if(Screen==Page.Armor) Pick(10);
                 else if(Screen==Page.Bag) Pick(7);
                 else if(Screen==Page.Forge || Screen==Page.Quit) Pick(1);

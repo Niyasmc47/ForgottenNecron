@@ -54,6 +54,7 @@ namespace Necron
             k.Crit+=level*.003f;
             k.Multiplier+=level*.01f;
             k.Speed+=level*.025f;
+            ApplyRelic(k);
             Outfit(k);
             TrainKit(k,id);
             return k;
@@ -83,7 +84,7 @@ namespace Necron
         public bool Valid()
         {
             if(cleared<0 || cleared>5 || mode<0 || mode>OpenMode || depth<0 || depth>1000000 ||
-                shards<0 || shards>100000000 || trophies<0 || trophies>31 || attuned<0 || attuned>5) return false;
+                shards<0 || shards>100000000 || trophies<0 || trophies>31 || attuned<0 || attuned>5 || attuned>0 && (trophies&(1<<(attuned-1)))==0) return false;
             if(!OutfitsValid() || version!=Version || revision<0 || revision>=int.MaxValue || (uint)hero>=6 ||
                 !Range(new[]{coins,ore,runs,wins},4,0) || wins>runs ||
                 !Range(xp,6,0) || !Range(skills,6,0,SkillCap) || !Range(equipped,6,-1,17) ||
@@ -122,7 +123,7 @@ namespace Necron
             Floor=floor; Deep=floor>0;
             if(!ledger.Valid() || ledger.Held<0) throw new System.ArgumentException("Equip a weapon before entry");
             book=ledger; hero=book.hero; weapon=book.Held;
-            Route=new Route(seed,Deep,Mathf.Min(4,floor),book.mode,floor==5?book.depth:0);
+            Route=new Route(seed,Deep,floor==5?1+book.depth%4:floor,book.mode,floor==5?5+book.depth:0);
             book.runs++;
             Carry=book.Stats(weapon).Life;
         }
@@ -163,7 +164,19 @@ namespace Necron
                 gold+=level*7; xp+=level*6; ore+=level/2;
                 if(Battle.Room.Elite!=Trait.None) { gold+=12; ore++; }
             }
-            if(Route.State==Gate.Won) book.Victory(Floor);
+            if(Route.State==Gate.Won)
+            {
+                book.Victory(Floor);
+                int tier=Route.Tier;
+                book.trophies|=1<<tier;
+                Finds+="  + "+Regents.Relics[tier];
+                book.shards+=Floor==5?3:1;
+                int drop=Regents.Drops[tier];
+                if(book.ranks[drop]<0) { book.ranks[drop]=0; Finds+="  + "+Weapon.All[drop].Name; }
+                else ore+=2;
+            }
+            else if(clear && Battle.Room.Elite!=Trait.None && new System.Random(Route.Seed+Route.Index).Next(100)<25+10*book.mode)
+                book.shards++;
             if(clear && reward.item>=0)
             {
                 int id=reward.item;
@@ -212,6 +225,7 @@ namespace Necron
             string item=Loot.Award(book,Route.Seed+Coins,ore>=3);
             Ore+=book.ore-before;
             if(item!="") Finds+=" + "+item;
+            if(ore>=3) book.shards++;
             SidePaid=true;
         }
         public void Visit(DuelRules rules)

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Necron
 {
-    public enum Kind { Husk, Hound, Seer, Sentinel, Regent, Warden, Sniper, Bulwark, Charger, Cantor, Reaper }
+    public enum Kind { Husk, Hound, Seer, Sentinel, Regent, Warden, Sniper, Bulwark, Charger, Cantor, Reaper, Moth, Matron, Smith, Oracle }
     public enum Gate { Sealed, Offering, Open, Lost, Won }
     public readonly struct Spawn
     {
@@ -90,6 +90,12 @@ namespace Necron
                 rooms[0]=new Chamber("Watchtower",Vector2.zero,true,new Spawn[]{new(Kind.Sniper,3,-3),new(Kind.Hound,0,3)});
                 rooms[2]=new Chamber("Guard Hall",Vector2.zero,false,new Spawn[]{new(Kind.Warden,0,1),new(Kind.Seer,5,-3)},new(-3,4),new(3,-4));
                 rooms[4]=new Chamber("Midnight Crown",Vector2.zero,true,new Spawn[]{new(Kind.Regent,0,3),new(Kind.Sniper,5,-4)});
+            }
+            if(tier>0)
+            {
+                var guard=new Spawn(tier switch {1=>Kind.Sniper,2=>Kind.Hound,3=>Kind.Seer,_=>Kind.Reaper},5,-4);
+                var boss=new Spawn(Regents.Order[tier],0,3);
+                rooms[4]=new Chamber(Regents.Names[tier],Vector2.zero,tier!=3,new[]{boss,guard});
             }
             for(int i=0;i<rooms.Length;i++)
             {

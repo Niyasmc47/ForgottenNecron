@@ -9,7 +9,7 @@ namespace Necron
         readonly Figure[] actors;
         readonly Transform[][] signals;
         readonly Transform[] posts=new Transform[4], shots=new Transform[36];
-        readonly Transform trap,crown, twin, pulse, companion, pool;
+        readonly Transform cloud,trap,crown, twin, pulse, companion, pool;
         readonly Mesh helm, blade, dart;
         readonly float[] falls=new float[2], flashes=new float[2];
         float cast;
@@ -53,6 +53,7 @@ namespace Necron
                 shots[i]=Copy(v.dashTrail);
                 shots[i].GetComponent<MeshFilter>().sharedMesh=dart;
             }
+            cloud=Copy(v.danger); cloud.localScale=Vector3.one*2.4f;
             trap=Copy(v.ward); trap.localScale=Vector3.one*2;
             pool=Copy(v.danger);
             pool.localScale=Vector3.one*2.5f;
@@ -95,9 +96,21 @@ namespace Necron
                     Kind.Reaper=>.82f,Kind.Charger=>1.14f,Kind.Bulwark=>1.33f,Kind.Hound=>.73f,Kind.Seer=>.92f,Kind.Sentinel=>1.25f,Kind.Regent=>1.52f,_=>1});
                 a.blade.GetComponent<MeshFilter>().sharedMesh=kind==Kind.Seer?v.relics[4]:
                     kind==Kind.Hound?v.relics[1]:v.huskWeapon;
+                a.blade.localScale=Vector3.one;
                 a.Tone=d.Mob[i].Elite!=Trait.None?new Color(2,1,.38f):
                     kind==Kind.Cantor?new Color(.54f,2,.6f):kind==Kind.Reaper?new Color(2,.4f,.72f):
                     kind==Kind.Bulwark?new Color(.69f,1.4f,1.5f):kind==Kind.Seer?new Color(.56f,1.28f,3):kind==Kind.Regent?new Color(2,1.3f,.65f):Color.white;
+                if(d.Mob[i].Boss)
+                {
+                    int j=d.Mob[i].BossId;
+                    crown.GetComponent<MeshFilter>().sharedMesh=v.relics[Regents.Masks[j]];
+                    a.blade.GetComponent<MeshFilter>().sharedMesh=j==0?v.huskWeapon:v.relics[Regents.Weapons[j]];
+                    a.blade.localScale=Vector3.one*(j==3?1.85f:1.2f);
+                    a.transform.localScale=j switch {1=>new(1.14f,1.58f,1.1f),2=>new(1.88f,1.34f,1.7f),
+                        3=>new(1.8f,1.72f,1.8f),4=>new(1.2f,1.96f,1.21f),_=>Vector3.one*1.52f};
+                    a.Tone=j switch {1=>new(.52f,1.25f,2.5f),2=>new(1.1f,1.9f,.6f),
+                        3=>new(2,.72f,.39f),4=>new(1.63f,.76f,2.4f),_=>a.Tone};
+                }
             }
             for(int i=0;i<posts.Length;i++)
             {
@@ -110,6 +123,8 @@ namespace Necron
 
         public void Draw(Duel d,float dt,Cue events)
         {
+            cloud.gameObject.SetActive(d.CloudTime>0 && !d.Finished);
+            if(d.CloudTime>0) cloud.position=W(d.Cloud)+Vector3.up*.09f;
             trap.gameObject.SetActive(d.TrapTime>0 && !d.Finished);
             if(d.TrapTime>0) trap.position=W(d.Trap)+Vector3.up*.06f;
             pool.gameObject.SetActive(d.PoolTime>0 && !d.Finished);

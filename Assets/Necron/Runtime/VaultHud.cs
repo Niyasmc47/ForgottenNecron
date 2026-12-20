@@ -49,7 +49,7 @@ namespace Necron
                 {
                     foe=h.HP; prev=duel.Target;
                     Fill(foeLife,(float)foe/h.Max);
-                    string name=h.Boss?(h.Furious?"REGENT II":"HOUR REGENT"):h.Kind.ToString();
+                    string name=h.Boss?Regents.Names[h.BossId]+(h.Furious?" II":""):h.Kind.ToString();
                     if(h.Elite!=Trait.None) name=h.Elite+" "+name;
                     enemy.text=$"{foe} / {h.Max}     {name}";
                 }
@@ -70,7 +70,7 @@ namespace Necron
                 if(prior!=state)
                 {
                     prior=state;
-                    prompt.text=state==0?duel.Room.Name+"     P   Help":"";
+                    prompt.text=state==0 && duel.Mob[0].Boss?Regents.Hints[duel.Mob[0].BossId]:state==0?duel.Room.Name+"     P   Help":"";
                 }
                 return;
             }

@@ -115,6 +115,7 @@ namespace Necron
             Decay(dt);
             events|=Support(dt);
             events|=Fly(dt,immune);
+            events|=Hazard(dt,immune);
             foreach(var h in Mob)
                 if(!h.Dead) events|=Think(h,dt,immune);
             if(Health==0) State=Outcome.Fallen;
@@ -186,7 +187,7 @@ namespace Necron
             return along>=0 && along<=Length(h) &&
                 Mathf.Abs(offset.x*h.Aim.y-offset.y*h.Aim.x)<=rules.tollWidth;
         }
-        public float Radius(Hostile h)=>h.Pattern==Pattern.Eclipse?2.4f:h.Boss?3.2f:rules.enemyReach;
+        public float Radius(Hostile h)=>h.Kind==Kind.Smith && h.Pattern==Pattern.Smash?(h.Furious?4.6f:3.8f):h.Pattern==Pattern.Eclipse?2.4f:h.Boss?3.2f:rules.enemyReach;
         public float Length(Hostile h)=>h.Kind is Kind.Seer or Kind.Sniper or Kind.Cantor || h.Boss?16:rules.tollLength;
         public float Duration(Hostile h)=>Mathf.Max(.54f,(Room?.Threat.Tempo??1)*(h.Boss?(h.Pattern==Pattern.Eclipse?1.08f:.88f):
             h.Pattern==Pattern.Smash?rules.windup:rules.tollWindup));
@@ -226,7 +227,7 @@ namespace Necron
                 var delta=Player-h.At;
                 if(h.Boss)
                 {
-                    h.Next=(h.Beat%3) switch {0=>Pattern.Eclipse,1=>Pattern.Toll,_=>Pattern.Smash};
+                    h.Next=Plan(h);
                     if(h.Next==Pattern.Smash && delta.magnitude>3 && h.Rest< -2.25f) h.Next=Pattern.Eclipse;
                 }
                 float start=h.Kind==Kind.Sniper?11:h.Next==Pattern.Eclipse?16:h.Boss && h.Next==Pattern.Smash?2.9f:caster?9:h.Next==Pattern.Smash?rules.enemyReach*.83f:Length(h)*.83f;
@@ -249,9 +250,9 @@ namespace Necron
             bool slam=h.Pattern==Pattern.Smash;
             h.Next=slam && h.Kind!=Kind.Hound?Pattern.Toll:Pattern.Smash;
             h.Rest=(h.Furious?.48f:caster?1.48f:h.Kind==Kind.Reaper?.62f:rules.recovery)*(Room?.Threat.Delay??1);
-            if(h.Kind==Kind.Charger)
+            if((h.Kind==Kind.Charger || h.Kind==Kind.Smith) && h.Pattern==Pattern.Toll)
             {
-                for(int step=0;step<25;step++)
+                for(int step=0;step<(h.Kind==Kind.Smith?(h.Furious?53:40):25);step++)
                 {
                     var next=h.At+h.Aim*.2f;
                     if((next-Walk(next)).sqrMagnitude>.001f) break;
@@ -259,13 +260,7 @@ namespace Necron
                 }
                 h.Rest+=.32f;
             }
-            if(h.Boss)
-            {
-                h.Beat++;
-                if(h.Furious && h.Pattern==Pattern.Toll)
-                    for(int i=-1;i<=1;i+=2)
-                        Launch(h.At,(Vector2)(Quaternion.Euler(0,0,i*19)*h.Aim),16,true,false,Element.Fire);
-            }
+            if(h.Boss) BossAction(h);
             if(caster)
             {
                 Launch(h.At,h.Aim,h.Harm,true,false,Element.Fire);

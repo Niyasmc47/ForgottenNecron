@@ -14,19 +14,26 @@ namespace Necron
         public int HP;
         public float Venom, Tick;
         public Element Resist=>Kind switch { Kind.Seer=>Element.Fire, Kind.Hound=>Element.Poison,
-            Kind.Sentinel=>Element.Frost, Kind.Regent=>Element.Shadow,_=>Element.Steel };
+            Kind.Sentinel=>Element.Frost, Kind.Moth=>Element.Shadow, Kind.Matron=>Element.Poison,
+            Kind.Smith=>Element.Fire, Kind.Oracle=>Element.Shock,
+                Kind.Regent=>Element.Shadow,_=>Element.Steel };
         public float Blast, Tell, Rest, Daze, Slow, Flash;
         public Pattern Pattern, Next;
-        public bool Boss=>Kind==Kind.Regent;
+        public readonly int BossId;
+        public bool Boss=>BossId>=0;
         public bool Furious=>Boss && HP*2<=Max;
         public int Beat;
         public bool Dead=>HP<=0;
         public Hostile(Spawn spawn,DuelRules rules,bool original,Threat threat=default,Trait elite=Trait.None)
         {
-            Kind=spawn.Kind; Elite=elite;
+            Kind=spawn.Kind; BossId=System.Array.IndexOf(Regents.Order,Kind); Elite=elite;
             At=spawn.At;
             (Max,Harm,Speed)=Kind switch
             {
+                Kind.Moth=>(402,26,4.1f),
+                Kind.Matron=>(483,25,2.7f),
+                Kind.Smith=>(523,33,3.5f),
+                Kind.Oracle=>(480,27,3.3f),
                 Kind.Regent=>(465,29,3.55f),
                 Kind.Bulwark=>(141,23,3.2f),
                 Kind.Charger=>(98,21,3.7f),

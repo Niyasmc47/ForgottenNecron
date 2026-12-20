@@ -89,6 +89,7 @@ namespace Necron
             Plate(0,264,1280,2,"655138");
             Art(29,-577,312,46);
             Say("<b>"+name+"</b>",-532,314,385,31,Light,50);
+            Resource(10,"SHARDS",b.shards.ToString(),-275,"D59BFA");
             Resource(0,"COINS",b.coins.ToString(),-115,Gold);
             Resource(1,"ORE",b.ore.ToString(),55,"8DD6FF");
             Resource(2,"SKILL POINTS",b.Points.ToString(),221,Mint);
@@ -107,11 +108,11 @@ namespace Necron
             var job=Calling.All[b.hero];
             var k=b.Stats(b.Held>=0?b.Held:job.First);
             Header(c,"Base");
-            Say("C A M P",-584,221,190,15,Gold);
+            Say("C A M P",-584,228,190,15,Gold);
             Action("<b>Dungeon run</b>",3,366,-206,428,76,"Choose a floor and difficulty","88512F");
-            string[] links={"Inventory","Weapon forge","Ability upgrades","Change class","Equipment","Skill tree","Runes & elements","Settings","Records"};
+            string[] links={"Inventory","Weapon forge","Ability upgrades","Change class","Equipment","Skill tree","Runes & elements","Settings","Records","Boss relics"};
             for(int i=0;i<links.Length;i++)
-                Action(links[i],i+4,-467,171-i*51,240,46,links[i]+"    "+(i<8?"Press "+(i+2):"Review your local progression"));
+                Action(links[i],i+4,-467,177-i*47,240,43,links[i]+"    "+(i<8?"Press "+(i+2):"Review your local progression"));
             Plate(-106,-11,410,482,Rule);
             Art(b.hero,-106,24,408,"FFFFFF",true);
             Plate(-106,-193,408,116,"101B2C");
@@ -159,6 +160,7 @@ namespace Necron
                 Say(((Role)i).Name(),x-26,y+29,200,24,Gold);
                 Say($"{b.xp[i]} XP\n{Calling.All[i].Skill} +{b.skills[i]}",x-26,y-25,200,18,Dim,65);
             }
+            Say($"Best depth   {b.depth}     Floors cleared   {b.cleared}",-575,-222,446,18,Gold);
             Action("Return to base",20,0,-222);
         }
         bool Modern(Campaign c)

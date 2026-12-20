@@ -15,3 +15,17 @@ D verified at 8a8c5c8. E adds five floor choices in ascending order. Bell Vault 
 E verified at e56d556. F adds Normal, Hard, Expert, Nightmare and Abyss with budgets 0, 2, 4, 7 and 10 plus the zero-based floor index. Press 7 before selecting a floor to cycle unlocked modes. Each new clear tier unlocks another mode through floor four. Each mode step adds seven coins and six XP per main hall plus a loot-roll adjustment. Swift speeds pursuit, Armored reduces damage outside vulnerable windows, and Chilling slows movement briefly on a hit. Gold enemies are elite. The normal fourth hall now includes one. Windups have a 540 ms floor and attack starts are separated by 640 ms.
 
 New enemies are the Bulwark (shield drops during a tell or recovery), Charger (advances along the warned lane), Cantor (heals its ally) and Reaper (rapid pursuit and repeat slams). Engineer F places a six-second single-use frost trap toward the target alongside the device. 63 edit and two play tests passed, including the original six-class routes, trap trigger and scaling checks.
+
+F verified at b8ce86b. G introduces boss equipment. Each victory awards the matching relic plus one shard (three for Endless). Secret and challenge rooms grant a shard. Elites roll 25% plus 10 percentage points per mode. Equip one relic across all classes through Boss relics, or trade three shards for 75 coins and six ore.
+
+| Floor | Boss | Response | Relic | Weapon drop |
+|---|---|---|---|---|
+| Bell Vault | Hour Regent | Move from circles, guard slams, sidestep the second phase fan | Hourglass, faster dash recharge | Sun edge |
+| Night Vault | Veil Moth | Track its sideways blink after lanes and dodge angled bolts | Veil pin, attack speed | North wind |
+| Spore Court | Spore Matron | Leave lingering poison fields, which last longer in phase two | Root heart, critical healing | Last page |
+| Ember Foundry | Cinder Smith | Sidestep the charge, then guard the widening slam | Cinder seal, power at a health cost | Kiln |
+| Prism Keep | Glass Oracle | Weave through four then six angled bolts between targeted circles | Glass eye, skill power | Starfall |
+
+The bosses reuse the original rig with different head pieces, weapons, silhouettes, ability effects and pitched cues. Existing weapon drops convert to ore. Endless opens after Prism Keep, rotates the last four floors, saves one depth per completed run and adds pressure through 30 depth increments. Depth is a local cumulative record. Defeat costs the unfinished attempt. Choose mode with 7 and Endless with 8.
+
+71 EditMode and two PlayMode tests passed. WalkTier uses an upgraded level 15 Ranger with +8 Willow, a speed rune, rank 5 skill, a completed branch and armor. It completes each tier paired with the corresponding mode and a separate Endless attempt. BossPatternsSurvivePhaseChange uses a high-health test target to observe attack sequences. Local boss captures use an isolated equipped campaign. These fixtures do not establish balance for every build.

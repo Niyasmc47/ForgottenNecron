@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Necron
 {
     // Canvas space follows the existing 1280 by 720 Expand scaler.
-    sealed class Folio
+    sealed partial class Folio
     {
         readonly CanvasGroup group;
         readonly Font font;
@@ -47,6 +47,8 @@ namespace Necron
             var root=Box(v.hud.transform,0,0,5000,5000,"070B17A4");
             group=root.gameObject.AddComponent<CanvasGroup>();
             var plate=Box(root.transform,0,0,990,582,"091221F5").transform;
+            legacy=plate;
+            sheet=Box(root.transform,0,0,5000,5000,"0A1220").transform;
             Box(plate,0,290,990,3,"D7AF6C");
             Box(plate,0,-290,990,2,"99784A");
             Box(plate,0,147,842,1,"445064");
@@ -93,6 +95,7 @@ namespace Necron
             if(play) return;
             group.alpha=.55f;
             foreach(var img in cards) img.gameObject.SetActive(false);
+            if(Modern(c)) return;
             var b=c.Book;
             var run=c.Run;
             var job=Calling.All[b.hero];
@@ -118,16 +121,6 @@ namespace Necron
                         var r=Calling.All[i];
                         Button($"<b>{((Role)i).Name()}</b>    {r.HP} HP\n<color=#{Gold}>{r.Skill}</color>\n{r.Description}",(i%3-1)*307,-16-i/3*124,299,116);
                     }
-                    break;
-                case Page.Lodge:
-                    title.text="Base";
-                    string xp=b.Level==Ledger.MaxLevel?"MAX":$"{b.xp[b.hero]} / {Ledger.Threshold(b.Level+1)} XP";
-                    details.text=$"{weapon}       /       {skill}       /       {xp}\n{job.Description}";
-                    Button("Dungeon Run",-300,-3,288);
-                    Button("Inventory",0,-3,288); Button("Forge weapon",300,-3,288);
-                    Button("Improve skill",-300,-80,288); Button("Change class",0,-80,288); Button("Armor and accessories",300,-80,288);
-                    Button("Skill tree",-300,-150,288); Button("Runes and elements",0,-150,288); Button("Settings",300,-150,288);
-                    if(note.text=="") note.text=$"Class mastery   {b.ClassMastery} kills    /    {b.Points} skill points available";
                     break;
                 case Page.Dungeons:
                     title.text="Choose dungeon";
@@ -238,7 +231,8 @@ namespace Necron
         }
         void Paint()
         {
-            for(int i=0;i<Count;i++) cards[i].color=i==cursor?selected:ink;
+            for(int i=0;i<Count;i++) cards[i].color=i==cursor?(tints[i]=="88512F"?C("B66B2C"):selected):tints[i]!=null?C(tints[i]):ink;
+            if(tooltip!=null) tooltip.text=string.IsNullOrEmpty(tips[cursor])?"Arrows to navigate       Enter to select       Esc to go back":tips[cursor];
         }
         public int Input(Keyboard k,Mouse m)
         {

@@ -23,3 +23,7 @@ Original additions only. Generate the editable ArtSource/Relics.blend library an
 ## Phase 4
 
 Depths.cs generates the Bell Vault floor, trim, gates, chests, piers and pillars using project code at runtime. New class variants, companions and equipment reuse the existing Blender-derived mesh library. Combat effects and audio use the existing project materials and sounds. No external models, fonts, textures, samples or packages were added for this phase. Browser captures and isolated test profiles stay local under Builds.
+
+## Phase 5
+
+Tools/Foundry/insignia.py contains the original polygon and path designs for all six portraits and the interface atlas. Run it from the project root with Python and ImageMagick (SVG support) to reproduce Assets/Necron/Resources/Insignia.png. No third-party artwork, font files or samples are embedded.

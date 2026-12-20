@@ -1,5 +1,7 @@
 # ForgottenNecron • Phase 4
 
+See [Phase 5](Depth.md) for current changes and verification.
+
 ## Start here
 
 Open Assets/Necron/Scenes/BellVault.unity in Unity and press Play. To play a local Web build, run `python3 Tools/QA/serve.py --explore` in the project root and open http://127.0.0.1:18474/. This uses the same origin as Phase 3. Use one tab and the same browser profile to keep progression. A closed run loses its temporary powers and unsettled kills. Keep an independent copy of any important browser profile before clearing browser storage.

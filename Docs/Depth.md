@@ -81,3 +81,9 @@ An Editor simulation tested the Glass Oracle with its Reaper across 30 seeds per
 | Abyss | 0 | 28 |
 
 The comparison shows a benefit from active skills and defense on the upper modes with this one loadout. It does not isolate individual actions or measure human reaction time. Review the Nightmare jump and overlapping telegraphs in player trials. Chrome coverage includes three full Normal Bell Vault runs and the opening of Hard Night Vault. Higher floors and modes were tested with Unity simulation. Native builds were outside this pass.
+
+H verified at 07dff59. The final review gallery at Builds/Depth/index.html passed a Chrome check of 32 images, five generated plans and both recordings. Raw profiles, measurements, player builds, PNGs and MP4s remain local. The QA server was stopped. The Editor returned to Linux with Play Mode stopped, auto tick off and no unsaved scene changes.
+
+## Phase 6 handover
+
+Read [Handover](Handover.md) for control bindings, equipment, combat and follow-up priorities. Generation still uses five eastbound halls and three side branches. There are no branching main objectives, rotating camera or procedurally generated story quests. Endless rotates existing bosses and scales to a bounded budget. Armor remains stat based. Phase 7 retains the comprehensive presentation pass.

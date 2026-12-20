@@ -1,6 +1,6 @@
 # Architecture and decisions
 
-> See [Phase 4](Explore.md) for current runtime rules and [Handover](Handover.md) for controls. See [Phase 2.5](Study.md) for the approved development baseline. The original design and technical notes below are historical.
+> See [Phase 5](Depth.md) for current runtime rules and [Handover](Handover.md) for controls. See [Phase 2.5](Study.md) for the approved development baseline. The original design and technical notes below are historical.
 
 ## Current boundaries
 

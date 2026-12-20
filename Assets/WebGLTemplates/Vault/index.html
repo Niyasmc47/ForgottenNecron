@@ -7,27 +7,48 @@
 <style>
 *{box-sizing:border-box}
 body{background:#080c16;color:#ebdbb9;margin:0;height:100dvh;display:grid;place-items:center;font:16px system-ui}
-main{position:relative;width:min(100vw,177.7778vh,1280px);aspect-ratio:16/9;background:radial-gradient(ellipse,#20364a,#101526 66%)}
-canvas{display:block;width:100%;height:100%;outline-offset:-2px}
+main{position:relative;width:min(100vw,177.777777dvh);aspect-ratio:16/9;background:radial-gradient(ellipse,#20364a,#101526 66%)}
+canvas{display:block;width:100%;height:100%;outline:none}
 section{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
 [hidden]{display:none}h1{font:normal clamp(26px,6vw,70px) Georgia,serif;letter-spacing:.12em;margin:.3em 0 .7em}
 small{color:#69e7df;letter-spacing:.36em}
 button{background:#162434;border:1px solid #bc9053;cursor:pointer;color:#ffe5a6;font:inherit;padding:.8em 2em}
 button:hover,button:focus-visible{background:#294959}
 p{color:#b4c1d1;font-size:.85rem}
+main:fullscreen{display:grid;place-items:center;background:#070d18}
+main:fullscreen canvas{width:min(100vw,177.777777dvh);height:auto;aspect-ratio:16/9}
+#expand{position:absolute;right:0;top:0;line-height:1;padding:.4em;background:#081222b0;color:#f9dca4;border:0;opacity:.66}
+#expand:hover,#expand:focus-visible{opacity:1}
+#seal{height:5px;background:#24324a;width:min(70vw,400px);overflow:hidden}
+#fill{height:100%;background:linear-gradient(90deg,#459998,#efc478);width:0;transition:width .16s}
+#gate:before{content:"";width:3em;height:3em;border:2px solid #d5a35c;transform:rotate(45deg);box-shadow:inset 0 0 0 9px #142537,inset 0 0 0 11px #76cabb;margin-bottom:2em}
+@media(max-height:460px){#gate:before{display:none}}
 </style>
 <main>
-<canvas id="game" tabindex="0" aria-label="Bell Vault combat arena"></canvas>
+<canvas id="game" tabindex="0" aria-label="ForgottenNecron dungeon"></canvas>
 <section id="gate">
 <small>FORGOTTENNECRON</small><h1>Bell Vault</h1>
 <button id="enter">Enter the vault</button>
 <p id="status" role="status">Sound on · M to mute</p>
+<div id="seal"><div id="fill"></div></div>
 </section>
+<button id="expand" title="Toggle fullscreen" aria-label="Toggle fullscreen"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg></button>
 </main>
 <script src="Build/{{{ LOADER_FILENAME }}}"></script>
 <script>
 const canvas=document.querySelector('#game'), gate=document.querySelector('#gate');
 const enter=document.querySelector('#enter'), statusLine=document.querySelector('#status');
+const expand=document.querySelector('#expand');
+expand.hidden=!document.fullscreenEnabled;
+expand.onclick=async ()=>{
+  try {
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else await document.querySelector('main').requestFullscreen();
+  } catch(error) { console.warn(error); }
+  (gate.hidden?canvas:enter).focus();
+};
+canvas.addEventListener('pointerdown',()=>canvas.focus());
+document.addEventListener('fullscreenchange',()=>{ if(gate.hidden) canvas.focus(); });
 enter.onclick=async ()=>{
   enter.disabled=true;
   statusLine.textContent='Opening the seal…';
@@ -42,7 +63,7 @@ enter.onclick=async ()=>{
       productName:"{{{ PRODUCT_NAME }}}",
       productVersion:"{{{ PRODUCT_VERSION }}}",
       devicePixelRatio:Math.min(1.5,window.devicePixelRatio)
-    }, n=>statusLine.textContent='Loading '+Math.round(n*100)+'%');
+    }, n=>{document.querySelector('#fill').style.width=n*100+'%';statusLine.textContent='Loading '+Math.round(n*100)+'%'});
     gate.hidden=true;
     canvas.focus();
   } catch(error) {

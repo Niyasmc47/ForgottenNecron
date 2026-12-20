@@ -22,6 +22,12 @@ namespace Necron.Tests
                 game.UseSession(new Ledger());
                 game.Pick(0); game.Pick(role);
                 Assert.AreEqual(Page.Lodge,game.Screen);
+                game.Pick(9);
+                Assert.AreEqual(Page.Records,game.Screen);
+                game.Pick(0); game.Pick(1); game.Pick(9); game.Pick(10);
+                Assert.IsTrue(game.ClassOnly && game.ByGrade);
+                foreach(int weapon in game.Items) Assert.AreEqual(role,(int)Weapon.All[weapon].Owner);
+                game.Pick(7);
                 game.Pick(8); game.Pick(0);
                 game.Pick(5); game.Pick(8); game.Pick(10);
                 Assert.AreEqual(0,game.Book.Worn(0));

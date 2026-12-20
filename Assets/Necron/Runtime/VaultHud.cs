@@ -58,7 +58,7 @@ namespace Necron
                 if(clock!=seconds || automatic!=auto)
                 {
                     clock=seconds; automatic=auto;
-                    mode.text=$"{k.RoomNumber} / 5     F   {k.Job.Skill}   "+(seconds==0?"READY":seconds+"s")+(auto?"     AUTO":"");
+                    mode.text=$"Hall {k.RoomNumber} of 5     "+(seconds==0?"READY":seconds+"s")+(auto?"     AUTO":"");
                 }
                 string warning="";
                 foreach(var foeActor in duel.Mob)
@@ -69,7 +69,7 @@ namespace Necron
                 if(prior!=state)
                 {
                     prior=state;
-                    prompt.text=state==0?duel.Room.Name+"    /    WASD Move    J Strike    P Help":"";
+                    prompt.text=state==0?duel.Room.Name+"     P   Help":"";
                 }
                 return;
             }

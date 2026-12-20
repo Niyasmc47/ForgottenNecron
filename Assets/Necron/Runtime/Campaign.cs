@@ -15,6 +15,22 @@ namespace Necron
         public int Selected { get; private set; }
         public bool Exploring=>Run!=null && !Run.Challenge && (Run.Route.State is Gate.Open or Gate.Won);
         public int Shelf { get; private set; }
+        public bool ClassOnly {get;private set;}
+        public bool ByGrade {get;private set;}
+        public int[] Items {get;private set;}
+        void Catalog(bool reset)
+        {
+            if(reset) { ClassOnly=false; ByGrade=false; }
+            var list=new System.Collections.Generic.List<int>();
+            for(int i=0;i<Weapon.All.Length;i++)
+                if(!ClassOnly || (int)Weapon.All[i].Owner==Book.hero) list.Add(i);
+            if(ByGrade) list.Sort((a,b)=>Weapon.All[a].Grade==Weapon.All[b].Grade?a-b:Weapon.All[b].Grade.CompareTo(Weapon.All[a].Grade));
+            Items=list.ToArray();
+            int index=list.IndexOf(Selected);
+            if(index<0) { index=0; Selected=Items[0]; }
+            Shelf=index/6*6;
+            Go(Page.Bag);
+        }
         public bool Skill { get; private set; }
         int expected;
         public string Notice { get; private set; }="";
@@ -75,7 +91,7 @@ namespace Necron
             else
             {
                 Run.Visit(vault.rules);
-                if(Run.Challenge) vault.StartRoom(Run.Battle);
+                if(Run.Challenge) { vault.StartRoom(Run.Battle); ui.Hud(this); }
                 if(Run.SidePaid) { Mix.Play(vault.tones[8]); Save(); }
             }
         }
@@ -108,7 +124,7 @@ namespace Necron
                             break;
                         case 1:
                             Selected=Book.Held<0?Calling.All[Book.hero].First:Book.Held;
-                            Shelf=Selected/6*6; Go(Page.Bag);
+                            Catalog(true);
                             break;
                         case 2: if(Book.Held>=0) Forge(false); else Go(Page.Lodge,"Equip a weapon first"); break;
                         case 3: Forge(true); break;
@@ -129,7 +145,7 @@ namespace Necron
                     Enter();
                     break;
                 case Page.Bag:
-                    if(n<6) { Selected=Shelf+n; Go(Page.Bag); }
+                    if(n<6) { if(Shelf+n>=Items.Length) return; Selected=Items[Shelf+n]; Go(Page.Bag); }
                     if(n==6)
                     {
                         bool ok=Book.Equip(Selected==Book.Held?-1:Selected);
@@ -137,7 +153,9 @@ namespace Necron
                         Go(Page.Bag,ok?"Loadout saved":"Requires ownership and a compatible class");
                     }
                     if(n==7) Go(Page.Lodge);
-                    if(n==8) { Shelf=(Shelf+6)%18; Selected=Shelf; Go(Page.Bag); }
+                    if(n==8) { Shelf=Shelf+6>=Items.Length?0:Shelf+6; Selected=Items[Shelf]; Go(Page.Bag); }
+                    if(n==9) { ClassOnly=!ClassOnly; Catalog(false); }
+                    if(n==10) { ByGrade=!ByGrade; Catalog(false); }
                     break;
                 case Page.Armor:
                     if(n<8) { Selected=n; Go(Page.Armor); }
@@ -194,7 +212,7 @@ namespace Necron
                 else if(Screen==Page.Forge || Screen==Page.Quit) Pick(1);
                 return true;
             }
-            if(Screen==Page.Fight) return false;
+            if(Screen==Page.Fight) { ui.Timers(vault.Match); return false; }
             int action=ui.Input(keys,mouse);
             if(action>=0) Pick(action);
             return true;

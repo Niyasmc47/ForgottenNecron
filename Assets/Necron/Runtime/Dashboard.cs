@@ -11,7 +11,7 @@ namespace Necron
         readonly List<Text> texts=new();
         readonly List<RawImage> art=new();
         int bx,tx,ax;
-        Transform sheet,legacy;
+        Transform sheet;
         readonly string[] tips=new string[16],tints=new string[16];
         Text tooltip;
         int oldCoins=-1,oldOre;
@@ -67,8 +67,7 @@ namespace Necron
         void Action(string name,int icon,int x,int y,int w=226,int h=48,string tip="",string tint="17273A")
         {
             int i=Count;
-            Button("",x,y,w,h);
-            labels[i].text="";
+            Button(x,y,w,h);
             tips[i]=tip; tints[i]=tint;
             cards[i].transform.SetAsLastSibling();
             if(icon>=0) Art(icon,x-w/2+29,y,25,i==0?Light:Gold);
@@ -165,21 +164,20 @@ namespace Necron
         bool Modern(Campaign c)
         {
             sheet.gameObject.SetActive(true);
-            legacy.gameObject.SetActive(false);
+
             bx=tx=ax=0;
             tooltip=null;
             System.Array.Clear(tips,0,tips.Length);
             System.Array.Clear(tints,0,tints.Length);
-            foreach(var img in cards) img.transform.SetParent(sheet,false);
+
             switch(c.Screen)
             {
                 case Page.Lodge: Dashboard(c);break;
                 case Page.Records: Records(c);break;
-                default:
-                    sheet.gameObject.SetActive(false);
-                    legacy.gameObject.SetActive(true);
-                    foreach(var img in cards) img.transform.SetParent(legacy,false);
-                    return false;
+                case Page.Bag: case Page.Armor: GearPage(c);break;
+                case Page.Forge: case Page.Craft: UpgradePage(c);break;
+                case Page.Skills: Skills(c);break;
+                default: Other(c);break;
             }
             for(int i=bx;i<boxes.Count;i++) boxes[i].gameObject.SetActive(false);
             for(int i=tx;i<texts.Count;i++) texts[i].gameObject.SetActive(false);

@@ -219,7 +219,9 @@ namespace Necron
                     continue;
                 }
                 Challenge=true;
-                var wave=new Spawn[]{new(Kind.Seer,34,-27),new(Kind.Sentinel,26,-27)};
+                var center=m.Wings[1].center;
+                float y=center.y+Mathf.Sign(center.y)*4;
+                var wave=new Spawn[]{new(Kind.Seer,34,y),new(Kind.Sentinel,26,y)};
                 var side=new Chamber("Challenge Room",m.Position,true,wave){Bounds=m.Wings[i]};
                 var kit=book.Stats(weapon);
                 Route.Gifts.Apply(kit);

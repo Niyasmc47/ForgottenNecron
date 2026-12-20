@@ -23,7 +23,7 @@ namespace Necron
         {
             Vector2 center=bounds.center;
             var wave=System.Array.ConvertAll(Wave,s=>new Spawn(s.Kind,s.At.x+center.x,s.At.y+center.y));
-            return new Chamber(Name,entry,Night,wave,System.Array.ConvertAll(Pillars,p=>p+center)){Bounds=bounds};
+            return new Chamber(Name,entry,Night,wave,System.Array.ConvertAll(Pillars,p=>p+Vector2.right*center.x)){Bounds=bounds};
         }
         public Chamber(string name,Vector2 entry,bool night,Spawn[] wave,params Vector2[] pillars)
         {
@@ -63,15 +63,15 @@ namespace Necron
         public Gift[] Choices { get; private set; }
         readonly Chamber[] rooms;
         public Chamber[] All=>rooms;
-        public readonly Depths Map=new();
+        public readonly Depths Map;
         public int Index { get; private set; }
         public int Clears { get; private set; }
         public Chamber Here => rooms[Index];
         public Gate State { get; private set; }
         public bool Final => Index==rooms.Length-1;
-        public Route(int seed,bool deep=false)
+        public Route(int seed,bool deep=false,int tier=0)
         {
-            Seed=seed;
+            Seed=seed; Map=new Depths(seed,tier);
             var rng=new System.Random(seed);
             float Side()=>rng.Next(2)==0?-1:1;
             float s=Side(), t=Side();
@@ -91,7 +91,7 @@ namespace Necron
             for(int i=0;i<rooms.Length;i++)
             {
                 var rect=Map.Rooms[i];
-                rooms[i]=rooms[i].Place(rect,new Vector2(rect.xMin+1,0));
+                rooms[i]=rooms[i].Place(rect,new Vector2(rect.xMin+1,i==0?0:Map.Paths[i-1].center.y));
             }
         }
 

@@ -145,28 +145,29 @@ namespace Necron.Tests
                 Walk(30,0);
                 Clear();
                 Walk(30,0);
-                Walk(30,-23);
+                Walk(30,map.Wings[1].center.y);
                 Assert.IsTrue(run.Challenge);
                 Assert.IsFalse(run.Travel(Vector2.up));
                 Clear(true);
                 Assert.IsTrue(map.Visited[1]);
                 int coins=b.coins;
                 Walk(30,0);
-                Walk(30,-23);
+                Walk(30,map.Wings[1].center.y);
                 Assert.IsFalse(run.Challenge);
                 Assert.AreEqual(coins,b.coins);
                 Walk(30,0);
                 Walk(60,0);
                 Clear();
                 Walk(62,0);
-                Walk(62,6);
-                Walk(60,6);
+                float turn=6*Mathf.Sign(map.Wings[2].center.y);
+                Walk(62,turn);
+                Walk(60,turn);
                 Assert.IsFalse(map.Visited[2]);
-                Walk(60,23);
+                Walk(60,map.Wings[2].center.y);
                 Assert.IsTrue(map.Visited[2]);
                 coins=b.coins;
-                Walk(60,6);
-                Walk(60,23);
+                Walk(60,turn);
+                Walk(60,map.Wings[2].center.y);
                 Assert.AreEqual(coins,b.coins);
             }
             finally { Object.DestroyImmediate(rules); }
@@ -188,11 +189,11 @@ namespace Necron.Tests
                     for(int i=0;i<count;i++) { run.Travel(direction*.2f); run.Visit(rules); }
                 }
                 Walk(Vector2.right,40);
-                Walk(Vector2.up,115);
+                Walk(Vector2.up*Mathf.Sign(run.Route.Map.Wings[0].center.y),Mathf.RoundToInt(Mathf.Abs(run.Route.Map.Wings[0].center.y)*5));
                 Assert.IsTrue(run.Route.Map.Visited[0]);
                 int balance=b.coins;
-                Walk(Vector2.down,115);
-                Walk(Vector2.up,115);
+                Walk(Vector2.down*Mathf.Sign(run.Route.Map.Wings[0].center.y),Mathf.RoundToInt(Mathf.Abs(run.Route.Map.Wings[0].center.y)*5));
+                Walk(Vector2.up*Mathf.Sign(run.Route.Map.Wings[0].center.y),Mathf.RoundToInt(Mathf.Abs(run.Route.Map.Wings[0].center.y)*5));
                 Assert.AreEqual(balance,b.coins);
                 Assert.AreEqual(balance,Journal.Recover(Journal.Pack(b),null).coins);
             }

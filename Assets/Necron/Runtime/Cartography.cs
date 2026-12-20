@@ -27,7 +27,7 @@ namespace Necron
         }
         public Cartography(Vault v)
         {
-            root=Square(v.hud.transform,0,0,264,122).transform;
+            root=Square(v.hud.transform,0,0,264,152).transform;
             var rt=(RectTransform)root;
             rt.anchorMin=rt.anchorMax=new Vector2(1,1);
             rt.anchoredPosition=new(-155,-153);
@@ -49,7 +49,7 @@ namespace Necron
             marker=Square(root,0,0,7,7);
             marker.color=Color.white;
             caption=Object.Instantiate(v.hud.hint,root);
-            caption.rectTransform.anchoredPosition=new Vector2(0,-46);
+            caption.rectTransform.anchoredPosition=new Vector2(0,-59);
             caption.fontSize=14;
             root.gameObject.SetActive(false);
         }
@@ -62,6 +62,22 @@ namespace Necron
             caption.text=run.Challenge?"Challenge Room":r.Map.Label(p,r);
             if(r==previous && cleared==r.Clears && index==r.Index && state==r.State && secret==r.Map.Visited[2] &&
                 loot==r.Map.Visited[0] && challenge==r.Map.Visited[1]) return;
+            if(previous!=r)
+            {
+                for(int j=0;j<5;j++)
+                {
+                    var rect=r.Map.Rooms[j];
+                    float x=(j-2)*47;
+                    halls[j].rectTransform.anchoredPosition=new(x,10+rect.center.y*1.48f);
+                    halls[j].rectTransform.sizeDelta=new(rect.width*1.55f,rect.height*1.48f);
+                    links[j].rectTransform.anchoredPosition=new(x+23,10+r.Map.Paths[j].center.y*1.48f);
+                    if(j>=3) continue;
+                    float y=10+r.Map.Wings[j].center.y*1.48f;
+                    halls[5+j].rectTransform.anchoredPosition=new(x,y);
+                    links[5+j].rectTransform.anchoredPosition=new(x,(y+10)/2);
+                    links[5+j].rectTransform.sizeDelta=new(4,Mathf.Abs(y-10));
+                }
+            }
             previous=r; cleared=r.Clears; index=r.Index; state=r.State;
             secret=r.Map.Visited[2]; loot=r.Map.Visited[0]; challenge=r.Map.Visited[1];
             for(int i=0;i<8;i++)

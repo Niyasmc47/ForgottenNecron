@@ -39,3 +39,11 @@ Loadout & training saves one weapon and four wearables per class, validated toge
 ## G • Controls and accessibility
 
 Settings → Display & controls cycles interface sound, shake (default off), reduced motion, damage numbers, combat effects, UI size (85–100%) and player URP render scale (70–100%). Fullscreen depends on host permission. Change eight keys with duplicate and reserved key rejection. Mouse, arrows and Shift remain alternatives. Tab toggles minimap size. Warnings retain timed shapes and text. No controller claim. Save v10 preserves earlier preferences. 79 EditMode and two PlayMode tests passed. Original code uses the installed URP runtime.
+
+## H • Migration, diagnostics and stress tests
+
+Chrome received a copy of a disposable Phase 5 IndexedDB at the same localhost origin. The v6 Ranger opened at level 4 with 316 XP, Rime jack +1, Volley +1, Brass guard, 84 coins, 5 ore and Hard unlocked. The saved set and K attack key survived reload and a closed/reopened browser. Existing two-slot validation still rejects broken payloads and newer malformed fields. No manual import/export or cloud backup. Keep a separate browser-profile backup.
+
+79 EditMode and three PlayMode tests passed. LivePatrol drove Vault.Advance with real views, Abyss Endless depth nine, Spark, Rain and Echo. The first Editor pass sampled 55 Necromancer and 108 Engineer steps. Median/p95 elapsed CPU-side call time in ms was 0.026/1.789 and 0.037/0.139 respectively. Active peaks were three and eight, shots four and eleven. Unscaled Editor intervals peaked at 243 and 62 ms including setup. GC.GetAllocatedBytesForCurrentThread returned zero deltas within this narrow call on Mono. That excludes logging, engine allocations and other frame work. No whole-frame zero allocation claim.
+
+A Pipeline ObjectDisposedException refers to HttpListenerResponse during a listener shutdown. The server recovered after assembly reload. The old gameplay domain-reload safeguard remains. Stop Play before recompilation. The scene uses shared two-bone mantle rigs and procedurally animated pieces. Rig replacement is tracked in the [quality plan](Quality.md).

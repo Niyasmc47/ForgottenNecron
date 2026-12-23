@@ -9,8 +9,9 @@ def build_root():
     parser.add_argument('--run',action='store_true',help='Serve the Crown of Hours dungeon')
     parser.add_argument('--explore',action='store_true',help='Serve the Phase 4 connected dungeon')
     parser.add_argument('--depth',action='store_true',help='Serve the Phase 5 release')
+    parser.add_argument('--circuit',action='store_true',help='Serve the Phase 6 player')
     args=parser.parse_args()
-    build='DepthWeb' if args.depth else 'ExploreWeb' if args.explore else 'CrownWeb' if args.run else 'StudyWeb' if args.studies else 'VaultRelease'
+    build='CircuitWeb' if args.circuit else 'DepthWeb' if args.depth else 'ExploreWeb' if args.explore else 'CrownWeb' if args.run else 'StudyWeb' if args.studies else 'VaultRelease'
     return Path(__file__).resolve().parents[2] / 'Builds' / build
 
 

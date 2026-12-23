@@ -11,6 +11,53 @@ namespace Necron.Tests
     public class VaultTests
     {
         [UnityTest]
+        public IEnumerator LivePatrol()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Necron/Scenes/BellVault.unity",
+                new LoadSceneParameters(LoadSceneMode.Single));
+            var v=Object.FindAnyObjectByType<Vault>();
+            var g=v.Game;
+            var rows=new System.Text.StringBuilder("role,step,ms,bytes,active,shots,ally,frameMs");
+            for(int hero=4;hero<=5;hero++)
+            {
+                var b=new Ledger{hero=hero,mode=4,cleared=5,depth=8};
+                b.xp[hero]=21000; b.skills[hero]=5; b.ranks[b.Held]=8; b.path[hero]=-3;
+                g.UseSession(b); g.Pick(0); g.Pick(hero);
+                g.Pick(9); g.Pick(2);
+                for(int i=1;i<=4;i++) { g.Pick(i); g.Pick(6); }
+                g.Pick(0); g.Pick(1); g.Pick(0); g.Pick(0);
+                g.Pick(0); g.Pick(7);
+                var run=g.Run;
+                Assert.AreEqual(5,run.Floor);
+                foreach(var power in new[]{Gift.Spark,Gift.Rain,Gift.Echo}) run.Route.Gifts.Add(power);
+                var kit=b.Stats(b.Held); run.Route.Gifts.Apply(kit);
+                var room=run.Route.All[3];
+                var d=new Duel(v.rules,room,kit,73,kit.Life);
+                v.StartRoom(d);
+                bool ally=false;
+                var watch=new System.Diagnostics.Stopwatch();
+                for(int tick=0;tick<160 && !d.Finished;tick++)
+                {
+                    var delta=d.Foe-d.Player;
+                    long start=System.GC.GetAllocatedBytesForCurrentThread();
+                    watch.Restart();
+                    v.Advance(.02f,delta.magnitude>8?delta.normalized:Vector2.zero,delta,true,false,false,tick%15==0);
+                    watch.Stop();
+                    long bytes=System.GC.GetAllocatedBytesForCurrentThread()-start;
+                    int n=0,p=0;
+                    foreach(var h in d.Mob) if(!h.Inactive) n++;
+                    foreach(var shot in d.Shots) if(shot.Left>0) p++;
+                    ally|=d.Summoned;
+                    rows.AppendLine();
+                    rows.Append($"{hero},{tick},{watch.Elapsed.TotalMilliseconds:F4},{bytes},{n},{p},{d.Summoned},{Time.unscaledDeltaTime*1000:F2}");
+                    if(!d.Finished) yield return null;
+                }
+                Assert.IsTrue(ally);
+            }
+            System.IO.Directory.CreateDirectory("Builds/Circuit");
+            System.IO.File.WriteAllText("Builds/Circuit/live.csv",rows.ToString());
+        }
+        [UnityTest]
         public IEnumerator SanctuaryThroughVictory()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Necron/Scenes/BellVault.unity",

@@ -27,3 +27,7 @@ Depths.cs generates the Bell Vault floor, trim, gates, chests, piers and pillars
 ## Phase 5
 
 Tools/Foundry/insignia.py contains the original polygon and path designs for all six portraits and the interface atlas. Run it from the project root with Python and ImageMagick (SVG support) to reproduce Assets/Necron/Resources/Insignia.png. No third-party artwork, font files or samples are embedded.
+
+## Phase 6
+
+Tools/Foundry/insignia.py extends the same project atlas with original line symbols for 15 enemies and 40 awards. Crossroads and Depths generate new geometry directly in Unity. Characters and sounds reuse the project Blender and synthetic libraries. No outside asset licenses added. Phase 7 still needs distinct rigs and authored audio.

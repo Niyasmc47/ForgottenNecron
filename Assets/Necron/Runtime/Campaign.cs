@@ -15,6 +15,7 @@ namespace Necron
         public int Selected { get; private set; }
         public bool Exploring=>Run!=null && !Run.Challenge && (Run.Route.State is Gate.Open or Gate.Won);
         public int Shelf { get; private set; }
+        public bool Classic {get;private set;}
         public bool ClassOnly {get;private set;}
         public bool ByGrade {get;private set;}
         public int[] Items {get;private set;}
@@ -152,9 +153,10 @@ namespace Necron
                         Save(); Go(Page.Dungeons,Book.OpenMode==0?"Win a run to unlock Hard":"Difficulty saved");
                         break;
                     }
+                    if(n==8) { Classic=!Classic; Go(Page.Dungeons); break; }
                     if(n==7) n=5;
                     if(!Book.CanVisit(n)) { Go(Page.Dungeons,"Clear the previous floor first"); break; }
-                    Run=new Expedition(Book,System.Environment.TickCount,n);
+                    Run=new Expedition(Book,System.Environment.TickCount,n,!Classic);
                     Save();
                     Enter();
                     break;

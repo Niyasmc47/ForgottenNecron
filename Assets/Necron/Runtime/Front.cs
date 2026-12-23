@@ -48,7 +48,7 @@ namespace Necron
                     break;
                 case Page.Dungeons:
                     Header(c,"Dungeon run");
-                    Say("Select a floor     •     Walk east through each open gate",-575,208,1100,19,Dim);
+                    Say("Follow gold bridges and the compass prompt",-575,208,755,19,Dim);
                     for(int i=0;i<5;i++)
                     {
                         int x=-472+236*i;
@@ -63,6 +63,7 @@ namespace Necron
                     Action("Return",20,-455,-190);
                     Action("Mode    "+Threat.Labels[b.mode],16,-102,-190,362,55,"Cycle unlocked difficulties. Floor victories open harder modes.");
                     Action(b.CanVisit(5)?"Endless    Depth "+(b.depth+1):"Endless    Clear Prism Keep",29,351,-190,452,55,"One harder run per depth. Three boss shards.");
+                    Action(c.Classic?"Layout   Classic":"Layout   Crossroads",3,404,208,342);
                     Say($"+{7*b.mode} coins and +{6*b.mode} XP per hall",0,-247,460,17,Mint,32,true);
                     break;
                 case Page.Pause:

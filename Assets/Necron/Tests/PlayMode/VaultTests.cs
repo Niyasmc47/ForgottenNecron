@@ -58,7 +58,11 @@ namespace Necron.Tests
                     for(int j=0;j<500 && game.Screen==Page.Fight && game.Exploring;j++)
                     {
                         var p=game.Run.Route.Map.Position;
-                        var dir=Mathf.Abs(p.y)>.26f?Vector2.down*Mathf.Sign(p.y):Vector2.right;
+                        var map=game.Run.Route.Map;
+                        Vector2 forward=map.Heading[room];
+                        var axis=Vector2.Perpendicular(forward);
+                        float offset=Vector2.Dot(p-map.Rooms[room].center,axis);
+                        var dir=Mathf.Abs(offset)>.26f?-axis*Mathf.Sign(offset):forward;
                         var eye=v.view.transform.position;
                         v.Advance(.033f,dir,dir,false,false,false);
                         if(!game.Exploring && game.Screen==Page.Fight)

@@ -3,14 +3,16 @@ using System.Collections.Generic;
 
 namespace Necron
 {
-    public sealed class Depths
+    public sealed partial class Depths
     {
         public const int Pitch=30;
         public readonly RectInt[] Rooms=new RectInt[5],Paths=new RectInt[5],Wings=new RectInt[3],Spurs=new RectInt[3];
-        public Depths(int seed,int tier)
+        public Depths(int seed,int tier,bool circuit=false)
         {
             // Separate layout stream keeps geometry stable when reward tables change.
             var dice=new System.Random(unchecked(seed*397 ^ tier*107));
+            Circuit=circuit;
+            if(circuit) { Generate(dice); return; }
             for(int i=0;i<5;i++)
             {
                 int half=i==0?9:(i==4?12:i==3?11:10)+dice.Next(i>=3?2:3);
@@ -40,10 +42,10 @@ namespace Necron
             for(int i=0;i<3;i++)
                 if(Inside(Wings[i],p)) return i==0?"Treasure Room":i==1?"Challenge Room":"Secret Vault";
             for(int i=0;i<5;i++) if(Inside(Rooms[i],p)) return i==4?"Boss Room":route.All[i].Name;
-            return "Passage";
+            return HasSpring && Inside(Extra[3],p)?"Healing spring":"Passage";
         }
         public Vector2 Position { get; private set; }
-        public bool Outside=>Position.x>Paths[4].xMax-2;
+        public bool Outside=>Circuit?Inside(Paths[4],Position) && Vector2.Dot(Position-Door(4),Heading[4])>6:Position.x>Paths[4].xMax-2;
         public static bool Inside(RectInt r,Vector2 p,float pad=0)=>
             p.x>=r.xMin+pad && p.x<=r.xMax-pad && p.y>=r.yMin+pad && p.y<=r.yMax-pad;
         public static bool Cut(int i,Vector2 p,RectInt bounds,float pad=0)
@@ -53,13 +55,14 @@ namespace Necron
             return i switch {
                 1=>x<3+pad && y<3+pad,
                 2=>x+y<4+pad,
-                3=>Mathf.Abs(d.x)<3+pad && y<2+pad,
+                3=>x<3+pad && y<2+pad,
                 4=>x+y<5+pad,_=>false
             };
         }
         public bool Floor(Vector2 p)
         {
             for(int i=0;i<Rooms.Length;i++) if(Inside(Rooms[i],p)) return !Cut(i,p,Rooms[i]);
+            foreach(var r in Extra) if(Inside(r,p)) return true;
             foreach(var r in Paths) if(Inside(r,p)) return true;
             foreach(var r in Wings) if(Inside(r,p)) return true;
             foreach(var r in Spurs) if(Inside(r,p)) return true;
@@ -214,9 +217,21 @@ namespace Necron
                     Box(q.x,.97f,q.y,2.1f,.18f,1.07f,0xffc35b);
                     lids[i]=Flush("Treasure lid");
                 }
+                if(plan.Circuit)
+                {
+                    var delta=(wing.center-plan.Rooms[i].center).normalized;
+                    sideGates[i]=Bars(wing.center-delta*(wing.width/2),delta,i==2?.5f:1);
+                    continue;
+                }
                 float z=wing.center.y<0?wing.yMax:wing.yMin;
                 for(int j=-4;j<=4;j++) Box(q.x+j*(i==2?.21f:.43f),0,z,.12f,1.6f,.14f,0xb99956);
                 sideGates[i]=Flush("Side gate");
+            }
+            foreach(var area in plan.Extra)
+            {
+                foreach(var t in area.allPositionsWithin) Tile(t.x+.5f,t.y+.5f,0x366569);
+                if(area.width==10) Box(area.center.x,0,area.center.y,2,.28f,2,0xffc35b);
+                Flush("Branch");
             }
             for(int i=-1;i<=5;i++)
             {
@@ -248,7 +263,7 @@ namespace Necron
                     }
                 }
                 float x=r.xMax,gateY=plan.Paths[i].center.y;
-                foreach(int side in new[]{-1,1})
+                if(!plan.Circuit) foreach(int side in new[]{-1,1})
                 {
                     Box(x,0,gateY+side*2.25f,.82f,2.7f,.82f,0x4b4a62);
                     for(int j=0;j<4;j++) Box(x,j*.85f,gateY+side*2.25f,.95f,.14f,.95f,0xbf874b);
@@ -259,7 +274,7 @@ namespace Necron
                     for(int n=0;n<3;n++)
                     {
                         float px=r.center.x+s*(r.width*.5f-2-n*1.5f);
-                        if(i<3 && plan.Wings[i].center.y>0 && Mathf.Abs(px-r.center.x)<3 || !plan.Floor(new Vector2(px,r.yMax-.5f))) continue;
+                        if(Mathf.Abs(px-r.center.x)<3 || !plan.Floor(new Vector2(px,r.yMax-.5f))) continue;
                         if(tier>0) { Landmark(px,r.yMax); continue; }
                         Box(px,1.12f,r.yMax,.73f,1.75f,.85f,0x635c6a);
                         Box(px,2.84f,r.yMax,.97f,.25f,1,0xb8814e);
@@ -275,6 +290,17 @@ namespace Necron
                 }
                 Flush("Hall "+i);
                 foreach(var t in plan.Paths[i].allPositionsWithin) Tile(t.x+.5f,t.y+.5f,0x635445);
+                if(plan.Circuit)
+                {
+                    var path=plan.Paths[i];
+                    bool east=plan.Heading[i].x!=0;
+                    foreach(int j in new[]{-1,1})
+                        Box(path.center.x+(east?0:j*1.6f),.03f,path.center.y+(east?j*1.6f:0),east?path.width:.1f,.02f,east?.1f:path.height,0xffc35b);
+                    Flush("Crossing");
+                    gates[i]=Bars(plan.Door(i),plan.Heading[i]);
+                    entries[i]=Bars(i>0?plan.Door(i,true):plan.Door(i),i>0?plan.Heading[i-1]:plan.Heading[0]);
+                    continue;
+                }
                 foreach(int s in new[]{-1,1}) Box(plan.Paths[i].center.x,.03f,gateY+s*1.48f,plan.Paths[i].width,.02f,.08f,0xe4ad62);
                 Flush("Bridge "+i);
                 for(int j=-4;j<=4;j++) Box(x,0,gateY+j*.43f,.16f,2.1f,.14f,0xbe7843);
@@ -283,6 +309,15 @@ namespace Necron
                 entries[i]=Object.Instantiate(gates[i],root.transform);
                 entries[i].localPosition=new Vector3(-r.width,0,i==0?0:plan.Paths[i-1].center.y-gateY);
             }
+        }
+        Transform Bars(Vector2 center,Vector2 direction,float scale=1)
+        {
+            for(int j=-4;j<=4;j++)
+            {
+                var p=center+Vector2.Perpendicular(direction)*(.44f*j*scale);
+                Box(p.x,0,p.y,.17f,1.96f,.17f,0xcfa363);
+            }
+            return Flush("Portcullis");
         }
         public void Show(Route r,bool challenge=false)
         {

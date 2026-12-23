@@ -19,13 +19,14 @@ namespace Necron
         public readonly Vector2[] Pillars;
         public readonly bool Night;
         public RectInt Bounds;
+        public int Shape=-1;
         public Threat Threat;
         public Trait Elite;
-        public Chamber Place(RectInt bounds,Vector2 entry)
+        public Chamber Place(RectInt bounds,Vector2 entry,int shape=-1)
         {
             Vector2 center=bounds.center;
             var wave=System.Array.ConvertAll(Wave,s=>new Spawn(s.Kind,s.At.x+center.x,s.At.y+center.y));
-            return new Chamber(Name,entry,Night,wave,System.Array.ConvertAll(Pillars,p=>p+Vector2.right*center.x)){Bounds=bounds};
+            return new Chamber(Name,entry,Night,wave,System.Array.ConvertAll(Pillars,p=>p+(shape<0?Vector2.right*center.x:center))){Bounds=bounds,Shape=shape};
         }
         public Chamber(string name,Vector2 entry,bool night,Spawn[] wave,params Vector2[] pillars)
         {
@@ -40,7 +41,7 @@ namespace Necron
             return true;
         }
         public bool Contains(Vector2 p)=>Bounds.width==0 || (Depths.Inside(Bounds,p) &&
-            !Depths.Cut(Mathf.RoundToInt(Bounds.center.x/30),p,Bounds));
+            !Depths.Cut(Shape<0?Mathf.RoundToInt(Bounds.center.x/30):Shape,p,Bounds));
         public Vector2 Walk(Vector2 point,float radius)
         {
             foreach(var p in Pillars)
@@ -50,7 +51,7 @@ namespace Necron
                     point=p+(offset==Vector2.zero?Vector2.right:offset.normalized)*1.2f;
             }
             if(Bounds.width==0) return Vector2.ClampMagnitude(point,radius);
-            int id=Mathf.RoundToInt(Bounds.center.x/30);
+            int id=Shape<0?Mathf.RoundToInt(Bounds.center.x/30):Shape;
             while(Depths.Cut(id,point,Bounds,.64f))
                 point=Vector2.MoveTowards(point,Bounds.center,.2f);
             return new Vector2(Mathf.Clamp(point.x,Bounds.xMin+.55f,Bounds.xMax-.55f),
@@ -72,9 +73,9 @@ namespace Necron
         public Chamber Here => rooms[Index];
         public Gate State { get; private set; }
         public bool Final => Index==rooms.Length-1;
-        public Route(int seed,bool deep=false,int tier=0,int mode=0,int depth=0)
+        public Route(int seed,bool deep=false,int tier=0,int mode=0,int depth=0,bool circuit=false)
         {
-            Threat=new Threat(tier,mode,depth); Tier=tier; Seed=seed; Map=new Depths(seed,tier);
+            Threat=new Threat(tier,mode,depth); Tier=tier; Seed=seed; Map=new Depths(seed,tier,circuit);
             var rng=new System.Random(seed);
             float Side()=>rng.Next(2)==0?-1:1;
             float s=Side(), t=Side();
@@ -111,7 +112,14 @@ namespace Necron
                     rooms[i]=new Chamber("Stone oath",Vector2.zero,false,new Spawn[]{
                         new(Kind.Bulwark,-2,1),new(Kind.Cantor,4,3)},new(-3,-3),new(3,-3));
                 var rect=Map.Rooms[i];
-                rooms[i]=rooms[i].Place(rect,new Vector2(rect.xMin+1,i==0?0:Map.Paths[i-1].center.y));
+                var entry=circuit && i>0?Map.Door(i,true)+(Vector2)Map.Heading[i-1]:
+                    new Vector2(rect.xMin+1,i==0?0:Map.Paths[i-1].center.y);
+                if(circuit && i>0)
+                {
+                    var h=rooms[i];
+                    rooms[i]=new Chamber(h.Name,entry,h.Night,h.Wave,new(-6,-5),new(6,5));
+                }
+                rooms[i]=rooms[i].Place(rect,entry,circuit?i:-1);
                 rooms[i].Threat=Threat;
                 rooms[i].Elite=Threat.Elite(i,0,seed);
             }

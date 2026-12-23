@@ -14,6 +14,7 @@ namespace Necron
     {
         readonly Image[] halls=new Image[8], links=new Image[8];
         readonly Image marker;
+        readonly Image[] branches=new Image[4];
         readonly Text caption;
         readonly Transform root;
         static Image Square(Transform parent,float x,float y,float w,float h)
@@ -46,6 +47,7 @@ namespace Necron
                     text.text=new[]{"B","T","!","?"}[i-4];
                 }
             }
+            for(int i=0;i<4;i++) branches[i]=Square(root,0,0,1,1);
             marker=Square(root,0,0,7,7);
             marker.color=Color.white;
             caption=Object.Instantiate(v.hud.hint,root);
@@ -62,7 +64,7 @@ namespace Necron
             rectMap.anchoredPosition=exploring?new(-155,-153):new(187,-207);
             rectMap.localScale=compact?Vector3.one*.8f:Vector3.one;
             var r=run.Route;
-            marker.rectTransform.anchoredPosition=new Vector2((p.x/30-2)*47,10+p.y*1.48f);
+            marker.rectTransform.anchoredPosition=r.Map.Project(p);
             caption.text=run.Challenge?"Challenge Room":r.Map.Label(p,r);
             if(r==previous && cleared==r.Clears && index==r.Index && state==r.State && secret==r.Map.Visited[2] &&
                 loot==r.Map.Visited[0] && challenge==r.Map.Visited[1]) return;
@@ -82,6 +84,20 @@ namespace Necron
                     links[5+j].rectTransform.sizeDelta=new(4,Mathf.Abs(y-10));
                 }
             }
+            for(int j=0;j<branches.Length;j++)
+            {
+                var item=branches[j];
+                item.gameObject.SetActive(j<r.Map.Extra.Length && r.Clears>(j<2?0:3));
+                if(item.gameObject.activeSelf) Fit(item,r.Map.Extra[j],r.Map);
+            }
+            if(r.Map.Circuit)
+            {
+                for(int j=0;j<8;j++)
+                {
+                    Fit(halls[j],j<5?r.Map.Rooms[j]:r.Map.Wings[j-5],r.Map);
+                    Fit(links[j],j<5?r.Map.Paths[j]:r.Map.Spurs[j-5],r.Map);
+                }
+            }
             previous=r; cleared=r.Clears; index=r.Index; state=r.State;
             secret=r.Map.Visited[2]; loot=r.Map.Visited[0]; challenge=r.Map.Visited[1];
             for(int i=0;i<8;i++)
@@ -93,6 +109,12 @@ namespace Necron
                 links[i].gameObject.SetActive(i<5?i<r.Clears:known);
                 halls[i].color=done?new Color(.09f,.56f,.47f):new Color(.58f,.25f,.21f);
             }
+        }
+        static void Fit(Image item,RectInt rect,Depths map)
+        {
+            item.rectTransform.anchoredPosition=map.Project(rect.center);
+            item.rectTransform.sizeDelta=new(rect.width*1.23f,rect.height*.89f);
+            if(item.transform.childCount==0) item.color=new Color(.75f,.55f,.27f);
         }
         Route previous;
         Gate state;

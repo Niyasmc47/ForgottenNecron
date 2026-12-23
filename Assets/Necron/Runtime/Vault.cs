@@ -179,7 +179,7 @@ namespace Necron
                 Shader.SetGlobalVector("_Feet",new Vector4(point.x,point.z,-100,-100));
                 if(Game.Run.SidePaid) { found=2; dungeon.Show(route); }
                 found-=dt;
-                hud.prompt.text=found>0?"Treasure collected":route.Final?"Walk east to exit  >":"Gate open    /    Walk east  >";
+                hud.prompt.text=found>0?"Treasure collected":(route.Final?"Exit    ":"Gate open    ")+map.Direction(route.Index);
                 hud.hint.text="";
                 hud.enemy.text=route.Final?"Exit   >":"Explore";
                 hud.guard.transform.parent.gameObject.SetActive(false);

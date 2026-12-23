@@ -1,4 +1,5 @@
 # ForgottenNecron • Phase 5
+See [Phase 6](Circuit.md) for changes since the Phase 5 baseline.
 
 See [Phase 5](Depth.md) for current changes and verification.
 

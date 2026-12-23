@@ -117,13 +117,13 @@ namespace Necron
         public readonly bool Deep;
         public readonly int Floor;
         public Expedition(Ledger ledger,int seed,bool deep=false):this(ledger,seed,deep && ledger.wins>0?1:0) {}
-        public Expedition(Ledger ledger,int seed,int floor)
+        public Expedition(Ledger ledger,int seed,int floor,bool circuit=false)
         {
             if(!ledger.CanVisit(floor)) throw new System.ArgumentOutOfRangeException(nameof(floor));
             Floor=floor; Deep=floor>0;
             if(!ledger.Valid() || ledger.Held<0) throw new System.ArgumentException("Equip a weapon before entry");
             book=ledger; hero=book.hero; weapon=book.Held;
-            Route=new Route(seed,Deep,floor==5?1+book.depth%4:floor,book.mode,floor==5?5+book.depth:0);
+            Route=new Route(seed,Deep,floor==5?1+book.depth%4:floor,book.mode,floor==5?5+book.depth:0,circuit);
             book.runs++;
             Carry=book.Stats(weapon).Life;
         }
@@ -134,7 +134,7 @@ namespace Necron
             Route.Gifts.Apply(kit);
             kit.RoomNumber=Route.Index+1;
             var room=Route.Here;
-            if(Route.Index>0) room=new Chamber(room.Name,Route.Map.Position,room.Night,room.Wave,room.Pillars){Bounds=room.Bounds,Threat=room.Threat,Elite=room.Elite};
+            if(Route.Index>0) room=new Chamber(room.Name,Route.Map.Position,room.Night,room.Wave,room.Pillars){Bounds=room.Bounds,Shape=room.Shape,Threat=room.Threat,Elite=room.Elite};
             return Battle=new Duel(rules,room,kit,Route.Seed+Route.Index,Carry);
         }
         public bool Settle()
@@ -233,6 +233,12 @@ namespace Necron
             if(Challenge || Route.State is not (Gate.Open or Gate.Won)) return;
             var m=Route.Map;
             SidePaid=false;
+            if(m.HasSpring && !m.Rested && Depths.Inside(m.Extra[3],m.Position,2))
+            {
+                m.Rested=true;
+                Carry=Mathf.Min(Battle.Loadout.Life,Carry+40);
+                Bonus(12,1);
+            }
             for(int i=0;i<3;i++)
             {
                 if(m.Visited[i] || !Depths.Inside(m.Wings[i],m.Position,.7f)) continue;
@@ -246,7 +252,7 @@ namespace Necron
                 Challenge=true;
                 var center=m.Wings[1].center;
                 float y=center.y+Mathf.Sign(center.y)*4;
-                var wave=new Spawn[]{new(Kind.Seer,34,y),new(Kind.Sentinel,26,y)};
+                var wave=new Spawn[]{new(Kind.Seer,center.x+4,y),new(Kind.Sentinel,center.x-4,y)};
                 var side=new Chamber("Challenge Room",m.Position,true,wave){Bounds=m.Wings[i],Threat=Route.Threat,Elite=Route.Threat.Elite(3,0,Route.Seed)};
                 var kit=book.Stats(weapon);
                 Route.Gifts.Apply(kit);

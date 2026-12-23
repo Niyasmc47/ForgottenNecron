@@ -181,7 +181,7 @@ namespace Necron
                 if(Game.Run.SidePaid) { found=2; dungeon.Show(route); }
                 found-=dt;
                 hud.prompt.text=found>0?"Treasure collected":(route.Final?"Exit    ":"Gate open    ")+map.Direction(route.Index);
-                hud.hint.text="";
+                hud.hint.text=Game.Book.coach?"Walk through the gate or reach a chest for loot":"";
                 hud.enemy.text=route.Final?"Exit   >":"Explore";
                 hud.guard.transform.parent.gameObject.SetActive(false);
                 hud.dash.transform.parent.gameObject.SetActive(false);
@@ -237,6 +237,16 @@ namespace Necron
 
             if(Has(events,Cue.Dash)) dashTrail.position=World(player)+Vector3.up*.1f;
             Present(dt,events,player!=Match.Player,foe!=Match.Foe);
+            if(Game?.Book.coach==true && Match.Room!=null)
+            {
+                var b=Game.Book;
+                if(move!=Vector2.zero) b.lesson|=1;
+                if(Has(events,Cue.Swing|Cue.Fire)) b.lesson|=2;
+                if(Has(events,Cue.Dash)) b.lesson|=4;
+                if(Has(events,Cue.Guard)) b.lesson|=8;
+                if(Has(events,Cue.Cast)) b.lesson|=16;
+                hud.prompt.text=b.Tip();
+            }
             if(ending>=1 && Match.Room!=null) Game.Results();
         }
 

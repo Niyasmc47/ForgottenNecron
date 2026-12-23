@@ -69,6 +69,7 @@ namespace Necron
                 if(book.version==7)
                 {
                     book.guide=new Guide();
+                    book.packs=new int[30];
                     book.version=Ledger.Version;
                 }
                 return book.Valid()?book:null;

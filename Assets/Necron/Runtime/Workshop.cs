@@ -36,6 +36,7 @@ namespace Necron
                 Art(armor?Slots[id%4]:WeaponIcon(Weapon.All[id].Style),x,y+28,55,level<0?Dim:color);
                 Say(name,x,y-17,width-21,19,color,30,true);
                 Say(worn?"Equipped   +"+level:level<0?"Locked":"Rank   +"+level,x,y-47,width-21,16,worn?Mint:Dim,28,true);
+                if(!armor && b.Starred(id)) Art(2,x-width/2+29,y+50,21);
                 if(worn || level<0) Art(worn?21:19,x+width/2-29,y+50,19,worn?Sea:Dim);
                 if(pick==id) { cursor=i; Plate(x,y-72,width-14,5,Sea); }
             }
@@ -74,6 +75,8 @@ namespace Necron
                 Action($"Page {c.Shelf/6+1} of {(c.Items.Length+5)/6}",20,-253,-217,207);
                 Action(c.ClassOnly?"Class only":"All weapons",7,-451,211,260,51,"Toggle weapons for this class");
                 Action(c.ByGrade?"Rarity first":"Catalog order",11,-112,211,316,51,"Change sort order");
+                Action(b.Starred(pick)?"Unstar":"Star",2,-18,-217,210,48,"Favorites appear first");
+                Action(c.Searching?c.Query+"|":c.Query==""?"Search":c.Query,-1,366,-230,372,40,"Type letters. Enter applies. Esc clears.");
             }
         }
         void UpgradePage(Campaign c)

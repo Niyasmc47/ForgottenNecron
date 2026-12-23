@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Necron
 {
-    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor, Skills, Craft, Dungeons, Records, Relics, Trials, Archive }
+    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor, Skills, Craft, Dungeons, Records, Relics, Trials, Archive, Camp, Exchange }
     public sealed class Campaign
     {
         readonly Vault vault;
@@ -17,16 +17,21 @@ namespace Necron
         public int Shelf { get; private set; }
         public bool Classic=>Book.history.classic;
         public int Filter,Section,Leaf;
+        public string Query="";
+        public bool Searching;
         public bool ClassOnly {get;private set;}
         public bool ByGrade {get;private set;}
         public int[] Items {get;private set;}
         void Catalog(bool reset)
         {
-            if(reset) { ClassOnly=false; ByGrade=false; }
+            if(reset) { ClassOnly=false; ByGrade=Searching=false; Query=""; }
             var list=new System.Collections.Generic.List<int>();
             for(int i=0;i<Weapon.All.Length;i++)
-                if(!ClassOnly || (int)Weapon.All[i].Owner==Book.hero) list.Add(i);
+                if((!ClassOnly || (int)Weapon.All[i].Owner==Book.hero) &&
+                    Weapon.All[i].Name.IndexOf(Query,System.StringComparison.OrdinalIgnoreCase)>=0) list.Add(i);
+            if(list.Count==0) { Go(Page.Bag,"No matches. Showing previous results"); return; }
             if(ByGrade) list.Sort((a,b)=>Weapon.All[a].Grade==Weapon.All[b].Grade?a-b:Weapon.All[b].Grade.CompareTo(Weapon.All[a].Grade));
+            list=System.Linq.Enumerable.ToList(System.Linq.Enumerable.OrderByDescending(list,Book.Starred));
             Items=list.ToArray();
             int index=list.IndexOf(Selected);
             if(index<0) { index=0; Selected=Items[0]; }
@@ -133,15 +138,30 @@ namespace Necron
                         case 4: Go(Page.Roles); break;
                         case 5: Selected=0; Go(Page.Armor); break;
                         case 6: Go(Page.Skills); break;
+                        case 11: Go(Page.Camp); break;
                         case 10: Go(Page.Relics); break;
                         case 9: Go(Page.Records); break;
                         case 8: Go(Page.Pause); break;
                         case 7: if(Book.Held>=0) Go(Page.Craft); else Go(Page.Lodge,"Equip a weapon first"); break;
                     }
                     break;
+                case Page.Camp:
+                    if(n==0) { Go(Page.Lodge); break; }
+                    if(n==1) { Book.coach=!Book.coach; if(Book.coach) Book.lesson=0; Save(); Go(Page.Camp); break; }
+                    bool success=n==2?Book.StorePack():Book.RestorePack();
+                    if(success) Save();
+                    Go(Page.Camp,success?(n==2?"Class loadout saved":"Loadout equipped"):"Equip a weapon and save a set first");
+                    break;
+                case Page.Exchange:
+                    if(n==1) { Go(Page.Relics); break; }
+                    bool traded=Book.Salvage();
+                    if(traded) Save();
+                    Go(Page.Relics,traded?"Trade complete":"Need three shards");
+                    break;
                 case Page.Relics:
                     if(n==6) { Go(Page.Lodge); break; }
-                    bool changed=n==5?Book.Salvage():Book.Attune(n);
+                    if(n==5) { Go(Page.Exchange); break; }
+                    bool changed=Book.Attune(n);
                     if(changed) Save();
                     Go(Page.Relics,changed?"Saved":n==5?"Need three shards":"Defeat this boss first");
                     break;
@@ -189,7 +209,9 @@ namespace Necron
                     }
                     if(n==7) Go(Page.Lodge);
                     if(n==8) { Shelf=Shelf+6>=Items.Length?0:Shelf+6; Selected=Items[Shelf]; Go(Page.Bag); }
-                    if(n==9) { ClassOnly=!ClassOnly; Catalog(false); }
+                    if(n==11) { Book.stars^=1<<Selected; Save(); Catalog(false); }
+                    if(n==12) { Searching=true; Query=""; Catalog(false); }
+                    if(n==9) { Query=""; ClassOnly=!ClassOnly; Catalog(false); }
                     if(n==10) { ByGrade=!ByGrade; Catalog(false); }
                     break;
                 case Page.Armor:
@@ -218,7 +240,7 @@ namespace Necron
                     if(paid) { Save(); Mix.Play(vault.tones[8]); }
                     Go(Page.Lodge,paid?"Upgrade forged":expected>=(Skill?Ledger.SkillCap:Weapon.Cap)?"Maximum rank":"Not enough coins or ore");
                     break;
-                case Page.Draft: if(Run.Cross(n)) { Save(); Go(Page.Fight); } break;
+                case Page.Draft: if(Run.Cross(n)) { if(Book.coach) Book.lesson|=32; Save(); Go(Page.Fight); } break;
                 case Page.End: Run=null; Go(Page.Lodge); break;
                 case Page.Pause:
                     if(n==0) { vault.SetPaused(false); Go(Run==null?Page.Lodge:Page.Fight); break; }
@@ -238,12 +260,32 @@ namespace Necron
         }
         public bool Tick(Keyboard keys,Mouse mouse)
         {
+            if(Searching)
+            {
+                if(keys.enterKey.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame)
+                {
+                    Searching=false;
+                    if(keys.escapeKey.wasPressedThisFrame) Query="";
+                }
+                else if(keys.backspaceKey.wasPressedThisFrame && Query.Length>0) Query=Query[..^1];
+                else
+                {
+                    string old=Query;
+                    for(int i=0;i<26 && Query.Length<16;i++)
+                        if(keys[(Key)((int)Key.A+i)].wasPressedThisFrame) Query+=(char)('a'+i);
+                    if(keys.spaceKey.wasPressedThisFrame && Query.Length<16) Query+=" ";
+                    if(old==Query) return true;
+                }
+                Catalog(false);
+                return true;
+            }
             if(keys.escapeKey.wasPressedThisFrame || keys.pKey.wasPressedThisFrame)
             {
                 if(Screen==Page.Fight) Pause();
                 else if(Screen==Page.Pause) Pick(0);
                 else if(Screen is Page.Archive or Page.Trials) Go(Page.Records);
-                else if(Screen is Page.Skills or Page.Craft or Page.Dungeons or Page.Records or Page.Relics) Go(Page.Lodge);
+                else if(Screen==Page.Exchange) Go(Page.Relics);
+                else if(Screen is Page.Camp or Page.Skills or Page.Craft or Page.Dungeons or Page.Records or Page.Relics) Go(Page.Lodge);
                 else if(Screen==Page.Armor) Pick(10);
                 else if(Screen==Page.Bag) Pick(7);
                 else if(Screen==Page.Forge || Screen==Page.Quit) Pick(1);

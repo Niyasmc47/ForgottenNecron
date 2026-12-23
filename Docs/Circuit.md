@@ -31,3 +31,7 @@ Endless cycles Swift, Armored, Chilling and double currency halls, with elite bo
 BuildMatrix runs the fourth hall with four seeds, all 18 weapons, levels 1/12/30 and ranks 0/4/8 on Normal, Expert and Abyss with late Endless modifiers. It presses skills on cooldown, reacts to the focused tell and uses all four fusions across mid and late builds. 215/216 clears both before and after tuning. Arc loom led late clears at 2.65 s mean, now 2.88 s after reducing damage, rate and chain fraction. Right-branch Arcanist gained 10 HP. Mid Starfall still lost once against mixed pressure. Early melee averaged about six seconds for Vanguard. Tactics, telegraphs and incoming hits warrant playtesting before further changes. See BuildMatrix.cs for the reproducible local CSV. The simulations exercise mechanics, without measuring displayed frames.
 
 77 EditMode and two PlayMode tests passed. Original code only.
+
+## F • Camp
+
+Loadout & training saves one weapon and four wearables per class, validated together. Runes, forge and class progress remain live. Start training enables prompts that follow movement, attacks, dashes, guards, skills and drafts. Training can be skipped or restarted. The inventory accepts English letter and space searches. Enter applies and Escape clears while editing. Stars sort first within the selection. Shard exchanges require confirmation. Save v9, 78 EditMode and two PlayMode tests passed. Original code and project icons only.

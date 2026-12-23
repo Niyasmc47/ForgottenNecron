@@ -108,11 +108,12 @@ namespace Necron
             var job=Calling.All[b.hero];
             var k=b.Stats(b.Held>=0?b.Held:job.First);
             Header(c,"Base");
-            Say("C A M P",-584,228,190,15,Gold);
+
             Action("<b>Dungeon run</b>",3,366,-206,428,76,"Choose a floor and difficulty","88512F");
             string[] links={"Inventory","Weapon forge","Ability upgrades","Change class","Equipment","Skill tree","Runes & elements","Settings","Daily & records","Boss relics"};
             for(int i=0;i<links.Length;i++)
                 Action(links[i],i+4,-467,177-i*47,240,43,links[i]+"    "+(i<8?"Press "+(i+2):"Review your local progression"));
+            Action("Loadout & training",12,-467,226,240,43);
             Plate(-106,-11,410,482,Rule);
             Art(b.hero,-106,24,408,"FFFFFF",true);
             Plate(-106,-193,408,116,"101B2C");
@@ -177,6 +178,8 @@ namespace Necron
             switch(c.Screen)
             {
                 case Page.Lodge: Dashboard(c);break;
+                case Page.Camp: Camp(c);break;
+                case Page.Exchange: Header(c,"Trade shards"); Say("Spend 3 shards for 75 coins and 6 ore?",0,45,950,26,Gold,50,true); Action("Confirm",21,-143,-60); Action("Cancel",20,143,-60);break;
                 case Page.Archive: Archive(c);break;
                 case Page.Trials: Trials(c);break;
                 case Page.Records: Records(c);break;

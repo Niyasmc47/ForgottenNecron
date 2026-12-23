@@ -69,6 +69,19 @@ namespace Necron.Tests
             r.guide.gifts=-1;
             Assert.IsFalse(r.Valid());
         }
+        [Test] public void LoadoutRoundTrip()
+        {
+            var b=new Ledger{coach=true,lesson=7,stars=1};
+            b.Wear(0); b.Wear(3);
+            Assert.IsTrue(b.StorePack());
+            b.Wear(0); b.Equip(-1);
+            b=Journal.Recover(Journal.Pack(b),"");
+            Assert.IsTrue(b.Starred(0) && b.coach && b.RestorePack());
+            Assert.AreEqual(0,b.Worn(0));
+            b.packs[1]=8;
+            Assert.IsFalse(b.RestorePack());
+            Assert.AreEqual(0,b.Worn(0));
+        }
         [Test] public void ThousandPlans()
         {
             int safe=0,west=0,north=0;

@@ -33,6 +33,27 @@ namespace Necron.Tests
             }
             finally { Object.DestroyImmediate(rules); }
         }
+        [Test] public void StandardAndRecords()
+        {
+            var b=new Ledger{hero=1,coins=321,version=6,history=null};
+            b.xp[1]=20000; b.ranks[3]=8;
+            b=Journal.Recover(Journal.Pack(b),"");
+            Assert.AreEqual(321,b.coins);
+            int day=20261223,seed=Chronicle.Seed(day);
+            var a=new Expedition(b,seed,0,true,day,true);
+            var fresh=new Expedition(new Ledger{hero=1},seed,0,true,day,true);
+            Assert.AreEqual(fresh.Carry,a.Carry);
+            CollectionAssert.AreEqual(fresh.Route.Map.Rooms,a.Route.Map.Rooms);
+            Assert.Greater(b.Stats(3).Life,a.Carry);
+            foreach(int t in new[]{900,740,800}) b.history.Submit(1,0,0,day,true,t,0);
+            b.history.Submit(1,2,5,0,false,1000,8);
+            var h=Journal.Recover(Journal.Pack(b),"").history;
+            Assert.AreEqual(740,h.daily[2]);
+            Assert.AreEqual(1000,h.best[47]);
+            Assert.AreEqual(8,h.deepest[7]);
+            h.Submit(1,0,0,day+1,true,1200,0);
+            Assert.AreEqual(1200,h.daily[2]);
+        }
         [Test] public void ThousandPlans()
         {
             int safe=0,west=0,north=0;

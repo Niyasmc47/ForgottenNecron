@@ -116,6 +116,7 @@ namespace Necron
             }
             power+=(Loadout?.Ember??0)*(h.Slow>0?10:5);
             if(h.Shielded) power=Mathf.Max(1,power*2/3);
+            Dealt+=Mathf.Min(h.HP,power);
             h.HP=Mathf.Max(0,h.HP-power);
             Combine(h);
             h.Flash=.09f; Contact=h.At;
@@ -244,7 +245,9 @@ namespace Necron
         Cue Hurt(int power,bool immune)
         {
             if(immune || grace>0) return Cue.None;
+            var before=Health;
             Health=Mathf.Max(0,Health-Mathf.Max(1,power-(Loadout?.Armor??0)));
+            Taken+=before-Health;
             if(Loadout?.Chill==true) foreach(var h in Mob) h.Slow=1.7f;
             grace=.47f;
             return Cue.Hurt;

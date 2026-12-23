@@ -110,7 +110,7 @@ namespace Necron
             Header(c,"Base");
             Say("C A M P",-584,228,190,15,Gold);
             Action("<b>Dungeon run</b>",3,366,-206,428,76,"Choose a floor and difficulty","88512F");
-            string[] links={"Inventory","Weapon forge","Ability upgrades","Change class","Equipment","Skill tree","Runes & elements","Settings","Records","Boss relics"};
+            string[] links={"Inventory","Weapon forge","Ability upgrades","Change class","Equipment","Skill tree","Runes & elements","Settings","Daily & records","Boss relics"};
             for(int i=0;i<links.Length;i++)
                 Action(links[i],i+4,-467,177-i*47,240,43,links[i]+"    "+(i<8?"Press "+(i+2):"Review your local progression"));
             Plate(-106,-11,410,482,Rule);
@@ -162,6 +162,7 @@ namespace Necron
             }
             Say($"Best depth   {b.depth}     Floors cleared   {b.cleared}",-575,-222,446,18,Gold);
             Action("Return to base",20,0,-222);
+            Action("Daily challenge",29,375,-222,320);
         }
         bool Modern(Campaign c)
         {
@@ -175,6 +176,7 @@ namespace Necron
             switch(c.Screen)
             {
                 case Page.Lodge: Dashboard(c);break;
+                case Page.Trials: Trials(c);break;
                 case Page.Records: Records(c);break;
                 case Page.Bag: case Page.Armor: GearPage(c);break;
                 case Page.Forge: case Page.Craft: UpgradePage(c);break;

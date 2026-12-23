@@ -52,6 +52,7 @@ namespace Necron
         public Outcome State { get; private set; }
         public Pattern Pattern => Focus.Pattern;
         public float WarningDuration => Duration(Focus);
+        public int Dealt,Taken,Blocks;
         public bool Finished => State==Outcome.Cleared || State==Outcome.Fallen;
 
         public Duel(DuelRules settings):this(settings,null,null,0,0) {}
@@ -77,7 +78,7 @@ namespace Necron
                 if(!h.Inactive && h.Venom>0)
                 {
                     h.Venom-=dt; h.Tick-=dt;
-                    if(h.Tick<=0) { h.HP=Mathf.Max(0,h.HP-3); h.Tick=.5f; }
+                    if(h.Tick<=0) { Dealt+=Mathf.Min(3,h.HP); h.HP=Mathf.Max(0,h.HP-3); h.Tick=.5f; }
                 }
                 h.Daze=Mathf.Max(0,h.Daze-dt);
                 h.Blast-=dt; h.Flash-=dt; h.Rest-=dt; h.Slow-=dt;
@@ -123,6 +124,7 @@ namespace Necron
             events|=Hazard(dt,immune);
             foreach(var h in Mob)
                 if(!h.Inactive) events|=Think(h,dt,immune);
+            if((events&Cue.Counter)!=0) Blocks++;
             if(Health==0) State=Outcome.Fallen;
             else if(!Select()) State=Outcome.Cleared;
             return events;

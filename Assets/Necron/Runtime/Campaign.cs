@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Necron
 {
-    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor, Skills, Craft, Dungeons, Records, Relics }
+    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor, Skills, Craft, Dungeons, Records, Relics, Trials }
     public sealed class Campaign
     {
         readonly Vault vault;
@@ -15,7 +15,8 @@ namespace Necron
         public int Selected { get; private set; }
         public bool Exploring=>Run!=null && !Run.Challenge && (Run.Route.State is Gate.Open or Gate.Won);
         public int Shelf { get; private set; }
-        public bool Classic {get;private set;}
+        public bool Classic=>Book.history.classic;
+        public int Filter;
         public bool ClassOnly {get;private set;}
         public bool ByGrade {get;private set;}
         public int[] Items {get;private set;}
@@ -144,7 +145,18 @@ namespace Necron
                     if(changed) Save();
                     Go(Page.Relics,changed?"Saved":n==5?"Need three shards":"Defeat this boss first");
                     break;
-                case Page.Records: Go(Page.Lodge); break;
+                case Page.Records:
+                    if(n==0) Go(Page.Lodge);
+                    if(n==1) { Filter=Book.mode; Go(Page.Trials); }
+                    break;
+                case Page.Trials:
+                    if(n==0) { Go(Page.Records); break; }
+                    if(n==1) { Filter=(Filter+1)%5; Go(Page.Trials); break; }
+                    if(n==3 && Book.Held<0) { Go(Page.Trials,"Equip a weapon first"); break; }
+                    int day=Chronicle.Today;
+                    Run=new Expedition(Book,Chronicle.Seed(day),0,true,day,n==2);
+                    Save(); Enter();
+                    break;
                 case Page.Dungeons:
                     if(n==5) { Go(Page.Lodge); break; }
                     if(n==6)
@@ -153,7 +165,7 @@ namespace Necron
                         Save(); Go(Page.Dungeons,Book.OpenMode==0?"Win a run to unlock Hard":"Difficulty saved");
                         break;
                     }
-                    if(n==8) { Classic=!Classic; Go(Page.Dungeons); break; }
+                    if(n==8) { Book.history.classic=!Classic; Save(); Go(Page.Dungeons); break; }
                     if(n==7) n=5;
                     if(!Book.CanVisit(n)) { Go(Page.Dungeons,"Clear the previous floor first"); break; }
                     Run=new Expedition(Book,System.Environment.TickCount,n,!Classic);
@@ -223,6 +235,7 @@ namespace Necron
             {
                 if(Screen==Page.Fight) Pause();
                 else if(Screen==Page.Pause) Pick(0);
+                else if(Screen==Page.Trials) Go(Page.Records);
                 else if(Screen is Page.Skills or Page.Craft or Page.Dungeons or Page.Records or Page.Relics) Go(Page.Lodge);
                 else if(Screen==Page.Armor) Pick(10);
                 else if(Screen==Page.Bag) Pick(7);

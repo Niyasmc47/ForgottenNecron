@@ -59,6 +59,11 @@ namespace Necron
                     book.cleared=book.wins>0?1:0;
                     book.mode=book.shards=book.depth=book.trophies=book.attuned=0;
                     book.compact=false;
+                    book.version=6;
+                }
+                if(book.version==6)
+                {
+                    book.history=new Chronicle();
                     book.version=Ledger.Version;
                 }
                 return book.Valid()?book:null;

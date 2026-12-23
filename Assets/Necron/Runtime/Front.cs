@@ -95,7 +95,7 @@ namespace Necron
                         Say(g+"    +"+(run.Route.Gifts.Rank(g)+1),x,28,312,26,Light,44,true);
                         Say(Blessings.Text[(int)g],x,-37,321,18,Pale,74,true);
                         Say(run.Route.Gifts.Fusions(g),x,-107,320,17,Mint,60,true);
-                        tips[i]="Pick a temporary power to open the gate. Enter the next hall to heal 28 HP.";
+                        tips[i]="Pick a temporary power to open the gate. The next hall restores some health.";
                     }
                     Say(run.Finds,0,-218,1100,18,Dim,62,true);
                     break;
@@ -104,6 +104,7 @@ namespace Necron
                     Art(29,0,124,120);
                     Say($"{run.Route.Clears} of 5 halls      +{run.Coins} coins      +{run.Ore} ore      +{run.Experience} XP",0,0,1100,27,Light,60,true);
                     Say(run.Finds,0,-74,1080,19,Mint,80,true);
+                    Say($"{Chronicle.Clock(run.Millis)} active     {run.Dealt} damage dealt     {run.Taken} taken     {run.Blocks} counters",0,-134,1100,19,Gold,36,true);
                     Action("Return to base",20,0,-198,310,65);
                     break;
                 default:

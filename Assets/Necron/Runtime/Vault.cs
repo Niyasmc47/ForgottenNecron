@@ -130,6 +130,7 @@ namespace Necron
                 return;
             }
             if(Paused || Match.Finished && ending>=1 && !Game.Exploring) return;
+            if(Game?.Screen==Page.Fight && Game.Run.Route.State!=Gate.Won) Game.Run.TimeElapsed+=Time.unscaledDeltaTime;
             if(keys.mKey.wasPressedThisFrame) { mix.Mute(); Game?.Save(); }
             if(keys.qKey.wasPressedThisFrame)
             {

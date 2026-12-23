@@ -22,8 +22,9 @@ namespace Necron
         public Vector2 Pool { get; private set; }
         public float PoolTime { get; private set; }
         float poolTick;
-        static void Raw(Hostile h,int damage)
+        void Raw(Hostile h,int damage)
         {
+            Dealt+=Mathf.Min(damage,h.HP);
             h.HP=Mathf.Max(0,h.HP-damage);
             h.Flash=.08f;
             if(h.Dead) h.Tell=0;
@@ -37,7 +38,7 @@ namespace Necron
             if(Loadout.Has(Fusion.Blight)) { Pool=h.At; PoolTime=2.4f; }
             foreach(var other in Mob)
             {
-                if(other==h || other.Dead) continue;
+                if(other==h || other.Inactive) continue;
                 if(Loadout.Has(Fusion.Wildfire) && (other.At-h.At).sqrMagnitude<25) Raw(other,8);
                 if(Loadout.Has(Fusion.Conductor)) Raw(other,10);
             }
@@ -49,7 +50,7 @@ namespace Necron
             if(poolTick>0) return;
             poolTick=.4f;
             foreach(var h in Mob)
-                if(!h.Dead && (h.At-Pool).sqrMagnitude<6.25f) Raw(h,6);
+                if(!h.Inactive && (h.At-Pool).sqrMagnitude<6.25f) Raw(h,6);
         }
     }
 

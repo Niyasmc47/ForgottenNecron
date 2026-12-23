@@ -5,7 +5,7 @@ namespace Necron
     [System.Serializable]
     public sealed partial class Ledger
     {
-        public const int Version=6, MaxLevel=30, SkillCap=5;
+        public const int Version=7, MaxLevel=30, SkillCap=5;
         public int version=Version, revision, coins, ore, wins, runs, hero;
         public int[] xp=new int[6], skills=new int[6], equipped={0,3,5,6,7,8};
         // -1 means undiscovered. Unique ownership by catalog ID.
@@ -83,7 +83,7 @@ namespace Necron
         }
         public bool Valid()
         {
-            if(cleared<0 || cleared>5 || mode<0 || mode>OpenMode || depth<0 || depth>1000000 ||
+            if(history==null || !history.Valid() || cleared<0 || cleared>5 || mode<0 || mode>OpenMode || depth<0 || depth>1000000 ||
                 shards<0 || shards>100000000 || trophies<0 || trophies>31 || attuned<0 || attuned>5 || attuned>0 && (trophies&(1<<(attuned-1)))==0) return false;
             if(!OutfitsValid() || version!=Version || revision<0 || revision>=int.MaxValue || (uint)hero>=6 ||
                 !Range(new[]{coins,ore,runs,wins},4,0) || wins>runs ||
@@ -99,7 +99,7 @@ namespace Necron
         }
     }
 
-    public sealed class Expedition
+    public sealed partial class Expedition
     {
         public readonly Route Route;
         readonly Ledger book;
@@ -117,20 +117,21 @@ namespace Necron
         public readonly bool Deep;
         public readonly int Floor;
         public Expedition(Ledger ledger,int seed,bool deep=false):this(ledger,seed,deep && ledger.wins>0?1:0) {}
-        public Expedition(Ledger ledger,int seed,int floor,bool circuit=false)
+        public Expedition(Ledger ledger,int seed,int floor,bool circuit=false,int day=0,bool standard=false)
         {
             if(!ledger.CanVisit(floor)) throw new System.ArgumentOutOfRangeException(nameof(floor));
             Floor=floor; Deep=floor>0;
-            if(!ledger.Valid() || ledger.Held<0) throw new System.ArgumentException("Equip a weapon before entry");
-            book=ledger; hero=book.hero; weapon=book.Held;
-            Route=new Route(seed,Deep,floor==5?1+book.depth%4:floor,book.mode,floor==5?5+book.depth:0,circuit);
+            if(!ledger.Valid() || !standard && ledger.Held<0) throw new System.ArgumentException("Equip a weapon before entry");
+            book=ledger; hero=book.hero; Day=day; Standard=standard;
+            weapon=standard?Calling.All[hero].First:book.Held;
+            Route=new Route(seed,Deep,floor==5?1+book.depth%4:floor,day>0?0:book.mode,floor==5?5+book.depth:0,circuit);
             book.runs++;
-            Carry=book.Stats(weapon).Life;
+            Carry=KitForRun().Life;
         }
         public Duel Enter(DuelRules rules)
         {
-            if(Route.State!=Gate.Sealed || Battle!=null || book.hero!=hero || book.Held!=weapon) return null;
-            var kit=book.Stats(weapon);
+            if(Route.State!=Gate.Sealed || Battle!=null || book.hero!=hero || !Standard && book.Held!=weapon) return null;
+            var kit=KitForRun();
             Route.Gifts.Apply(kit);
             kit.RoomNumber=Route.Index+1;
             var room=Route.Here;
@@ -140,6 +141,9 @@ namespace Necron
         public bool Settle()
         {
             if(Battle==null || !Battle.Finished) return false;
+            if(last==Battle) return false;
+            last=Battle;
+            Dealt+=Battle.Dealt; Taken+=Battle.Taken; Blocks+=Battle.Blocks;
             if(Challenge)
             {
                 Challenge=false;
@@ -167,6 +171,7 @@ namespace Necron
             if(Route.State==Gate.Won)
             {
                 book.Victory(Floor);
+                Record(book.history);
                 int tier=Route.Tier;
                 book.trophies|=1<<tier;
                 Finds+="  + "+Regents.Relics[tier];
@@ -175,7 +180,7 @@ namespace Necron
                 if(book.ranks[drop]<0) { book.ranks[drop]=0; Finds+="  + "+Weapon.All[drop].Name; }
                 else ore+=2;
             }
-            else if(clear && Battle.Room.Elite!=Trait.None && new System.Random(Route.Seed+Route.Index).Next(100)<25+10*book.mode)
+            else if(clear && Battle.Room.Elite!=Trait.None && new System.Random(Route.Seed+Route.Index).Next(100)<25+10*Route.Threat.Mode)
                 book.shards++;
             if(clear && reward.item>=0)
             {
@@ -255,7 +260,7 @@ namespace Necron
                 var wave=new Spawn[]{new(Kind.Seer,center.x+4,y),new(Kind.Sentinel,center.x-4,y)};
                 if(m.Circuit) wave=new[]{wave[0],wave[1],new Spawn(Kind.Hound,center.x,center.y,3)};
                 var side=new Chamber("Challenge Room",m.Position,true,wave){Bounds=m.Wings[i],Threat=Route.Threat,Elite=Route.Threat.Elite(3,0,Route.Seed)};
-                var kit=book.Stats(weapon);
+                var kit=KitForRun();
                 Route.Gifts.Apply(kit);
                 kit.RoomNumber=Route.Index+1;
                 Battle=new Duel(rules,side,kit,Route.Seed,Carry);
@@ -264,7 +269,7 @@ namespace Necron
         public bool Travel(Vector2 delta)
         {
             if(Challenge || !Route.Map.Walk(delta,Route)) return false;
-            Carry+=28;
+            Carry+=Day>0 && Day%2==0?14:28;
             Battle=null;
             return true;
         }

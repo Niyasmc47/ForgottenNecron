@@ -47,6 +47,45 @@ See [the quality plan](Quality.md). The two Phase 2.5 art studies remain availab
 
 Base → Loadout & training stores one set per class and enables optional live instructions. Settings → Display & controls changes the default keys above. Daily & records holds local time trials and the Field guide. Daily starters always use the class starter at level one. Permanent rewards accrue on the normal profile. Scores and the UTC date are client controlled.
 
+## Content checklist
+
+The five main halls are Pilgrim’s Gate, Split Orchard, Prism Walk, Oath Bridge and Crown of Hours. Five passages include the exit. Crossroads adds a looping treasure path and an occasional healing spring. Three side paths lead to treasure, a challenge and a secret. Night Vault introduces Watchtower and Guard Hall. The higher tiers are Spore Court, Ember Foundry and Prism Keep. See [Depth](Depth.md) for each boss, relic, guaranteed weapon drop and the difficulty budget.
+
+| Enemy | Behavior |
+|---|---|
+| Husk | Alternates a close slam with lane pressure |
+| Hound | Quick pursuit and repeated close slams |
+| Seer | Aims traveling bolts |
+| Sentinel | Heavy frontline opponent |
+| Sniper | Warns a long lane before firing |
+| Warden | Targets circles at the player |
+| Bulwark | Reduces incoming damage when protected |
+| Charger | Advances down its attack lane |
+| Cantor | Fires bolts, heals allies and calls reserves |
+| Reaper | Fast pursuit and shorter recovery |
+
+Five bosses occupy the final chambers. The Hour Regent targets circles and lanes. The Veil Moth blinks. The Spore Matron leaves hazardous ground. The Cinder Smith charges and slams. The Glass Oracle spreads projectiles.
+
+| Slot | First item | Alternative |
+|---|---|---|
+| Helmet | Brass guard adds defense | Hawk lens adds critical chance |
+| Chest | Hearth mail adds life | Frost plate adds defense and slows attackers |
+| Boots | Road shoes add speed | Mist step shortens dash cooldown |
+| Accessory | Sun charm adds skill power | Night debt trades 20 HP for healing on critical hits |
+
+A piece at +0 applies its base effect. Each upgrade costs 20 coins and one ore multiplied by the next rank. Each class keeps its own equipped set. Ownership and item ranks are shared.
+
+| Class | First specialization | Second specialization |
+|---|---|---|
+| Knight | Better counter healing and room stun | Armor and Bastion healing |
+| Ranger | Longer-range damage bonus and nine arrows | Speed and a dash reset |
+| Mage | Wider splash and mass freeze | Health and burning nova |
+| Assassin | Healing dash and longer leap | Longer critical window and Ambush healing |
+| Necromancer | Stronger hunter and group damage | Healing kills and a stationary summon |
+| Engineer | Faster turret with twin bolts | Healing hits and a mobile drone |
+
+There are twelve run powers. Edge, Tempo, Echo and Well improve damage, attack speed, coverage and skill recovery respectively. The other eight form the four pairs in [Explore](Explore.md). Permanent progression and these temporary benefits are separate. A class can invest three points at a time. Later points have no additional sink yet.
+
 ## Progression and limits
 
 Class level caps at 30, regular weapon rank at +8 and skill rank at +5. The XP threshold for level L is 25 × L × (L − 1). Each weapon or skill upgrade costs 24 + 18 × current rank in coins and 1 + current rank in ore. Weapon mastery improves damage every ten kills through 50 kills. A class earns extra life from combined mastery. Six rarities run from Common through Uncommon, Rare, Epic and Legendary to Mythic. Tables for drops, costs, curves, recipes and gear are in the C# catalog and rules files. Changes require a rebuild. There are no randomized stat rolls on duplicate items.

@@ -178,6 +178,7 @@ namespace Necron
             switch(c.Screen)
             {
                 case Page.Lodge: Dashboard(c);break;
+                case Page.Access: case Page.Bind: Options(c);break;
                 case Page.Camp: Camp(c);break;
                 case Page.Exchange: Header(c,"Trade shards"); Say("Spend 3 shards for 75 coins and 6 ore?",0,45,950,26,Gold,50,true); Action("Confirm",21,-143,-60); Action("Cancel",20,143,-60);break;
                 case Page.Archive: Archive(c);break;

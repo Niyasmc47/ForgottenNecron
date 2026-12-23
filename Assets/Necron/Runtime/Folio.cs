@@ -68,18 +68,20 @@ namespace Necron
             vault.hud.health.transform.parent.gameObject.SetActive(play);
             vault.hud.prompt.transform.parent.gameObject.SetActive(play);
             if(play) { Hud(c); return; }
-            group.alpha=.55f;
+            group.alpha=c.Book.options.still?1:.55f;
             foreach(var img in cards) img.gameObject.SetActive(false);
             Modern(c);
         }
         readonly Text[] commands=new Text[4];
-        Text activePowers;
+        Text activePowers,damage;
+        int dealt; float ttl;
         public void Hud(Campaign campaign)
         {
             var match=vault.Match;
             if(match.Loadout==null) return;
             if(commands[0]==null)
             {
+                damage=Label(vault.hud.health.transform.parent,-124,21,Gold,320,42);
                 var bottom=vault.hud.mode.transform.parent;
                 int[] icons={13,6,18,16};
                 for(int i=0;i<4;i++)
@@ -94,11 +96,13 @@ namespace Necron
                 activePowers=Label(panel2,0,15,Mint,309,30);
                 vault.hud.mode.rectTransform.sizeDelta=new(198,48);
             }
+            dealt=match.Dealt; ttl=0; damage.text="";
             bool roam=campaign.Exploring;
             foreach(var t in commands) t.transform.parent.gameObject.SetActive(!roam);
             var kit=match.Loadout;
-            commands[0].text="J    "+kit.Gear.Name;
-            commands[1].text="F    "+kit.Job.Skill+(kit.Gear.Owner==Role.Necromancer?"   "+match.Souls:"");
+            var prefs=campaign.Book.options;
+            commands[0].text=prefs.At(0)+"    "+kit.Gear.Name;
+            commands[1].text=prefs.At(1)+"    "+kit.Job.Skill+(kit.Gear.Owner==Role.Necromancer?"   "+match.Souls:"");
             string powers="";
             for(int i=0;i<Blessings.Text.Length;i++)
             {
@@ -110,11 +114,18 @@ namespace Necron
         public void Timers(Duel d)
         {
             if(commands[0]==null || d.Loadout==null) return;
+            if(vault.Game.Book.options.numbers && d.Dealt>dealt)
+            {
+                damage.text=(d.Dealt-dealt)+" damage";
+                ttl=.44f;
+            }
+            dealt=d.Dealt;
+            if((ttl-=Time.deltaTime)<=0) damage.text="";
             commands[1].color=d.Ability>0?Color.gray:Color.white;
-            commands[2].text=d.Cooldown>0?$"Dash   {d.Cooldown:0.0}s":"Space    Dash";
-            commands[3].text=d.GuardWait>0?$"Guard   {d.GuardWait:0.0}s":"E    Guard";
+            commands[2].text=d.Cooldown>0?$"Dash   {d.Cooldown:0.0}s":vault.Game.Book.options.At(2)+"    Dash";
+            commands[3].text=d.GuardWait>0?$"Guard   {d.GuardWait:0.0}s":vault.Game.Book.options.At(3)+"    Guard";
             if(d.Loadout.Gear.Owner==Role.Necromancer)
-                commands[1].text="F   Soul guard    "+d.Souls;
+                commands[1].text=vault.Game.Book.options.At(1)+"   Soul guard    "+d.Souls;
         }
         void Paint()
         {

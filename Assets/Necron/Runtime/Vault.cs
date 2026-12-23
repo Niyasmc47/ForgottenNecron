@@ -56,6 +56,7 @@ namespace Necron
         public Duel Match { get; private set; }
         public bool Paused { get; private set; }
         bool auto;
+        readonly Preferences fallback=new();
         float ending,freeze,spark;
         public Transform splinters;
         Vector3 focus,focusSpeed;
@@ -71,6 +72,7 @@ namespace Necron
             chart=new Cartography(this);
             Game=new Campaign(this);
             auto=Game.Book.auto;
+            Game.ApplyOptions();
         }
         void OnApplicationFocus(bool focused)
         {
@@ -131,15 +133,17 @@ namespace Necron
             }
             if(Paused || Match.Finished && ending>=1 && !Game.Exploring) return;
             if(Game?.Screen==Page.Fight && Game.Run.Route.State!=Gate.Won) Game.Run.TimeElapsed+=Time.unscaledDeltaTime;
+            if(keys.tabKey.wasPressedThisFrame && Game!=null) { Game.Book.compact=!Game.Book.compact; Game.Save(); }
             if(keys.mKey.wasPressedThisFrame) { mix.Mute(); Game?.Save(); }
             if(keys.qKey.wasPressedThisFrame)
             {
                 auto=!auto;
                 if(Game!=null) { Game.Book.auto=auto; Game.Save(); }
             }
+            var controls=Game?.Book.options??fallback;
             Vector2 move=new Vector2(
-                (keys.dKey.isPressed || keys.rightArrowKey.isPressed?1:0)-(keys.aKey.isPressed || keys.leftArrowKey.isPressed?1:0),
-                (keys.wKey.isPressed || keys.upArrowKey.isPressed?1:0)-(keys.sKey.isPressed || keys.downArrowKey.isPressed?1:0));
+                (keys[controls.At(7)].isPressed || keys.rightArrowKey.isPressed?1:0)-(keys[controls.At(5)].isPressed || keys.leftArrowKey.isPressed?1:0),
+                (keys[controls.At(4)].isPressed || keys.upArrowKey.isPressed?1:0)-(keys[controls.At(6)].isPressed || keys.downArrowKey.isPressed?1:0));
             bool click=mouse!=null && (mouse.leftButton.isPressed || mouse.leftButton.wasPressedThisFrame);
             Vector2 aim=Match.Foe-Match.Player;
             if(click)
@@ -151,12 +155,12 @@ namespace Necron
                     aim=new Vector2(point.x,point.z)-Match.Player;
                 }
             }
-            bool dodge=keys.spaceKey.wasPressedThisFrame || keys.leftShiftKey.wasPressedThisFrame;
-            bool guard=keys.eKey.wasPressedThisFrame || mouse!=null && mouse.rightButton.wasPressedThisFrame;
-            bool strike=click || keys.jKey.isPressed || keys.jKey.wasPressedThisFrame;
-            if(strike && (keys.jKey.wasPressedThisFrame || mouse!=null && mouse.leftButton.wasPressedThisFrame)) Match.Buffer(aim);
+            bool dodge=keys[controls.At(2)].wasPressedThisFrame || keys.leftShiftKey.wasPressedThisFrame;
+            bool guard=keys[controls.At(3)].wasPressedThisFrame || mouse!=null && mouse.rightButton.wasPressedThisFrame;
+            bool strike=click || keys[controls.At(0)].isPressed || keys[controls.At(0)].wasPressedThisFrame;
+            if(strike && (keys[controls.At(0)].wasPressedThisFrame || mouse!=null && mouse.leftButton.wasPressedThisFrame)) Match.Buffer(aim);
             if(move!=Vector2.zero || strike || dodge || guard) mix.Activate();
-            Advance(Mathf.Min(Time.deltaTime,.0667f),move,aim,strike,dodge,guard,keys.fKey.wasPressedThisFrame);
+            Advance(Mathf.Min(Time.deltaTime,.0667f),move,aim,strike,dodge,guard,keys[controls.At(1)].wasPressedThisFrame);
         }
 
         public void Advance(float dt,Vector2 move,Vector2 aim,bool strike,bool dodge,bool guard,bool skill=false)
@@ -182,10 +186,10 @@ namespace Necron
                 found-=dt;
                 hud.prompt.text=found>0?"Treasure collected":(route.Final?"Exit    ":"Gate open    ")+map.Direction(route.Index);
                 hud.hint.text=Game.Book.coach?"Walk through the gate or reach a chest for loot":"";
-                hud.enemy.text=route.Final?"Exit   >":"Explore";
+                hud.enemy.text=route.Final?"Exit":"Explore";
                 hud.guard.transform.parent.gameObject.SetActive(false);
                 hud.dash.transform.parent.gameObject.SetActive(false);
-                hud.mode.text="WASD    Explore";
+                hud.mode.text="Tab    Map";
                 focus=Vector3.SmoothDamp(focus,point+Vector3.up*.54f,ref focusSpeed,.14f,30,dt);
                 view.transform.position=focus-view.transform.forward*24;
                 return;
@@ -253,7 +257,8 @@ namespace Necron
         void Present(float dt,Cue events,bool walking,bool pursuing)
         {
             float dash=Match.Finished?0:Match.Dash/rules.dashDuration;
-            dashTrail.gameObject.SetActive(dash>0);
+            var pref=Game?.Book.options??fallback;
+            dashTrail.gameObject.SetActive(dash>0 && !pref.still && pref.fx>0);
             if(dash>0)
             {
                 Vector3 travel=World(Match.Player)+Vector3.up*.1f-dashTrail.position;
@@ -263,8 +268,8 @@ namespace Necron
             ward.gameObject.SetActive(!Match.Finished && Match.Guard>0 || Has(events,Cue.Counter));
             ward.position=World(Match.Player)+Vector3.up*.14f;
             ward.localScale=Vector3.one*(1.05f+.18f*Match.Guard/rules.guardTime);
-            impact.gameObject.SetActive(spark>0);
-            splinters.gameObject.SetActive(spark>0 && Game?.Book.reduced!=true);
+            impact.gameObject.SetActive(spark>0 && pref.fx>0);
+            splinters.gameObject.SetActive(spark>0 && !pref.still && pref.fx==2 && Game?.Book.reduced!=true);
             if(spark>0)
             {
                 splinters.position=impact.position;
@@ -280,10 +285,12 @@ namespace Necron
             stage?.Draw(Match,dt,events);
             hud.Draw(Match,rules,auto,false);
             Shader.SetGlobalVector("_Feet",new Vector4(Match.Player.x,Match.Player.y,Match.Foe.x,Match.Foe.y));
-            Vector3 target=World(Match.Room==null?Match.Player*.30f+Match.Foe*.14f:Match.Player+Vector2.ClampMagnitude((Match.Foe-Match.Player)*.34f,3.5f))+Vector3.up*.54f;
+            Vector3 target=World(Match.Room==null?Match.Player*.30f+Match.Foe*.14f:Match.Player+(pref.still?Vector2.zero:Vector2.ClampMagnitude((Match.Foe-Match.Player)*.34f,3.5f)))+Vector3.up*.54f;
             if(dt>0) focus=Vector3.SmoothDamp(focus,target,ref focusSpeed,.16f,24,dt);
             else if(Match.Room==null || Game.Run.Route.Index==0 && !Game.Run.Challenge) focus=target;
             view.transform.position=focus-view.transform.forward*24;
+            if(!pref.still && pref.shake>0 && spark>0)
+                view.transform.position+=Vector3.right*(Mathf.Sin(spark*89)*spark*.36f*pref.shake);
             view.orthographicSize=Mathf.Max(Match.Mob[0].Boss?7.5f:6.83f,9.5f/view.aspect);
         }
     }

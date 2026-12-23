@@ -14,6 +14,7 @@ namespace Necron
         bool started;
         int voice;
         public AudioClip menu,groan;
+        public float menuGain=1;
         public void Menu() => Play(menu);
 
         public void Activate()
@@ -26,6 +27,7 @@ namespace Necron
         }
         public void Load(Ledger b)
         {
+            menuGain=b.options.menu*.1f;
             master=b.gains[0]; score=b.gains[1]; room=b.gains[2]; sfx=b.gains[3]; Muted=b.muted;
             Apply();
         }
@@ -67,6 +69,7 @@ namespace Necron
         public void Play(AudioClip clip,float pitch=1)
         {
             var channel=effects[voice++%effects.Length];
+            channel.volume=(Muted?0:master)*(clip==menu?menuGain:sfx)*.62f;
             channel.pitch=pitch;
             channel.clip=clip;
             channel.Play();

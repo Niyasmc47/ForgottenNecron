@@ -3,8 +3,8 @@ using UnityEngine.InputSystem;
 
 namespace Necron
 {
-    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor, Skills, Craft, Dungeons, Records, Relics, Trials, Archive, Camp, Exchange }
-    public sealed class Campaign
+    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor, Skills, Craft, Dungeons, Records, Relics, Trials, Archive, Camp, Exchange, Access, Bind }
+    public sealed partial class Campaign
     {
         readonly Vault vault;
         Journal journal;
@@ -242,7 +242,15 @@ namespace Necron
                     break;
                 case Page.Draft: if(Run.Cross(n)) { if(Book.coach) Book.lesson|=32; Save(); Go(Page.Fight); } break;
                 case Page.End: Run=null; Go(Page.Lodge); break;
+                case Page.Access: Access(n); break;
+                case Page.Bind:
+                    if(n==0) { Go(Page.Access); break; }
+                    if(n==9) { Book.options.keys=Preferences.Defaults(); Save(); Go(Page.Bind); break; }
+                    binding=n-1;
+                    Go(Page.Bind,"Press a letter or Space • Esc cancels");
+                    break;
                 case Page.Pause:
+                    if(n==13) { Go(Page.Access); break; }
                     if(n==0) { vault.SetPaused(false); Go(Run==null?Page.Lodge:Page.Fight); break; }
                     if(n==1) { Go(Run==null?Page.Title:Page.Quit); break; }
                     if(n==2) Mix.Mute();
@@ -260,6 +268,7 @@ namespace Necron
         }
         public bool Tick(Keyboard keys,Mouse mouse)
         {
+            if(binding>=0) { Bind(keys); return true; }
             if(Searching)
             {
                 if(keys.enterKey.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame)
@@ -283,6 +292,8 @@ namespace Necron
             {
                 if(Screen==Page.Fight) Pause();
                 else if(Screen==Page.Pause) Pick(0);
+                else if(Screen==Page.Bind) Go(Page.Access);
+                else if(Screen==Page.Access) Go(Page.Pause);
                 else if(Screen is Page.Archive or Page.Trials) Go(Page.Records);
                 else if(Screen==Page.Exchange) Go(Page.Relics);
                 else if(Screen is Page.Camp or Page.Skills or Page.Craft or Page.Dungeons or Page.Records or Page.Relics) Go(Page.Lodge);

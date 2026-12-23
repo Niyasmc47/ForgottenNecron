@@ -69,7 +69,7 @@ namespace Necron
                     break;
                 case Page.Pause:
                     Header(c,run==null?"Settings":"Paused");
-                    Say("WASD   Move        J   Attack        F   "+Calling.All[b.hero].Skill+"        E   Guard        Space   Dash        Q   Auto",0,202,1130,19,Dim,40,true);
+                    Say(b.options.Help(),0,202,1130,19,Dim,40,true);
                     Action(run==null?"Return":"Resume",20,-423,105,267);
                     Action(run==null?"Main menu":"Retreat",3,-141,105,267);
                     Action(b.muted?"Unmute":"Mute",11,141,105,267);
@@ -82,7 +82,8 @@ namespace Necron
                         Action("+",-1,x+201,y,102,68,"Increase "+names[i]);
                     }
                     Action(b.compact?"Map   Compact":"Map   Standard",11,-390,-229,328,55,"Toggle minimap size");
-                    if(run!=null) Say(run.Route.Gifts.Fusions(),172,-225,800,17,Mint,56,true);
+                    Action("Display & controls",11,378,-229,345,55);
+                    if(run!=null) Say(run.Route.Gifts.Fusions(),-6,-225,373,15,Mint,60,true);
                     break;
                 case Page.Draft:
                     Header(c,"Choose a power");

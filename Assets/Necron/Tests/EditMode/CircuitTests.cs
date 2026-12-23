@@ -82,6 +82,17 @@ namespace Necron.Tests
             Assert.IsFalse(b.RestorePack());
             Assert.AreEqual(0,b.Worn(0));
         }
+        [Test] public void OptionsRoundTrip()
+        {
+            var b=new Ledger();
+            b.options.still=true; b.options.render=2;
+            b.options.keys[1]=b.options.keys[0];
+            Assert.IsFalse(b.Valid());
+            b.options.keys=Preferences.Defaults();
+            var r=Journal.Recover(Journal.Pack(b),"");
+            Assert.IsTrue(r.options.still);
+            Assert.AreEqual(2,r.options.render);
+        }
         [Test] public void ThousandPlans()
         {
             int safe=0,west=0,north=0;

@@ -35,3 +35,7 @@ BuildMatrix runs the fourth hall with four seeds, all 18 weapons, levels 1/12/30
 ## F • Camp
 
 Loadout & training saves one weapon and four wearables per class, validated together. Runes, forge and class progress remain live. Start training enables prompts that follow movement, attacks, dashes, guards, skills and drafts. Training can be skipped or restarted. The inventory accepts English letter and space searches. Enter applies and Escape clears while editing. Stars sort first within the selection. Shard exchanges require confirmation. Save v9, 78 EditMode and two PlayMode tests passed. Original code and project icons only.
+
+## G • Controls and accessibility
+
+Settings → Display & controls cycles interface sound, shake (default off), reduced motion, damage numbers, combat effects, UI size (85–100%) and player URP render scale (70–100%). Fullscreen depends on host permission. Change eight keys with duplicate and reserved key rejection. Mouse, arrows and Shift remain alternatives. Tab toggles minimap size. Warnings retain timed shapes and text. No controller claim. Save v10 preserves earlier preferences. 79 EditMode and two PlayMode tests passed. Original code uses the installed URP runtime.

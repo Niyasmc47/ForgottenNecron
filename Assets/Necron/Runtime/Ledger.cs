@@ -5,7 +5,7 @@ namespace Necron
     [System.Serializable]
     public sealed partial class Ledger
     {
-        public const int Version=9, MaxLevel=30, SkillCap=5;
+        public const int Version=10, MaxLevel=30, SkillCap=5;
         public int version=Version, revision, coins, ore, wins, runs, hero;
         public int[] xp=new int[6], skills=new int[6], equipped={0,3,5,6,7,8};
         // -1 means undiscovered. Unique ownership by catalog ID.
@@ -83,7 +83,7 @@ namespace Necron
         }
         public bool Valid()
         {
-            if(!PacksValid() || guide==null || !guide.Valid() || history==null || !history.Valid() || cleared<0 || cleared>5 || mode<0 || mode>OpenMode || depth<0 || depth>1000000 ||
+            if(options==null || !options.Valid() || !PacksValid() || guide==null || !guide.Valid() || history==null || !history.Valid() || cleared<0 || cleared>5 || mode<0 || mode>OpenMode || depth<0 || depth>1000000 ||
                 shards<0 || shards>100000000 || trophies<0 || trophies>31 || attuned<0 || attuned>5 || attuned>0 && (trophies&(1<<(attuned-1)))==0) return false;
             if(!OutfitsValid() || version!=Version || revision<0 || revision>=int.MaxValue || (uint)hero>=6 ||
                 !Range(new[]{coins,ore,runs,wins},4,0) || wins>runs ||

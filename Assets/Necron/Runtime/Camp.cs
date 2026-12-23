@@ -35,7 +35,7 @@ namespace Necron
             System.Array.Copy(packs,hero*5+1,slots,hero*4,4);
             return true;
         }
-        public string Tip()=>(lesson&1)==0?"Move with WASD":(lesson&2)==0?"Hold attack to target the nearest foe":
+        public string Tip()=>(lesson&1)==0?"Move with arrows":(lesson&2)==0?"Hold attack to target the nearest foe":
             (lesson&4)==0?"Dash across a warning lane":(lesson&8)==0?"Guard just before a ring fills":
             (lesson&16)==0?"Use your class ability":(lesson&32)==0?"Win to choose a temporary power":"Watch the filling rings and lanes";
     }

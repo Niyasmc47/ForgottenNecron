@@ -64,7 +64,7 @@ namespace Necron
                 string warning=duel.ChillTime>0?"SLOWED":h.Shielded?"Shield up   Attack during windup":"";
                 foreach(var foeActor in duel.Mob)
                     if(foeActor.Tell>0) warning=foeActor.Pattern==Pattern.Eclipse?"ECLIPSE   /   MOVE":
-                        foeActor.Pattern==Pattern.Smash?"SLAM   /   E GUARD":"TOLL   /   SIDESTEP";
+                        foeActor.Pattern==Pattern.Smash?"SLAM   /   GUARD":"TOLL   /   SIDESTEP";
                 if(hint.text!=warning) hint.text=warning;
                 int state=(int)duel.State;
                 if(prior!=state)

@@ -5,7 +5,7 @@ namespace Necron
     [System.Serializable]
     public sealed partial class Ledger
     {
-        public const int Version=7, MaxLevel=30, SkillCap=5;
+        public const int Version=8, MaxLevel=30, SkillCap=5;
         public int version=Version, revision, coins, ore, wins, runs, hero;
         public int[] xp=new int[6], skills=new int[6], equipped={0,3,5,6,7,8};
         // -1 means undiscovered. Unique ownership by catalog ID.
@@ -83,7 +83,7 @@ namespace Necron
         }
         public bool Valid()
         {
-            if(history==null || !history.Valid() || cleared<0 || cleared>5 || mode<0 || mode>OpenMode || depth<0 || depth>1000000 ||
+            if(guide==null || !guide.Valid() || history==null || !history.Valid() || cleared<0 || cleared>5 || mode<0 || mode>OpenMode || depth<0 || depth>1000000 ||
                 shards<0 || shards>100000000 || trophies<0 || trophies>31 || attuned<0 || attuned>5 || attuned>0 && (trophies&(1<<(attuned-1)))==0) return false;
             if(!OutfitsValid() || version!=Version || revision<0 || revision>=int.MaxValue || (uint)hero>=6 ||
                 !Range(new[]{coins,ore,runs,wins},4,0) || wins>runs ||
@@ -143,6 +143,7 @@ namespace Necron
             if(Battle==null || !Battle.Finished) return false;
             if(last==Battle) return false;
             last=Battle;
+            book.guide.Observe(Battle);
             Dealt+=Battle.Dealt; Taken+=Battle.Taken; Blocks+=Battle.Blocks;
             if(Challenge)
             {
@@ -171,6 +172,8 @@ namespace Necron
             if(Route.State==Gate.Won)
             {
                 book.Victory(Floor);
+                book.guide.classes|=1<<hero;
+                book.guide.mode=Mathf.Max(book.guide.mode,Route.Threat.Mode);
                 Record(book.history);
                 int tier=Route.Tier;
                 book.trophies|=1<<tier;
@@ -220,6 +223,7 @@ namespace Necron
         public bool Cross(int choice)
         {
             if(!Route.Choose(choice)) return false;
+            book.guide.Learn(Route.Gifts);
             return true;
         }
         void Bonus(int gold,int ore)
@@ -251,6 +255,7 @@ namespace Necron
                 {
                     if(Vector2.Distance(m.Position,m.Wings[i].center)>1.8f) continue;
                     m.Visited[i]=true;
+                    if(i==2) book.guide.secret=true;
                     Bonus(i==0?20:35,i==0?1:3);
                     continue;
                 }

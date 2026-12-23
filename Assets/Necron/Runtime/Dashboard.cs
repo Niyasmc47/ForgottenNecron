@@ -163,6 +163,7 @@ namespace Necron
             Say($"Best depth   {b.depth}     Floors cleared   {b.cleared}",-575,-222,446,18,Gold);
             Action("Return to base",20,0,-222);
             Action("Daily challenge",29,375,-222,320);
+            Action("Field guide",12,443,213,268,50,"Achievements, collections and bestiary");
         }
         bool Modern(Campaign c)
         {
@@ -176,6 +177,7 @@ namespace Necron
             switch(c.Screen)
             {
                 case Page.Lodge: Dashboard(c);break;
+                case Page.Archive: Archive(c);break;
                 case Page.Trials: Trials(c);break;
                 case Page.Records: Records(c);break;
                 case Page.Bag: case Page.Armor: GearPage(c);break;

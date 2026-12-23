@@ -38,10 +38,10 @@ namespace Necron
                         bool owned=(b.trophies&(1<<i))!=0;
                         Button(x,30,219,250);
                         Art(owned?Regents.Glyphs[i]:19,x,106,50);
-                        Say(Regents.Relics[i],x,43,208,22,Light,36,true);
-                        Say(Regents.Effects[i],x,-2,192,17,Dim,50,true);
+                        Say(owned?Regents.Relics[i]:"Unknown",x,43,208,22,Light,36,true);
+                        Say(owned?Regents.Effects[i]:Strata.Names[i],x,-2,192,17,Dim,50,true);
                         Say(!owned?"Locked":b.attuned==i+1?"Equipped":"Equip",x,-61,200,17,Mint,32,true);
-                        tips[i]=Regents.Names[i]+"     "+(owned?"Select again to remove":"Defeat to unlock");
+                        tips[i]=(owned?Regents.Names[i]:Strata.Names[i])+"     "+(owned?"Select again to remove":"Defeat to unlock");
                     }
                     Action("Trade 3 shards for 75 coins and 6 ore",10,-232,-197,569);
                     Action("Return",20,364,-197);

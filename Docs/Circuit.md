@@ -17,3 +17,9 @@ Winding routes budget enemies by threat and area. The pool allows eight actors, 
 Base → Daily & records → Daily challenge. The local UTC date determines a shared Normal Bell Vault seed, with half inter-hall recovery on even dates. Starter mode rebuilds class stats from a fresh ledger every fight. Personal gear has a separate daily best. Both still grant normal rewards. Local active timers include traversal, hit stop and combat through boss settlement, exclude menus and post-victory wandering. Regular records use class, difficulty and floor across both layouts. Daily slots hold the latest completed day per class and kit. IResults is a submission boundary. The client clock and scores are untrusted. No network services.
 
 Save v7 upgrades v6 after older migrations. 74 EditMode and two PlayMode tests passed including starter parity, seed equality, time selection, depth and day rollover. Secondary damage now skips hidden reserves and counts toward the run total. Original code and existing atlas only.
+
+## D • Field guide
+
+From Daily & records, choose Field guide. Forty achievement progress bars derive from permanent milestones, 31 equipment and relic slots, 12 powers, four fusion recipes and 15 bestiary entries. Encounter totals count deployed units when fights settle, including losses. Legacy trophies reveal their boss, with counts starting in v8. Historical times, defensive plays and classes used for old clears cannot be reconstructed. Save migration preserves prior inventory. 75 EditMode and two PlayMode tests passed.
+
+Art source is Tools/Foundry/insignia.py. Fifteen original line masks and 40 ribbon medals extend the in-house atlas in Git LFS. No external assets or license changes.

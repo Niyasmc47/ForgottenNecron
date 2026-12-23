@@ -121,6 +121,16 @@ paths=[
 'M2 12L7 25H25L30 12 22 16 16 5 10 16Z M8 29H24',
 'M6 6L26 26 M26 6L6 26',
 'M6 16H26 M16 6V26']
+# Field guide masks. Crown, eyes and jaw vary with the enemy family.
+for k in range(15):
+    a,b=3+k%5*2,3+k//5*3
+    jaw=9+k%4
+    paths.append(f'M4 14L{a} 2 16 {b+3} {32-a} 2 28 14 25 24 {32-jaw} 29 {jaw} 29 7 24Z M8 14L14 {b+11} 10 19Z M24 14L18 {b+11} 22 19Z M13 25V22H19V25')
+# Medal series with inset symbols and split ribbon.
+for k in range(40):
+    n=4+k%5
+    shape=' '.join(f'{16+11*math.cos(i*math.tau/n):.2f},{13+11*math.sin(i*math.tau/n):.2f}' for i in range(n))
+    paths.append(f'M{shape}Z M10 23L8 30 16 26 24 30 22 23 M11 13L16 {6+k//5} 21 13 16 19Z')
 for j,p in enumerate(paths):
     draw(f'<path transform="translate({1536+64*(j%8)+3} {64*(j//8)+3}) scale(1.8)" d="{p}" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>')
 draw('</svg>')

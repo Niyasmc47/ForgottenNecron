@@ -54,6 +54,21 @@ namespace Necron.Tests
             h.Submit(1,0,0,day+1,true,1200,0);
             Assert.AreEqual(1200,h.daily[2]);
         }
+        [Test] public void FieldGuide()
+        {
+            var b=new Ledger();
+            var powers=new Blessings();
+            powers.Add(Gift.Ice); powers.Add(Gift.Oak);
+            b.guide.Learn(powers); b.guide.sightings[3]=1;
+            var r=Journal.Recover(Journal.Pack(b),"");
+            Assert.AreEqual(4,r.guide.fusions);
+            Assert.AreEqual(1,r.guide.sightings[3]);
+            var medals=r.guide.Medals(r);
+            Assert.AreEqual(40,medals.Count);
+            Assert.AreEqual(1,medals.FindAll(m=>m.have==m.goal).Count);
+            r.guide.gifts=-1;
+            Assert.IsFalse(r.Valid());
+        }
         [Test] public void ThousandPlans()
         {
             int safe=0,west=0,north=0;

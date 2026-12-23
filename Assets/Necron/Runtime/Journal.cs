@@ -64,6 +64,11 @@ namespace Necron
                 if(book.version==6)
                 {
                     book.history=new Chronicle();
+                    book.version=7;
+                }
+                if(book.version==7)
+                {
+                    book.guide=new Guide();
                     book.version=Ledger.Version;
                 }
                 return book.Valid()?book:null;

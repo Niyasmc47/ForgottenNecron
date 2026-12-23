@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Necron
 {
-    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor, Skills, Craft, Dungeons, Records, Relics, Trials }
+    public enum Page { Title, Roles, Lodge, Bag, Forge, Fight, Pause, Draft, End, Quit, Armor, Skills, Craft, Dungeons, Records, Relics, Trials, Archive }
     public sealed class Campaign
     {
         readonly Vault vault;
@@ -16,7 +16,7 @@ namespace Necron
         public bool Exploring=>Run!=null && !Run.Challenge && (Run.Route.State is Gate.Open or Gate.Won);
         public int Shelf { get; private set; }
         public bool Classic=>Book.history.classic;
-        public int Filter;
+        public int Filter,Section,Leaf;
         public bool ClassOnly {get;private set;}
         public bool ByGrade {get;private set;}
         public int[] Items {get;private set;}
@@ -148,6 +148,13 @@ namespace Necron
                 case Page.Records:
                     if(n==0) Go(Page.Lodge);
                     if(n==1) { Filter=Book.mode; Go(Page.Trials); }
+                    if(n==2) { Section=Leaf=0; Go(Page.Archive); }
+                    break;
+                case Page.Archive:
+                    if(n==0) { Go(Page.Records); break; }
+                    if(n<=4) { Section=n-1; Leaf=0; }
+                    else Leaf=(Leaf+(n==5?Guide.Pages[Section]-1:1))%Guide.Pages[Section];
+                    Go(Page.Archive);
                     break;
                 case Page.Trials:
                     if(n==0) { Go(Page.Records); break; }
@@ -211,7 +218,7 @@ namespace Necron
                     if(paid) { Save(); Mix.Play(vault.tones[8]); }
                     Go(Page.Lodge,paid?"Upgrade forged":expected>=(Skill?Ledger.SkillCap:Weapon.Cap)?"Maximum rank":"Not enough coins or ore");
                     break;
-                case Page.Draft: if(Run.Cross(n)) Go(Page.Fight); break;
+                case Page.Draft: if(Run.Cross(n)) { Save(); Go(Page.Fight); } break;
                 case Page.End: Run=null; Go(Page.Lodge); break;
                 case Page.Pause:
                     if(n==0) { vault.SetPaused(false); Go(Run==null?Page.Lodge:Page.Fight); break; }
@@ -235,7 +242,7 @@ namespace Necron
             {
                 if(Screen==Page.Fight) Pause();
                 else if(Screen==Page.Pause) Pick(0);
-                else if(Screen==Page.Trials) Go(Page.Records);
+                else if(Screen is Page.Archive or Page.Trials) Go(Page.Records);
                 else if(Screen is Page.Skills or Page.Craft or Page.Dungeons or Page.Records or Page.Relics) Go(Page.Lodge);
                 else if(Screen==Page.Armor) Pick(10);
                 else if(Screen==Page.Bag) Pick(7);

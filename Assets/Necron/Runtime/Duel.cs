@@ -69,7 +69,12 @@ namespace Necron
             Ability=Mathf.Max(0,Ability-dt);
             foreach(var h in Mob)
             {
-                if(!h.Dead && h.Venom>0)
+                if(h.Reserve>0)
+                {
+                    if((h.Reserve-=dt)<=0) Muster(h);
+                    continue;
+                }
+                if(!h.Inactive && h.Venom>0)
                 {
                     h.Venom-=dt; h.Tick-=dt;
                     if(h.Tick<=0) { h.HP=Mathf.Max(0,h.HP-3); h.Tick=.5f; }
@@ -117,7 +122,7 @@ namespace Necron
             events|=Fly(dt,immune);
             events|=Hazard(dt,immune);
             foreach(var h in Mob)
-                if(!h.Dead) events|=Think(h,dt,immune);
+                if(!h.Inactive) events|=Think(h,dt,immune);
             if(Health==0) State=Outcome.Fallen;
             else if(!Select()) State=Outcome.Cleared;
             return events;
@@ -144,7 +149,7 @@ namespace Necron
             foreach(var h in Mob)
             {
                 var away=Player-h.At;
-                if(h.Dead || away.sqrMagnitude>=1) continue;
+                if(h.Inactive || away.sqrMagnitude>=1) continue;
                 var normal=away.sqrMagnitude>.0001f?away.normalized:-Facing;
                 Player=Walk(h.At+normal);
                 if((Player-h.At).sqrMagnitude<.99f)
@@ -195,7 +200,7 @@ namespace Necron
         {
             Vector2 dir=(Player-h.At).normalized;
             foreach(var other in Mob)
-                if(other!=h && !other.Dead && (other.At-h.At).sqrMagnitude<2.25f)
+                if(other!=h && !other.Inactive && (other.At-h.At).sqrMagnitude<2.25f)
                     dir+=(h.At-other.At).normalized*1.25f;
             if(Room!=null)
                 foreach(var p in Room.Pillars)
@@ -213,8 +218,10 @@ namespace Necron
             if(h.Kind==Kind.Cantor && (h.Chant-=dt)<=0)
             {
                 foreach(var ally in Mob)
-                    if(ally!=h && !ally.Dead && Room.Visible(h.At,ally.At))
+                    if(ally!=h && !ally.Inactive && Room.Visible(h.At,ally.At))
                     { ally.HP=Mathf.Min(ally.Max,ally.HP+18); ally.Flash=.18f; }
+                foreach(var ally in Mob)
+                    if(ally.Reserve>0) { Muster(ally); break; }
                 h.Chant=4;
             }
             if(h.Kind==Kind.Charger) h.Next=Pattern.Toll;

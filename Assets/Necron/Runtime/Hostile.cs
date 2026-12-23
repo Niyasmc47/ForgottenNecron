@@ -23,11 +23,13 @@ namespace Necron
         public bool Boss=>BossId>=0;
         public bool Furious=>Boss && HP*2<=Max;
         public int Beat;
+        public float Reserve;
+        public bool Inactive=>Reserve>0 || Dead;
         public bool Dead=>HP<=0;
         public Hostile(Spawn spawn,DuelRules rules,bool original,Threat threat=default,Trait elite=Trait.None)
         {
             Kind=spawn.Kind; BossId=System.Array.IndexOf(Regents.Order,Kind); Elite=elite;
-            At=spawn.At;
+            At=spawn.At; Reserve=spawn.Delay;
             (Max,Harm,Speed)=Kind switch
             {
                 Kind.Moth=>(402,26,4.1f),

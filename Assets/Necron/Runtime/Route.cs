@@ -8,7 +8,8 @@ namespace Necron
     {
         public readonly Kind Kind;
         public readonly Vector2 At;
-        public Spawn(Kind kind,float x,float y) { Kind=kind; At=new Vector2(x,y); }
+        public readonly float Delay;
+        public Spawn(Kind kind,float x,float y,float delay=0) { Delay=delay; Kind=kind; At=new Vector2(x,y); }
     }
 
     public sealed class Chamber
@@ -25,7 +26,7 @@ namespace Necron
         public Chamber Place(RectInt bounds,Vector2 entry,int shape=-1)
         {
             Vector2 center=bounds.center;
-            var wave=System.Array.ConvertAll(Wave,s=>new Spawn(s.Kind,s.At.x+center.x,s.At.y+center.y));
+            var wave=System.Array.ConvertAll(Wave,s=>new Spawn(s.Kind,s.At.x+center.x,s.At.y+center.y,s.Delay));
             return new Chamber(Name,entry,Night,wave,System.Array.ConvertAll(Pillars,p=>p+(shape<0?Vector2.right*center.x:center))){Bounds=bounds,Shape=shape};
         }
         public Chamber(string name,Vector2 entry,bool night,Spawn[] wave,params Vector2[] pillars)
@@ -117,7 +118,8 @@ namespace Necron
                 if(circuit && i>0)
                 {
                     var h=rooms[i];
-                    rooms[i]=new Chamber(h.Name,entry,h.Night,h.Wave,new(-6,-5),new(6,5));
+                    var pack=Patrol.Expand(h.Wave,rect,i,Threat,rng);
+                    rooms[i]=new Chamber(pack.Length>2?(i==2?"Ambush • ":"Patrol • ")+h.Name:h.Name,entry,h.Night,pack,new(-6,-5),new(6,5));
                 }
                 rooms[i]=rooms[i].Place(rect,entry,circuit?i:-1);
                 rooms[i].Threat=Threat;

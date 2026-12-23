@@ -5,6 +5,34 @@ namespace Necron.Tests
 {
     public class CircuitTests
     {
+        [Test] public void MusterAndLimits()
+        {
+            var rules=ScriptableObject.CreateInstance<DuelRules>();
+            try
+            {
+                int peak=0;
+                for(int seed=0;seed<50;seed++)
+                {
+                    var r=new Route(seed,true,4,4,20,true);
+                    foreach(var room in r.All)
+                    {
+                        var d=new Duel(rules,room,new Ledger().Stats(0),seed,100);
+                        Assert.LessOrEqual(d.Mob.Length,8);
+                        int count=0;
+                        foreach(var h in d.Mob) if(!h.Inactive) count++;
+                        peak=Mathf.Max(peak,count);
+                        if(room.Shape!=2) continue;
+                        Assert.Greater(d.Mob.Length,count);
+                        foreach(var h in d.Mob) if(!h.Inactive) h.HP=0;
+                        d.Step(.02f,Vector2.up,Vector2.zero,false,false,false);
+                        Assert.IsFalse(d.Finished);
+                        Assert.IsFalse(d.Mob[d.Target].Inactive);
+                    }
+                }
+                Assert.AreEqual(8,peak);
+            }
+            finally { Object.DestroyImmediate(rules); }
+        }
         [Test] public void ThousandPlans()
         {
             int safe=0,west=0,north=0;

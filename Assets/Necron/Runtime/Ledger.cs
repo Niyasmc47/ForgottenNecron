@@ -253,6 +253,7 @@ namespace Necron
                 var center=m.Wings[1].center;
                 float y=center.y+Mathf.Sign(center.y)*4;
                 var wave=new Spawn[]{new(Kind.Seer,center.x+4,y),new(Kind.Sentinel,center.x-4,y)};
+                if(m.Circuit) wave=new[]{wave[0],wave[1],new Spawn(Kind.Hound,center.x,center.y,3)};
                 var side=new Chamber("Challenge Room",m.Position,true,wave){Bounds=m.Wings[i],Threat=Route.Threat,Elite=Route.Threat.Elite(3,0,Route.Seed)};
                 var kit=book.Stats(weapon);
                 Route.Gifts.Apply(kit);

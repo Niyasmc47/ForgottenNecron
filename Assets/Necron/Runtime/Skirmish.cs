@@ -25,7 +25,7 @@ namespace Necron
             {
                 TrapTime-=dt;
                 foreach(var enemy in Mob)
-                    if(!enemy.Dead && (enemy.At-Trap).sqrMagnitude<4)
+                    if(!enemy.Inactive && (enemy.At-Trap).sqrMagnitude<4)
                     {
                         TrapTime=0;
                         Damage(enemy,Loadout.Spell/2,.38f,true);
@@ -64,7 +64,7 @@ namespace Necron
             for(int i=0;i<Mob.Length;i++)
             {
                 var spawn=room==null?new Spawn(Kind.Husk,-Player.x,-Player.y):room.Wave[i];
-                Mob[i]=new Hostile(spawn,rules,room==null,room?.Threat??default,i==0?room?.Elite??Trait.None:Trait.None);
+                Mob[i]=new Hostile(spawn,rules,room==null,room?.Threat??default,i==0 || i==3 && room.Threat.Points>=9?room?.Elite??Trait.None:Trait.None);
             }
             Health=kit==null?rules.health:Mathf.Clamp(hp,1,kit.Life);
             Select();
@@ -77,15 +77,25 @@ namespace Necron
             for(int i=0;i<Mob.Length;i++)
             {
                 float distance=(Mob[i].At-Player).sqrMagnitude;
-                if(Mob[i].Dead || distance>=nearest) continue;
+                if(Mob[i].Inactive || distance>=nearest) continue;
                 nearest=distance; target=i;
             }
-            return !float.IsInfinity(nearest);
+            if(!float.IsInfinity(nearest)) return true;
+            foreach(var h in Mob)
+                if(h.Reserve>0) { Muster(h); return Select(); }
+            return false;
+        }
+        void Muster(Hostile h)
+        {
+            h.Reserve=0;
+            h.Rest=.92f;
+            h.Flash=.3f;
+            if((h.At-Player).sqrMagnitude<9) h.At=Walk(2*Room.Bounds.center-h.At);
         }
 
         void Damage(Hostile h,int power,float stun=0,bool frost=false)
         {
-            if(h.Dead) return;
+            if(h.Inactive) return;
             if(Loadout!=null)
             {
                 var element=Loadout.Element;
@@ -111,7 +121,7 @@ namespace Necron
             h.Flash=.09f; Contact=h.At;
             if(frost) h.Slow=2;
             if(Loadout?.Gear.Owner==Role.Engineer) Ability=Mathf.Max(0,Ability-.08f);
-            if(h.Dead)
+            if(h.Inactive)
             {
                 h.Tell=0;
                 if(Loadout?.Gear.Owner==Role.Necromancer)
@@ -154,7 +164,7 @@ namespace Necron
             foreach(var h in Mob)
             {
                 Vector2 delta=h.At-Player;
-                if(h.Dead || delta.magnitude>Reach || Vector2.Dot(cutDirection,delta.normalized)<Mathf.Cos(arc*Mathf.Deg2Rad)) continue;
+                if(h.Inactive || delta.magnitude>Reach || Vector2.Dot(cutDirection,delta.normalized)<Mathf.Cos(arc*Mathf.Deg2Rad)) continue;
                 bool stun=Cut==3 || heavy;
                 Damage(h,Loadout?.Strike(Cut)??rules.Power(Cut),stun?rules.stagger:0);
                 if(stun && h.Tell<=0) h.At=Walk(h.At+cutDirection*.29f);
@@ -223,7 +233,7 @@ namespace Necron
             if(job==Role.Vanguard && Loadout.Branch>=2) Health=Mathf.Min(Loadout.Life,Health+30);
             Cue cue=Cue.Cast;
             foreach(var h in Mob)
-                if(!h.Dead && (Loadout.Branch<=-2 && job!=Role.Assassin || Vector2.Distance(h.At,Pulse)<=Loadout.Area))
+                if(!h.Inactive && (Loadout.Branch<=-2 && job!=Role.Assassin || Vector2.Distance(h.At,Pulse)<=Loadout.Area))
                 {
                     Damage(h,Loadout.Spell*(nova?2:1),ice?1.25f:.8f,ice && !nova);
                     cue|=Cue.Hit;
@@ -266,14 +276,14 @@ namespace Necron
                 for(int k=0;k<Mob.Length;k++)
                 {
                     var h=Mob[k];
-                    if(h.Dead || (shot.Mask&(1<<k))!=0 || (shot.At-h.At).sqrMagnitude>.58f) continue;
+                    if(h.Inactive || (shot.Mask&(1<<k))!=0 || (shot.At-h.At).sqrMagnitude>.58f) continue;
                     shot.Mask|=1<<k;
                     int power=shot.Power;
                     if(Loadout.Gear.Owner==Role.Ranger && shot.Distance>4 && (Loadout.Gear.Style==Style.Bow || Loadout.Branch<0)) power=Mathf.RoundToInt(power*(Loadout.Branch<0?1.8f:1.4f));
                     Damage(h,power,0,shot.Element==Element.Frost);
                     if(Loadout.Gear.Style is Style.Wand or Style.Coil)
                         foreach(var other in Mob)
-                            if(other!=h && !other.Dead && Vector2.Distance(other.At,h.At)<5)
+                            if(other!=h && !other.Inactive && Vector2.Distance(other.At,h.At)<5)
                             { Damage(other,power/2); break; }
                     if(shot.Element==Element.Fire)
                         foreach(var other in Mob)

@@ -11,7 +11,7 @@ namespace Necron
         readonly Transform[] posts=new Transform[4], shots=new Transform[36];
         readonly Transform cloud,trap,crown, twin, pulse, companion, pool;
         readonly Mesh helm, blade, dart;
-        readonly float[] falls=new float[2], flashes=new float[2];
+        readonly float[] falls=new float[Patrol.Limit], flashes=new float[Patrol.Limit];
         float cast;
         static Vector3 W(Vector2 p)=>new(p.x,0,p.y);
         static Transform Copy(Transform source)
@@ -23,9 +23,15 @@ namespace Necron
         public EncounterView(Vault vault)
         {
             v=vault;
-            actors=new[]{v.husk,Object.Instantiate(v.husk)};
-            signals=new[]{new[]{v.ring,v.danger,v.charge,v.lane,v.lineFill},
-                new[]{Copy(v.ring),Copy(v.danger),Copy(v.charge),Copy(v.lane),Copy(v.lineFill)}};
+            actors=new Figure[Patrol.Limit];
+            signals=new Transform[actors.Length][];
+            actors[0]=v.husk;
+            signals[0]=new[]{v.ring,v.danger,v.charge,v.lane,v.lineFill};
+            for(int i=1;i<actors.Length;i++)
+            {
+                actors[i]=Object.Instantiate(v.husk);
+                signals[i]=System.Array.ConvertAll(signals[0],Copy);
+            }
             crown=Copy(v.husk.helm);
             crown.SetParent(v.husk.helm,false);
             crown.localPosition=Vector3.zero;
@@ -168,6 +174,8 @@ namespace Necron
             {
                 var h=d.Mob[i];
                 var actor=actors[i];
+                actor.gameObject.SetActive(h.Reserve<=0);
+                if(h.Reserve>0) continue;
                 if(h.Dead) falls[i]=Mathf.Min(1,falls[i]+dt*2.4f);
                 float progress=h.Tell>0?1-h.Tell/d.Duration(h):0;
                 bool release=h.Blast>.10f && h.Tell==0 && !h.Dead && (events&(Cue.Smash|Cue.Toll))!=0;

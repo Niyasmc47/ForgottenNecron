@@ -65,7 +65,7 @@ namespace Necron
             new(Style.Needles,Role.Assassin,Grade.Uncommon,"Adder","Throw a fan of poisoned needles.",10,.38f,9,.21f,Element.Poison),
             new(Style.Grimoire,Role.Necromancer,Grade.Legendary,"Last page","Sacrifice 2 HP to empower a spirit.",33,.66f,14,.08f,Element.Shadow),
             new(Style.Mortar,Role.Engineer,Grade.Epic,"Kiln","Heavy explosive shells. 3.5 m blast.",39,.92f,16,.06f,Element.Fire),
-            new(Style.Coil,Role.Engineer,Grade.Mythic,"Arc loom","Piercing plasma. Hits jump to a neighbor.",22,.52f,16,.1f,Element.Shock)
+            new(Style.Coil,Role.Engineer,Grade.Mythic,"Arc loom","Piercing plasma. Hits jump to a neighbor.",20,.56f,16,.1f,Element.Shock)
         };
     }
 

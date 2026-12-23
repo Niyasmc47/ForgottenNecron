@@ -62,9 +62,10 @@ namespace Necron
                     }
                     Action("Return",20,-455,-190);
                     Action("Mode    "+Threat.Labels[b.mode],16,-102,-190,362,55,"Cycle unlocked difficulties. Floor victories open harder modes.");
-                    Action(b.CanVisit(5)?"Endless    Depth "+(b.depth+1):"Endless    Clear Prism Keep",29,351,-190,452,55,"One harder run per depth. Three boss shards.");
+                    Action(b.CanVisit(5)?"Endless    Depth "+(b.depth+1):"Endless    Clear Prism Keep",29,351,-190,452,55,"Rotating elite bosses and rising shard rewards.");
                     Action(c.Classic?"Layout   Classic":"Layout   Crossroads",3,404,208,342);
-                    Say($"+{7*b.mode} coins and +{6*b.mode} XP per hall",0,-247,460,17,Mint,32,true);
+                    Say($"+{7*b.mode} coins and +{6*b.mode} XP per hall",-110,-247,460,17,Mint,32,true);
+                    if(b.CanVisit(5)) Say(Threat.Rules[Threat.Cycle(5+b.depth)],351,-247,432,17,Gold,32,true);
                     break;
                 case Page.Pause:
                     Header(c,run==null?"Settings":"Paused");

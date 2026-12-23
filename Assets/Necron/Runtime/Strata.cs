@@ -12,7 +12,7 @@ namespace Necron
         public void Victory(int floor)
         {
             wins++;
-            if(floor==5) depth++;
+            if(floor==5) depth=Mathf.Min(depth+1,1000000);
             else cleared=Mathf.Max(cleared,floor+1);
         }
     }

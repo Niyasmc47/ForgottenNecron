@@ -67,7 +67,7 @@ namespace Necron
             {
                 if(hero==0) k.Armor+=3;
                 if(hero==1) k.Speed+=1;
-                if(hero==2) k.Life+=25;
+                if(hero==2) k.Life+=35;
             }
         }
     }

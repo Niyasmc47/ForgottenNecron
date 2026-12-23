@@ -23,3 +23,11 @@ Save v7 upgrades v6 after older migrations. 74 EditMode and two PlayMode tests p
 From Daily & records, choose Field guide. Forty achievement progress bars derive from permanent milestones, 31 equipment and relic slots, 12 powers, four fusion recipes and 15 bestiary entries. Encounter totals count deployed units when fights settle, including losses. Legacy trophies reveal their boss, with counts starting in v8. Historical times, defensive plays and classes used for old clears cannot be reconstructed. Save migration preserves prior inventory. 75 EditMode and two PlayMode tests passed.
 
 Art source is Tools/Foundry/insignia.py. Fifteen original line masks and 40 ribbon medals extend the in-house atlas in Git LFS. No external assets or license changes.
+
+## E • Endless and balance
+
+Endless cycles Swift, Armored, Chilling and double currency halls, with elite bosses, five extra shard reward steps and four rotating biomes. Depth credit saturates at 1,000,000. The threat input is five plus completed stages. The first ten points accrue linearly, then one per five through input 60. Including floor and difficulty, 34 points means at most 2.666× base HP and 3.858× base hit power. Attack tempo, speed, group size and warning delay have independent bounds. Sustained deep clears still need human balance testing.
+
+BuildMatrix runs the fourth hall with four seeds, all 18 weapons, levels 1/12/30 and ranks 0/4/8 on Normal, Expert and Abyss with late Endless modifiers. It presses skills on cooldown, reacts to the focused tell and uses all four fusions across mid and late builds. 215/216 clears both before and after tuning. Arc loom led late clears at 2.65 s mean, now 2.88 s after reducing damage, rate and chain fraction. Right-branch Arcanist gained 10 HP. Mid Starfall still lost once against mixed pressure. Early melee averaged about six seconds for Vanguard. Tactics, telegraphs and incoming hits warrant playtesting before further changes. See BuildMatrix.cs for the reproducible local CSV. The simulations exercise mechanics, without measuring displayed frames.
+
+77 EditMode and two PlayMode tests passed. Original code only.

@@ -287,7 +287,7 @@ namespace Necron
                     if(Loadout.Gear.Style is Style.Wand or Style.Coil)
                         foreach(var other in Mob)
                             if(other!=h && !other.Inactive && Vector2.Distance(other.At,h.At)<5)
-                            { Damage(other,power/2); break; }
+                            { Damage(other,power/(Loadout.Gear.Style==Style.Coil?3:2)); break; }
                     if(shot.Element==Element.Fire)
                         foreach(var other in Mob)
                             if(other!=h && Vector2.Distance(other.At,h.At)<(Loadout.Gear.Style==Style.Mortar?3.5f:Loadout.Branch<0 && Loadout.Gear.Owner==Role.Arcanist?4:2)) Damage(other,power/2);

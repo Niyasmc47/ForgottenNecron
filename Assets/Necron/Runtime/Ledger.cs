@@ -169,6 +169,7 @@ namespace Necron
                 gold+=level*7; xp+=level*6; ore+=level/2;
                 if(Battle.Room.Elite!=Trait.None) { gold+=12; ore++; }
             }
+            if(clear && Route.Threat.Rule==4) { ore*=2; gold*=2; }
             if(Route.State==Gate.Won)
             {
                 book.Victory(Floor);
@@ -178,7 +179,7 @@ namespace Necron
                 int tier=Route.Tier;
                 book.trophies|=1<<tier;
                 Finds+="  + "+Regents.Relics[tier];
-                book.shards+=Floor==5?3:1;
+                book.shards+=Floor==5?3+Mathf.Min(5,book.depth/5):1;
                 int drop=Regents.Drops[tier];
                 if(book.ranks[drop]<0) { book.ranks[drop]=0; Finds+="  + "+Weapon.All[drop].Name; }
                 else ore+=2;
